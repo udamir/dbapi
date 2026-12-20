@@ -1,0 +1,27 @@
+dbapi: 0.4.0
+database: foundationdb
+title: FoundationDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      codec: tuple
+      pattern: users:{id}
+      parameters:
+        id:
+          type: integer
+      directory:
+        - shop
+        - users
+      tuple:
+        - string
+        - integer
+      prefix: v2
+    enforcement: external
+    properties:
+      title:
+        type: string
+    type: object

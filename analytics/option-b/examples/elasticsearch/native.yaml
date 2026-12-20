@@ -1,0 +1,31 @@
+database:
+  type: elasticsearch
+  version: "8.17"
+  name: orders-service
+collections:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: keyword
+        nullable: true
+      buyer:
+        type: string
+        nativeType: keyword
+        nullable: true
+      state:
+        type: string
+        nativeType: keyword
+        nullable: true
+    options:
+      dynamic: strict
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - _id
+        unique: true
+        validation:
+          mode: native
+        source: system

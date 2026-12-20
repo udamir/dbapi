@@ -1,0 +1,28 @@
+dbapi: 0.4.0
+database: memgraph
+title: Memgraph example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  person:
+    kind: node
+    enforcement: external
+    options:
+      label: Person
+      trigger: audit_person
+    properties:
+      id:
+        type: string
+      active:
+        type: boolean
+    type: object
+    required:
+      - id
+  knows:
+    kind: edge
+    endpoints:
+      from: person
+      to: person
+    enforcement: external
+    options: {}

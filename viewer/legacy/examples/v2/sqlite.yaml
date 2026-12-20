@@ -1,0 +1,36 @@
+dbapi: 0.4.0
+database: sqlite
+title: SQLite example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      strict: true
+    properties:
+      id:
+        type: integer
+        x-db-native: INTEGER
+      title:
+        type: string
+        maxLength: 100
+        x-db-native: TEXT
+      stock:
+        type: integer
+        default: 0
+        x-db-native: INTEGER
+    primaryKey:
+      - id
+    constraints:
+      stock_check:
+        kind: check
+        expression:
+          language: sql
+          text: stock >= 0
+    type: object
+    required:
+      - id
+      - title
+      - stock

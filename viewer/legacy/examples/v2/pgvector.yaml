@@ -1,0 +1,52 @@
+dbapi: 0.4.0
+database: pgvector
+title: pgvector example
+version: "2"
+name: shop
+databaseVersion: draft
+databaseOptions:
+  host: postgresql
+  hostVersion: draft
+resources:
+  plugin:
+    kind: extension
+    name: vector
+  items:
+    kind: table
+    options:
+      metric: l2
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+      embedding:
+        type:
+          - array
+          - "null"
+        items:
+          type: number
+        minItems: 384
+        maxItems: 384
+        x-db-type: vector
+        x-db-facets:
+          dimensions: 384
+    primaryKey:
+      - id
+    dependsOn:
+      - plugin
+    constraints:
+      nearest:
+        kind: index
+        fields:
+          - embedding
+        options:
+          method: hnsw
+          operatorClass: vector_l2_ops
+          m: 16
+    type: object
+    required:
+      - id
+      - title
+      - embedding

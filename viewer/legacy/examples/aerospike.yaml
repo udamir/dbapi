@@ -1,0 +1,25 @@
+dbapi: 0.4.0
+database: aerospike
+title: Aerospike example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      namespace: shop
+      set: users
+      pattern: users:{id}
+      parameters:
+        id:
+          type: string
+      ttlSeconds: 3600
+      generationPolicy: EXPECT_GEN_EQUAL
+    enforcement: external
+    properties:
+      title:
+        type: string
+      score:
+        type: string
+    type: object

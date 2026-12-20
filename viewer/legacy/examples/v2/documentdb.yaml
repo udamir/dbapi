@@ -1,0 +1,36 @@
+dbapi: 0.4.0
+database: documentdb
+title: Amazon DocumentDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: collection
+    options:
+      api: mongo
+      readConcern: local
+    enforcement: external
+    properties:
+      tenant:
+        type: string
+      title:
+        type: string
+      created:
+        type: string
+        format: date-time
+    constraints:
+      tenant_recent:
+        kind: index
+        fields:
+          - tenant
+          - created
+        enforcement: native
+        options:
+          direction:
+            - 1
+            - -1
+    type: object
+    required:
+      - tenant
+      - created

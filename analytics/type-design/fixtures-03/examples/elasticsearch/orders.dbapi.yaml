@@ -1,0 +1,126 @@
+dbapi: 0.3.0
+info:
+  title: Orders (elasticsearch)
+  version: 1.0.0
+database:
+  type: elasticsearch
+  version: "8.17"
+  name: orders-service
+collections:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: keyword
+        nullable: true
+      buyer:
+        type: string
+        nativeType: keyword
+        nullable: true
+      state:
+        type: string
+        nativeType: keyword
+        nullable: true
+    options:
+      dynamic: strict
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - "#/collections/Orders/systemFields/_id"
+        unique: true
+        validation:
+          mode: native
+    id: sales.orders
+    actions: []
+    shape: closed
+    systemFields:
+      _id:
+        type: string
+    native:
+      mode: complete
+      language: json
+      origin: source
+      value:
+        mappings:
+          dynamic: strict
+          properties:
+            order_id:
+              type: keyword
+            buyer:
+              type: keyword
+            state:
+              type: keyword
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+operations:
+  saveOrder:
+    writes:
+      - "#/collections/Orders"
+    command:
+      language: http
+      method: PUT
+      path: /orders/_create/{order_id}
+      body:
+        order_id: "#/runtime/operations/saveOrder/parameters/order_id"
+        buyer: "#/runtime/operations/saveOrder/parameters/buyer"
+        state: "#/runtime/operations/saveOrder/parameters/state"
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+        buyer:
+          schema: "#/components/schemas/Order/properties/buyer"
+          required: true
+        state:
+          schema: "#/components/schemas/Order/properties/state"
+          required: true
+      pathParameters:
+        order_id: "#/runtime/operations/saveOrder/parameters/order_id"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/collections/Orders"
+    command:
+      language: http
+      method: GET
+      path: /orders/_doc/{order_id}
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+      pathParameters:
+        order_id: "#/runtime/operations/findOrder/parameters/order_id"
+    result:
+      cardinality: zeroOrOne
+      schema: "#/components/schemas/Order"
+      decode: _sourceOr404

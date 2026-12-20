@@ -1,0 +1,21 @@
+source: orders.dbapi.yaml
+requires: isolated empty target
+steps:
+  - call: "#/operations/saveOrder"
+    input:
+      order_id: o7
+      buyer: b2
+      state: paid
+    expect: success
+  - call: "#/operations/findOrder"
+    input:
+      order_id: o7
+    expectRows:
+      - order_id: o7
+        buyer: b2
+        state: paid
+rejectBeforeWrite:
+  order_id: o7
+  buyer: b2
+  state: invalid
+additionalCheck: same key replaces buyer and state

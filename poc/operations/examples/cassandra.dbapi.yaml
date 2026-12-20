@@ -1,0 +1,118 @@
+dbapi: 0.5.0
+info:
+  title: cassandra writer contracts
+  version: "1.0"
+database:
+  type: cassandra
+  version: "5"
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+tables:
+  Measurements:
+    name: measurements
+    shape: open
+    properties:
+      payload:
+        type: blob
+        document:
+          validation:
+            mode: external
+            scope: operation
+            via:
+              - "#/extensions/validators/Totals"
+  Samples:
+    name: samples
+    shape: open
+    properties:
+      id:
+        type: int
+      value:
+        type: text
+        nullable: true
+operations:
+  save:
+    writes:
+      - "#/tables/Measurements"
+    command:
+      language: cassandra
+      action: INSERT
+      parameters:
+        document:
+          required: true
+          schema: "#/components/schemas/Record"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  patch:
+    writes:
+      - "#/tables/Samples"
+    command:
+      language: cql
+      statement: INSERT INTO samples JSON ? DEFAULT UNSET
+      parameters:
+        record:
+          required: true
+          schema: "#/components/schemas/patch"
+    effect:
+      mode: update
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  clear:
+    writes:
+      - "#/tables/Samples"
+    command:
+      language: cql
+      statement: INSERT INTO samples JSON ? DEFAULT UNSET
+      parameters:
+        record:
+          required: true
+          schema: "#/components/schemas/clear"
+    effect:
+      mode: delete
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Record:
+      type: object
+    patch:
+      type: object
+      properties:
+        id:
+          type: integer
+        value:
+          type: string
+      required:
+        - id
+      additionalProperties: false
+    clear:
+      type: object
+      properties:
+        id:
+          type: integer
+      required:
+        - id
+      additionalProperties: false
+extensions:
+  validators:
+    Totals:
+      target: "#/tables/Measurements/properties/payload"
+      language: json
+      value:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 0
+        required:
+          - total

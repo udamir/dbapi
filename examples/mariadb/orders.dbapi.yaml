@@ -1,0 +1,127 @@
+dbapi: 0.5.0
+info:
+  title: Orders (mariadb)
+  version: 1.0.0
+database:
+  type: mariadb
+  version: "11.4"
+  name: sales
+  defaultNamespace: sales
+tables:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: varchar(32)
+        constraints:
+          Primary:
+            kind: primaryKey
+            name: PRIMARY
+            validation:
+              mode: native
+              enforcement: enabled
+      buyer:
+        type: varchar(32)
+      state:
+        type: varchar(32)
+        constraints:
+          State:
+            name: orders_state
+            kind: check
+            expression: state IN ('new','paid')
+            validation:
+              mode: native
+              enforcement: enabled
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - "#/tables/Orders/properties/order_id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/Orders/constraints/Primary"
+    id: sales.orders
+    actions: []
+    shape: closed
+    propertyOrder:
+      - "#/tables/Orders/properties/order_id"
+      - "#/tables/Orders/properties/buyer"
+      - "#/tables/Orders/properties/state"
+    extension:
+      language: sql
+      value: ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: INSERT INTO sales.orders (order_id, buyer, state) VALUES (?, ?, ?)
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: "?"
+          position: 1
+        buyer:
+          schema: "#/components/schemas/Order/properties/buyer"
+          required: true
+          slot: "?"
+          position: 2
+        state:
+          schema: "#/components/schemas/Order/properties/state"
+          required: true
+          slot: "?"
+          position: 3
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM sales.orders WHERE order_id = ?
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: "?"
+    result:
+      cardinality: zeroOrOne
+      schema: "#/components/schemas/Order"
+      decode: rows
+coverage:
+  status: partial
+  scope: orders
+  visibility: application

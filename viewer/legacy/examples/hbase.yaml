@@ -1,0 +1,24 @@
+dbapi: 0.4.0
+database: hbase
+title: HBase example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: columnFamily
+    options:
+      family: profile
+      versions: 3
+      rowKey: tenant_id
+      compression: GZ
+      ttlSeconds: 2592000
+    properties:
+      title:
+        type: string
+        contentEncoding: base64
+      avatar:
+        type: string
+        contentEncoding: base64
+    enforcement: external
+    type: object

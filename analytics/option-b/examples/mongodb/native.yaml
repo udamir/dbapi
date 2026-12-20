@@ -1,0 +1,58 @@
+database:
+  type: mongodb
+  version: "8.0"
+  name: sales
+  defaultNamespace: sales
+collections:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: string
+        required: true
+      buyer:
+        type: string
+        nativeType: string
+        required: true
+      state:
+        type: string
+        nativeType: string
+        required: true
+    validation:
+      mode: native
+      expression:
+        $jsonSchema:
+          bsonType: object
+          required:
+            - order_id
+            - buyer
+            - state
+          properties:
+            order_id:
+              bsonType: string
+            buyer:
+              bsonType: string
+            state:
+              bsonType: string
+              enum:
+                - new
+                - paid
+    indexes:
+      ById:
+        name: by_id
+        keys:
+          - field: order_id
+            direction: asc
+        unique: true
+    options:
+      validationLevel: strict
+      validationAction: error
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native

@@ -1,0 +1,26 @@
+dbapi: 0.4.0
+database: keydb
+title: KeyDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      storageType: hash
+      pattern: users:{id}
+      parameters:
+        id:
+          type: string
+      writerPolicy: activeReplication
+    enforcement: external
+    properties:
+      title:
+        type: string
+      lastLogin:
+        type: string
+        format: date-time
+        x-db-name: seen_at
+        x-db-serialization: string
+    type: object

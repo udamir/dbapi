@@ -1,0 +1,23 @@
+# Illustrative draft; provider semantics require PoC validation.
+dbapi: 0.1.0
+info:
+  title: Execution Warehouse
+  version: 1.0.0
+database:
+  type: clickhouse
+  name: reporting
+tables:
+  executions:
+    properties:
+      execution_id: {type: uuid}
+      order_id: {type: uuid}
+      symbol: {type: string, nativeType: 'LowCardinality(String)'}
+      volume: {type: decimal, precision: 18, scale: 8}
+      executed_at: {type: timestamp, nativeType: "DateTime64(3, 'UTC')"}
+    options:
+      primaryKey: [symbol, executed_at]
+      engine: MergeTree
+      partitionBy: toYYYYMM(executed_at)
+      orderBy: [symbol, executed_at, execution_id]
+      ttl:
+        expression: toDateTime(executed_at) + INTERVAL 90 DAY

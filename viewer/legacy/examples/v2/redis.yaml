@@ -1,0 +1,46 @@
+dbapi: 0.4.0
+database: redis
+title: Redis example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      storageType: string
+      ttlSeconds: 1800
+      pattern: users:v2:{id}
+      parameters:
+        id:
+          type: string
+      codec: json
+    enforcement: external
+    properties:
+      title:
+        type: string
+      email:
+        type: string
+      visits:
+        type: string
+        format: int64
+        x-db-serialization: string
+    type: object
+    required:
+      - email
+  activity:
+    kind: keyPattern
+    enforcement: external
+    options:
+      pattern: activity:{id}
+      parameters:
+        id:
+          type: string
+      storageType: stream
+      maxLength: 10000
+    properties:
+      event:
+        type: string
+    type: object
+    required:
+      - event

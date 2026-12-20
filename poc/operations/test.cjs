@@ -1,0 +1,163 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {load}=require('../../tools/references.cjs')
+const {generate}=require('../../tools/migrate-operations.cjs')
+const {compose}=require('../../tools/discovery.cjs')
+const db=path.join(__dirname,'../..')
+const read=file=>load(path.join(db,file)).document
+const alter=(d,fn)=>{const a=structuredClone(d);fn(a);return a}
+const registry=new Map(),output=path.join(__dirname,'generated')
+fs.mkdirSync(output,{recursive:true})
+const generateFile=(file,text)=>{
+ const p=path.join(output,file+'.cjs')
+ if(process.argv.includes('--build'))fs.writeFileSync(p,text)
+ assert.equal(fs.readFileSync(p,'utf8'),text)
+ return require(p)
+}
+let validation=0,sparse=0,restored=0,opCount=0
+for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
+ const d=read('poc/operations/examples/'+f),type=d.database.type
+ const apply=generateFile(type,generate(d))
+ const installed=apply(registry)
+ assert.equal(apply(registry),installed)
+ const send=(n,args)=>installed.execute(n,args,x=>x)
+ if(d.operations.save){
+  const nested=!!d.tables
+  const doc=total=>({document:nested?{payload:{total}}:{pk:'p1',total}})
+  const ok=doc(1)
+  assert.deepEqual(send('save',ok).document,ok.document)
+  for(const n of [null,-1,'1',undefined])assert.throws(()=>installed.execute('save',doc(n),()=>assert.fail('write dispatched')),/Validation failed/)
+  if(type==='dynamodb'){
+   assert.throws(()=>send('save',{document:{total:1}}),/Identity/)
+   validation++
+  }
+  validation++
+  const v=copy=>nested?copy.tables.Measurements.properties.payload.document.validation:copy.collections.Orders.document.validation
+  assert.throws(()=>generate(alter(d,x=>v(x).scope='database')),/database scope/)
+  assert.throws(()=>generate(alter(d,x=>v(x).scope='invalid')),/invalid scope/)
+  assert.throws(()=>generate(alter(d,x=>v(x).via=['#/components/schemas/Record'])),/validator reference/)
+  assert.throws(()=>generate(alter(d,x=>x.extensions.validators.Totals.target='#/operations/save')),/wrong validator owner/)
+  assert.throws(()=>generate(alter(d,x=>delete x.operations.save)),/no explicit writer/)
+  const next=alter(d,x=>{x.info.version='2.0';x.extensions.validators.Totals.value.properties.total.minimum=2})
+  const upgrade=generateFile(type+'-v2',generate(next,d))
+  assert.throws(()=>upgrade(new Map()),/prior/)
+  const updated=upgrade(registry)
+  assert.throws(()=>send('save',ok),/Stale/)
+  assert.throws(()=>updated.execute('save',ok,x=>x),/Validation failed/)
+  assert.deepEqual(updated.execute('save',doc(2),x=>x).document,doc(2).document)
+  assert.equal(upgrade(registry),updated)
+ }
+ const request=(n,args)=>registry.get(JSON.stringify([type,d.database.name])).execute(n,args,x=>x)
+ if(type==='cassandra'){
+  const patch=request('patch',{record:{id:3}}),clear=request('clear',{record:{id:3}})
+  assert.equal(patch.statement,'INSERT INTO samples JSON ? DEFAULT UNSET')
+  assert.equal(clear.statement,'INSERT INTO samples JSON ? DEFAULT UNSET')
+  assert.deepEqual(patch.params,['{"id":3}'])
+  assert.deepEqual(clear.params,['{"id":3,"value":null}'])
+  assert.throws(()=>request('patch',{record:{id:3,value:null}}))
+  sparse++
+ }
+ if(type==='hbase'){
+  const put=request('update',{row:'a',value:''}),del=request('delete',{row:'a'})
+  assert.equal(put.method,'Put.addColumn');assert.equal(put.value.length,0)
+  assert.equal(del.method,'Delete.addColumns');assert.equal(del.qualifier.toString(),'value')
+  assert(!('value' in del));assert.throws(()=>request('update',{row:'a'}))
+  sparse++
+ }
+ if(type==='influxdb3'){
+  assert.equal(request('append',{time:1,reading:{base:3,value:0}}).line,'samples base=3i,value=0i 1')
+  assert.equal(request('append',{time:1,reading:{base:3}}).line,'samples base=3i 1')
+  assert.throws(()=>request('append',{time:1,reading:{base:3,value:null}}))
+  sparse++
+ }
+}
+for(const name of fs.readdirSync(path.join(db,'examples'))){
+ const f='examples/'+name+'/orders.dbapi.yaml'
+ if(!fs.existsSync(path.join(db,f)))continue
+ const approved=read(f),inventory=structuredClone(approved)
+ delete inventory.operations;delete inventory.components
+ inventory.info.version='unpublished'
+ const entity=(inventory.tables||inventory.collections||inventory.keyPatterns).Orders
+ delete entity.id;delete entity.actions
+ for(const p of Object.values(entity.properties)){delete p.document;delete p.serialization}
+ const result=compose(inventory,approved)
+ assert.deepEqual(result.document,approved)
+ assert.equal(result.document.coverage.status,'partial')
+ assert.throws(()=>compose(inventory,alter(approved,x=>x.operations.findOrder.reads=['#/tables/Absent'])),/Unresolved/)
+ opCount+=Object.keys(result.document.operations).length;restored++
+ delete entity.properties[Object.keys(entity.properties)[0]]
+ assert.throws(()=>compose(inventory,approved),/Review required/)
+}
+assert.deepEqual([validation,sparse,restored,opCount],[6,3,13,26])
+console.log({validation,sparse,restored,opCount})
+// Explicit input is required for facts outside the physical catalog.
+{
+ const approved=read('examples/redis/search.dbapi.yaml')
+ const raw=alter(approved,d=>{delete d.keyPatterns;delete d.extensions})
+ assert.throws(()=>compose(raw,approved),/Review/)
+ const refs=['#/keyPatterns/Orders','#/keyPatterns/Invoices','#/extensions/searchIndexes/Billing']
+ const restored=compose(raw,approved,undefined,refs)
+ assert.deepEqual(restored.document,approved)
+ assert.deepEqual(restored.verify,refs)
+ assert.throws(()=>compose(raw,approved,undefined,['#/database/name']),/physical fact/)
+}
+{
+ const a=read('examples/dynamodb/orders.dbapi.yaml')
+ a.collections.Orders.shape='open'
+ const live=alter(a,d=>delete d.collections.Orders.properties.buyer)
+ const path='#/collections/Orders/properties/buyer'
+ assert.deepEqual(compose(live,a,undefined,[path]).document,a)
+ a.collections.Orders.shape=live.collections.Orders.shape='closed'
+ assert.throws(()=>compose(live,a,undefined,[path]),/physical fact/)
+}
+{
+ const a=read('examples/postgresql/orders.dbapi.yaml')
+ a.functions={One:{name:'one',body:'SELECT 1'}}
+ const live=alter(a,d=>delete d.functions.One.body)
+ assert.deepEqual(compose(live,a,undefined,['#/functions/One/body']).document,a)
+ const bad=alter(a,d=>d.operations.findOrder.command.statement='SELECT order_id FROM sales.unknown WHERE order_id = $1')
+ assert.throws(()=>compose(bad,bad),/undeclared read target/)
+ assert.throws(()=>compose(a,alter(a,d=>d.database.name='other')),/identity/)
+ assert.throws(()=>compose(a,alter(a,d=>d.coverage.visibility='other')),/visibility/)
+ const disabled=alter(a,d=>d.tables.Orders.actions=[])
+ assert.throws(()=>compose(disabled,alter(a,d=>d.tables.Orders.actions=['delete'])),/Review/)
+}
+for(const provider of ['postgresql','clickhouse']){
+ const observed=read('poc/flyway/results/'+provider+'/head.dbapi.yaml')
+ const approved=alter(observed,x=>{
+   x.info.version='next'
+   x.tables.orders.id='sales.orders'
+   x.operations={list:{reads:['#/tables/orders'],command:{language:'sql',statement:'SELECT id FROM sales.orders'},result:{cardinality:'many',decode:'rows'}}}
+ })
+ assert.deepEqual(compose(observed,approved).document,approved)
+}
+console.log('Verified supplied declarations, SQL references, visibility and both Flyway inventory joins')
+let inputs=0
+for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
+ const approved=read('poc/operations/examples/'+f)
+ const observed=structuredClone(approved)
+ delete observed.operations;delete observed.components;delete observed.extensions
+ const selected=[]
+ if(observed.collections){
+  delete observed.collections.Orders.document
+  if(observed.collections.Orders.constraints){
+   selected.push('#/collections/Orders/constraints/Key')
+   delete observed.collections.Orders.constraints
+   inputs++
+  }
+  inputs++
+ }
+ if(observed.tables?.Measurements){delete observed.tables.Measurements.properties.payload.document;inputs++}
+ if(observed.tables?.Samples){
+  delete observed.tables.Samples.properties.value.nullable
+  selected.push('#/tables/Samples/properties/value/nullable')
+  const explicit=alter(observed,x=>x.tables.Samples.properties.value.nullable=false)
+  assert.throws(()=>compose(explicit,approved,undefined,selected),/physical fact/)
+  inputs++
+ }
+ const recovered=compose(observed,approved,undefined,selected)
+ assert.deepEqual(recovered.document,approved)
+ assert(recovered.verify.length)
+ assert.equal(generate(recovered.document),generate(approved))
+}
+assert.equal(inputs,9)
+console.log('Reconstructed all nine scoped routes from reviewed fixture inputs')

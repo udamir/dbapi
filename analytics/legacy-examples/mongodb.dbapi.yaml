@@ -1,0 +1,28 @@
+# Illustrative draft; provider semantics require PoC validation.
+dbapi: 0.1.0
+info:
+  title: Customer Profiles
+  version: 1.0.0
+database:
+  type: mongodb
+  name: customers
+collections:
+  profiles:
+    enforcement: native
+    required: [_id, email, status]
+    properties:
+      _id: {type: objectId}
+      email: {type: string}
+      status: {type: string, enum: [ACTIVE, BLOCKED]}
+      address:
+        type: object
+        properties:
+          city: {type: string}
+          country: {type: string}
+    indexes:
+      unique_email:
+        keys: [{field: email}]
+        unique: true
+    options:
+      validationLevel: strict
+      validationAction: error

@@ -1,0 +1,28 @@
+dbapi: 0.4.0
+database: couchbase
+title: Couchbase example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: collection
+    options:
+      bucket: shop
+      scope: app
+      maxExpirySeconds: 86400
+    enforcement: external
+    properties:
+      tenant:
+        type: string
+      title:
+        type: string
+    constraints:
+      by_tenant:
+        kind: index
+        fields:
+          - tenant
+        enforcement: native
+    type: object
+    required:
+      - tenant

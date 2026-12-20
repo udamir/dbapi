@@ -1,0 +1,1 @@
+https://mariadb.com/docs/server/reference/sql-statements/data-definition/constraint

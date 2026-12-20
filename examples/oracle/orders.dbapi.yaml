@@ -1,0 +1,132 @@
+dbapi: 0.5.0
+info:
+  title: Orders (oracle)
+  version: 1.0.0
+database:
+  type: oracle
+  version: 21c
+  name: SALES
+  defaultNamespace: SALES
+tables:
+  Orders:
+    name: ORDERS
+    properties:
+      order_id:
+        type: VARCHAR2(32 CHAR)
+        name: ORDER_ID
+        constraints:
+          Primary:
+            kind: primaryKey
+            name: ORDERS_PK
+            validation:
+              mode: native
+              enforcement: enabled
+      buyer:
+        type: VARCHAR2(32 CHAR)
+        name: BUYER
+      state:
+        type: VARCHAR2(32 CHAR)
+        name: STATE
+        constraints:
+          State:
+            name: ORDERS_STATE
+            kind: check
+            expression: state IN ('new','paid')
+            validation:
+              mode: native
+              enforcement: enabled
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - "#/tables/Orders/properties/order_id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/Orders/constraints/Primary"
+    id: sales.orders
+    actions: []
+    shape: closed
+    propertyOrder:
+      - "#/tables/Orders/properties/order_id"
+      - "#/tables/Orders/properties/buyer"
+      - "#/tables/Orders/properties/state"
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: INSERT INTO SALES.ORDERS (order_id, buyer, state) VALUES (:1, :2, :3)
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: :1
+        buyer:
+          schema: "#/components/schemas/Order/properties/buyer"
+          required: true
+          slot: :2
+        state:
+          schema: "#/components/schemas/Order/properties/state"
+          required: true
+          slot: :3
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM SALES.ORDERS WHERE order_id = :1
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: :1
+    result:
+      cardinality: zeroOrOne
+      schema: "#/components/schemas/Order"
+      decode: lowercaseColumnNames
+coverage:
+  status: partial
+  scope: orders
+  visibility: application
+extensions:
+  synonyms:
+    OrderLookup:
+      name: ORDER_LOOKUP
+      dependsOn:
+        - "#/tables/Orders"
+      language: sql
+      value: CREATE SYNONYM SALES.ORDER_LOOKUP FOR SALES.ORDERS

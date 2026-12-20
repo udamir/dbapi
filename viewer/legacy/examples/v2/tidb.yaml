@@ -1,0 +1,32 @@
+dbapi: 0.4.0
+database: tidb
+title: TiDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      clustered: true
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+      tenant:
+        type: integer
+    primaryKey:
+      - tenant
+      - id
+    constraints:
+      by_title:
+        kind: index
+        fields:
+          - title
+    type: object
+    required:
+      - id
+      - title
+      - tenant

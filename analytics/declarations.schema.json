@@ -1,0 +1,683 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBAPI declaration research profile, structural checks only",
+  "type": "object",
+  "properties": {
+    "dbapi": {
+      "const": "0.1.0"
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "version"
+      ],
+      "additionalProperties": true
+    },
+    "database": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultNamespace": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "schemas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "object",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "tables": {
+      "$ref": "#/$defs/members"
+    },
+    "views": {
+      "$ref": "#/$defs/members"
+    },
+    "materializedViews": {
+      "$ref": "#/$defs/members"
+    },
+    "types": {
+      "$ref": "#/$defs/members"
+    },
+    "domains": {
+      "$ref": "#/$defs/members"
+    },
+    "sequences": {
+      "$ref": "#/$defs/members"
+    },
+    "functions": {
+      "$ref": "#/$defs/members"
+    },
+    "procedures": {
+      "$ref": "#/$defs/members"
+    },
+    "aggregates": {
+      "$ref": "#/$defs/members"
+    },
+    "schemas": {
+      "$ref": "#/$defs/members"
+    },
+    "databases": {
+      "$ref": "#/$defs/members"
+    },
+    "roles": {
+      "$ref": "#/$defs/members"
+    },
+    "memberships": {
+      "$ref": "#/$defs/members"
+    },
+    "grants": {
+      "$ref": "#/$defs/members"
+    },
+    "defaultPrivileges": {
+      "$ref": "#/$defs/members"
+    },
+    "collations": {
+      "$ref": "#/$defs/members"
+    },
+    "foreignTables": {
+      "$ref": "#/$defs/members"
+    },
+    "collections": {
+      "$ref": "#/$defs/members"
+    },
+    "keyPatterns": {
+      "$ref": "#/$defs/members"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/members"
+        }
+      }
+    }
+  },
+  "required": [
+    "dbapi",
+    "info",
+    "database"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent": false,
+        "unique": { "type": "boolean", "default": false },
+        "nullable": { "type": "boolean", "default": false },
+        "grantOption": { "type": "boolean", "default": false },
+        "withData": { "type": "boolean", "default": false },
+        "defaultPartition": { "type": "boolean", "default": false },
+        "deferrable": { "type": "boolean", "default": false },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "enforcement": {
+          "enum": [
+            "native",
+            "external",
+            "informational"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "primaryKey": false,
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "options": {
+          "type": "object"
+        },
+        "signature": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "origin": {
+          "enum": [
+            "declared",
+            "implicit",
+            "generated",
+            "inferred",
+            "convention"
+          ]
+        },
+        "indexes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/$defs/resource"
+              }
+            ],
+            "properties": {
+              "keys": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "oneOf": [
+                    {
+                      "required": [
+                        "field"
+                      ],
+                      "properties": {
+                        "field": true
+                      }
+                    },
+                    {
+                      "required": [
+                        "expression"
+                      ],
+                      "properties": {
+                        "expression": true
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "keys"
+            ]
+          }
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roles": false,
+        "partitionOf": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "create",
+              "read",
+              "update",
+              "delete"
+            ]
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/$defs/resource"
+              }
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "triggers": {
+          "$ref": "#/$defs/members"
+        },
+        "policies": {
+          "$ref": "#/$defs/members"
+        },
+        "paths": {
+          "$ref": "#/$defs/members"
+        },
+        "rules": {
+          "$ref": "#/$defs/members"
+        },
+        "statistics": {
+          "$ref": "#/$defs/members"
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nativeType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "typeRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "serialization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nullable": { "type": "boolean", "default": false },
+        "required": { "type": "boolean", "default": false },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "document": {
+          "$ref": "#/$defs/document"
+        },
+        "generated": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string",
+              "minLength": 1
+            },
+            "storage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "as": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true,
+          "oneOf": [
+            {
+              "required": [
+                "expression"
+              ],
+              "properties": {
+                "expression": true
+              }
+            },
+            {
+              "required": [
+                "field",
+                "path",
+                "as"
+              ],
+              "properties": {
+                "field": true,
+                "path": true,
+                "as": true
+              }
+            }
+          ]
+        },
+        "default": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "literal": {}
+              },
+              "required": [
+                "literal"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "expression"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "$ref": {
+          "type": "string",
+          "pattern": "^#/components/schemas/[^/]+$"
+        },
+        "enforcement": {
+          "enum": [
+            "native",
+            "external",
+            "informational"
+          ]
+        },
+        "via": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "$ref",
+        "enforcement"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "enforcement": {
+            "const": "native"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "via"
+        ],
+        "properties": {
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "members": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "tables"
+      ],
+      "properties": {
+        "tables": true
+      }
+    },
+    {
+      "required": [
+        "views"
+      ],
+      "properties": {
+        "views": true
+      }
+    },
+    {
+      "required": [
+        "materializedViews"
+      ],
+      "properties": {
+        "materializedViews": true
+      }
+    },
+    {
+      "required": [
+        "types"
+      ],
+      "properties": {
+        "types": true
+      }
+    },
+    {
+      "required": [
+        "domains"
+      ],
+      "properties": {
+        "domains": true
+      }
+    },
+    {
+      "required": [
+        "sequences"
+      ],
+      "properties": {
+        "sequences": true
+      }
+    },
+    {
+      "required": [
+        "functions"
+      ],
+      "properties": {
+        "functions": true
+      }
+    },
+    {
+      "required": [
+        "procedures"
+      ],
+      "properties": {
+        "procedures": true
+      }
+    },
+    {
+      "required": [
+        "aggregates"
+      ],
+      "properties": {
+        "aggregates": true
+      }
+    },
+    {
+      "required": [
+        "schemas"
+      ],
+      "properties": {
+        "schemas": true
+      }
+    },
+    {
+      "required": [
+        "databases"
+      ],
+      "properties": {
+        "databases": true
+      }
+    },
+    {
+      "required": [
+        "roles"
+      ],
+      "properties": {
+        "roles": true
+      }
+    },
+    {
+      "required": [
+        "memberships"
+      ],
+      "properties": {
+        "memberships": true
+      }
+    },
+    {
+      "required": [
+        "grants"
+      ],
+      "properties": {
+        "grants": true
+      }
+    },
+    {
+      "required": [
+        "defaultPrivileges"
+      ],
+      "properties": {
+        "defaultPrivileges": true
+      }
+    },
+    {
+      "required": [
+        "collations"
+      ],
+      "properties": {
+        "collations": true
+      }
+    },
+    {
+      "required": [
+        "foreignTables"
+      ],
+      "properties": {
+        "foreignTables": true
+      }
+    },
+    {
+      "required": [
+        "collections"
+      ],
+      "properties": {
+        "collections": true
+      }
+    },
+    {
+      "required": [
+        "keyPatterns"
+      ],
+      "properties": {
+        "keyPatterns": true
+      }
+    },
+    {
+      "required": [
+        "extensions"
+      ],
+      "properties": {
+        "extensions": true
+      }
+    }
+  ]
+}

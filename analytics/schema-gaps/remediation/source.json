@@ -1,0 +1,4961 @@
+[
+ [
+  "aggregates",
+  "SQLite",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "aggregates",
+  "Microsoft SQL Server",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "aggregates",
+  "H2",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "aggregates",
+  "Neo4j",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "collections.*.actions",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.actions",
+  "Milvus",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.constraints.*.validation",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "collections.*.document.validation",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "collections.*.document.validation",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "collections.*.document.validation",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "collections.*.id",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "Cloud Firestore",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "Azure Cosmos DB for NoSQL",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "CouchDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.document.schema",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.required",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Dynamic values do not declare a closed set of persisted fields, types or presence rules.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "collections.*.properties.*.serialization",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components [schema registry]",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "components.schemas",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "dbapi",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "functions",
+  "Redis",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "SQLite",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "DuckDB",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "H2",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "Valkey",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "Apache Cassandra",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "Neo4j",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions",
+  "Datomic",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "SQLite",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "Microsoft SQL Server",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "DuckDB",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "H2",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "Apache Cassandra",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "Neo4j",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "functions.*.body",
+  "Datomic",
+  "Fit via extension",
+  "Not fit",
+  "Fit via extension",
+  "A runtime registration or external implementation may expose a signature without the implementation code.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "info",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "info",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Database metadata cannot supply the DBAPI format or application release metadata.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.actions",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "Fit native",
+  "The migration inventory identifies this requirement as supplied by the application contract.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "keyPatterns.*.actions",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "Fit native",
+  "The migration inventory identifies this requirement as supplied by the application contract.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "keyPatterns.*.address.template",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.address.template",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.lifecycle",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.lifecycle",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.parameters",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.parameters",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.properties",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.properties",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.storageType",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.storageType",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.validation.mode",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "keyPatterns.*.validation.mode",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A set of live keys does not establish a durable template, parameter contract or per-instance lifetime.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [channel]",
+  "PostgreSQL 17",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [channel]",
+  "Supabase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [channel]",
+  "TimescaleDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [large object]",
+  "PostgreSQL 17",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [large object]",
+  "Supabase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "objects [large object]",
+  "TimescaleDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Session channels or binary values are runtime data. The declaration history alone cannot recover them.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "PostgreSQL 17",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "ClickHouse",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "MongoDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Redis",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "SQLite",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "MySQL 8.4",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "MariaDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Microsoft SQL Server",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Oracle Database 21c",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "IBM Db2 LUW",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "DuckDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "H2",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Microsoft Access",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "CockroachDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Supabase",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "BigQuery",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Snowflake",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Databricks SQL",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Amazon Redshift",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Valkey",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Amazon DynamoDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Cloud Firestore",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Firebase Realtime Database",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Azure Cosmos DB for NoSQL",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "PocketBase",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Couchbase",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "CouchDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Apache Cassandra",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Apache HBase",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Neo4j",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Datomic",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Elasticsearch",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "OpenSearch",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Qdrant",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "Milvus",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "InfluxDB 3 Core",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command",
+  "TimescaleDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "MongoDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "Cloud Firestore",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "Azure Cosmos DB for NoSQL",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "Couchbase",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "CouchDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "Qdrant",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command [search]",
+  "Milvus",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.command.parameters",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.reads",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Redis",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Valkey",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Firebase Realtime Database",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Apache HBase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Neo4j",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Datomic",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.result",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "MongoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Redis",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Valkey",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Amazon DynamoDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Cloud Firestore",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Firebase Realtime Database",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Azure Cosmos DB for NoSQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "PocketBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Couchbase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "CouchDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Neo4j",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Datomic",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Elasticsearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "OpenSearch",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Qdrant",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "Milvus",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "operations.*.writes",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Databricks SQL",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "Apache HBase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "InfluxDB 3 Core",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.actions",
+  "TimescaleDB",
+  "Fit via expression",
+  "Not fit",
+  "NA",
+  "Application schemas, exposed actions and operation contracts require author intent.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.id",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Stable declaration IDs are assigned by the author. A catalog name does not prove continuity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Declared metadata cannot identify all application fields or logical types inferred from data.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "Fit via extension",
+  "Declared metadata cannot identify all application fields or logical types inferred from data.",
+  "Use the supplied declaration and the indicated provider binding."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Apache Cassandra",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "Apache HBase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.schema",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "Storage checks cannot recover the exact application JSON Schema or its component identity.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "tables.*.properties.*.document.validation",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "Not fit",
+  "The application validator is external to this storage schema.",
+  "An external validation rule cannot be enforced by a storage declaration alone."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "PostgreSQL 17",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "ClickHouse",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "SQLite",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "MySQL 8.4",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "MariaDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Microsoft SQL Server",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Oracle Database 21c",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "IBM Db2 LUW",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "DuckDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "H2",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Microsoft Access",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "CockroachDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Supabase",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Snowflake",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "Databricks SQL",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.document.validation.via",
+  "TimescaleDB",
+  "Fit via extension",
+  "Not fit",
+  "NA",
+  "A native predicate does not identify which external schema assertion it was intended to enforce.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.nullable",
+  "Apache Cassandra",
+  "Fit via extension",
+  "Not fit",
+  "Not fit",
+  "A missing or deleted value can read as null. Metadata cannot distinguish all states.",
+  "A nullable flag alone cannot generate distinct absent, deleted and stored null states."
+ ],
+ [
+  "tables.*.properties.*.nullable",
+  "Apache HBase",
+  "Fit via extension",
+  "Not fit",
+  "Not fit",
+  "A missing or deleted value can read as null. Metadata cannot distinguish all states.",
+  "A nullable flag alone cannot generate distinct absent, deleted and stored null states."
+ ],
+ [
+  "tables.*.properties.*.nullable",
+  "InfluxDB 3 Core",
+  "Fit via extension",
+  "Not fit",
+  "Not fit",
+  "A missing or deleted value can read as null. Metadata cannot distinguish all states.",
+  "A nullable flag alone cannot generate distinct absent, deleted and stored null states."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "PostgreSQL 17",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "ClickHouse",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "SQLite",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "MySQL 8.4",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "MariaDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Microsoft SQL Server",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Oracle Database 21c",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "IBM Db2 LUW",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "DuckDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "H2",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Microsoft Access",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "CockroachDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Supabase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "BigQuery",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Snowflake",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Databricks SQL",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Amazon Redshift",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Apache Cassandra",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "Apache HBase",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "InfluxDB 3 Core",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ],
+ [
+  "tables.*.properties.*.serialization",
+  "TimescaleDB",
+  "Fit native",
+  "Not fit",
+  "NA",
+  "A physical storage type does not identify the client wire encoding.",
+  "Outside physical DDL. Keep the application contract separately."
+ ]
+]

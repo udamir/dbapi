@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: pg-base
+      author: demo
+      dbms: postgresql
+      changes:
+        - sql: CREATE SCHEMA sales
+        - createTable:
+            schemaName: sales
+            tableName: customers
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints: {primaryKey: true, nullable: false}
+              - column: {name: obsolete, type: text}
+  - changeSet:
+      id: pg-evolve
+      author: demo
+      dbms: postgresql
+      changes:
+        - dropColumn: {schemaName: sales, tableName: customers, columnName: obsolete}
+        - addColumn:
+            schemaName: sales
+            tableName: customers
+            columns:
+              - column: {name: email, type: text}

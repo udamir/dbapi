@@ -1,0 +1,187 @@
+dbapi: 0.5.0
+info:
+  title: Sales catalog • postgresql
+  version: 1.0.0
+database:
+  type: postgresql
+  version: "17.5"
+  name: postgres
+  defaultNamespace: sales
+enums:
+  status:
+    name: status
+    values:
+      draft:
+        value: draft
+      paid:
+        value: paid
+      cancelled:
+        value: cancelled
+    order:
+      - "#/enums/status/values/draft"
+      - "#/enums/status/values/paid"
+      - "#/enums/status/values/cancelled"
+tables:
+  customers:
+    name: customers
+    shape: closed
+    properties:
+      id:
+        type: bigint
+      email:
+        nullable: true
+        type: text
+    actions: []
+    keys:
+      customers_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/customers/properties/id"
+        unique: true
+        validation:
+          mode: native
+    constraints:
+      customers_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/customers/properties/id"
+        validation:
+          mode: native
+          state: validated
+        extension:
+          language: sql
+          value: PRIMARY KEY (id)
+  orders:
+    name: orders
+    shape: closed
+    properties:
+      id:
+        type: bigint
+        generation:
+          kind: identity
+          mode: always
+      customer_id:
+        type: bigint
+      status:
+        type: "#/enums/status"
+        default:
+          expression: "'draft'::sales.status"
+      total:
+        type: numeric(12,2)
+      payload:
+        type: jsonb
+        default:
+          expression: "'{}'::jsonb"
+      note:
+        nullable: true
+        type: text
+      tax:
+        nullable: true
+        type: numeric
+        generation:
+          kind: computed
+          mode: stored
+          expression: (total * 0.2)
+    actions: []
+    constraints:
+      orders_customer_id_fkey:
+        kind: foreignKey
+        fields:
+          - "#/tables/orders/properties/customer_id"
+        validation:
+          mode: native
+          state: validated
+        references:
+          table: "#/tables/customers"
+          fields:
+            - "#/tables/customers/properties/id"
+        onDelete: CASCADE
+        extension:
+          language: sql
+          value: FOREIGN KEY (customer_id) REFERENCES sales.customers(id) ON DELETE CASCADE
+      orders_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/orders/properties/id"
+        validation:
+          mode: native
+          state: validated
+        extension:
+          language: sql
+          value: PRIMARY KEY (id)
+      orders_total_check:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/total"
+        validation:
+          mode: native
+          state: validated
+        expression: (total >= (0)::numeric)
+        extension:
+          language: sql
+          value: CHECK ((total >= (0)::numeric))
+      payload_object:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/payload"
+        validation:
+          mode: native
+          state: validated
+        expression: (jsonb_typeof(payload) = 'object'::text)
+        extension:
+          language: sql
+          value: CHECK ((jsonb_typeof(payload) = 'object'::text))
+    keys:
+      orders_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/orders/properties/id"
+        unique: true
+        validation:
+          mode: native
+    indexes:
+      buyer_idx:
+        method: btree
+        keys:
+          - expression: "(payload #>> '{buyer,id}'::text[])"
+            extension:
+              language: sql
+              value: text_ops
+        where: (status = 'paid'::sales.status)
+        extension:
+          language: sql
+          value: "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[]))) WHERE
+            (status = 'paid'::sales.status)"
+      payload_idx:
+        method: gin
+        keys:
+          - field: "#/tables/orders/properties/payload"
+            extension:
+              language: sql
+              value: jsonb_path_ops
+        extension:
+          language: sql
+          value: CREATE INDEX payload_idx ON sales.orders USING gin (payload jsonb_path_ops)
+views:
+  paid:
+    name: paid
+    shape: closed
+    properties:
+      id:
+        nullable: true
+        type: bigint
+      total:
+        nullable: true
+        type: numeric(12,2)
+    actions: []
+    query: |2-
+       SELECT id,
+          total
+         FROM sales.orders
+        WHERE status = 'paid'::sales.status;
+    dependsOn:
+      - "#/tables/orders"
+coverage:
+  status: partial
+  scope: sales
+  visibility: catalogReader

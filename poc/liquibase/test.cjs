@@ -1,0 +1,75 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const {execFileSync} = require('node:child_process')
+const {PGlite} = require('@electric-sql/pglite')
+const Y = require('yaml')
+const {convert} = require('./convert.cjs')
+process.chdir(__dirname)
+const read = file=>fs.readFileSync('generated/'+file,'utf8')
+function verify(provider,expected) {
+  const report=JSON.parse(read(provider+'.report.json'))
+  assert.deepEqual(report.changesets,expected)
+  const sql=read(provider+'.sql')
+  assert.equal(report.sqlSha256,require('node:crypto').createHash('sha256').update(sql).digest('hex'))
+  assert.doesNotMatch(sql,/sales\.debug/)
+  const d=Y.parse(read(provider+'.dbapi.yaml'))
+  assert.equal(d.dbapi,'0.5.0')
+  const t=d.tables.orders
+  assert.deepEqual(t.actions,[])
+  assert.equal(t.properties.note.nullable,true)
+  assert(!t.properties.memo && !t.properties.obsolete)
+  assert.deepEqual(d.views.paid.dependsOn,['#/tables/orders'])
+  assert(report.issues.length && report.complete===false)
+  return d
+}
+async function test(){
+  const pg=verify('postgresql',['pg.yaml::pg-base::demo','pg.yaml::pg-evolve::demo','pg.sql::pg-orders::demo','pg.sql::pg-review::demo'])
+  const ch=verify('clickhouse',['ch.sql::ch-base::demo','ch.sql::ch-evolve::demo','ch.sql::ch-read::demo'])
+  assert.deepEqual(Object.keys(pg.tables.customers.properties),['id','email'])
+  const p=pg.tables.orders,c=ch.tables.orders
+  assert.deepEqual(pg.enums.status.order.map(p=>p.split("/").pop()),['draft','paid','cancelled'])
+  assert.equal(p.properties.payload.type,'jsonb')
+  assert.equal(p.properties.payload.document,undefined)
+  assert.equal(p.properties.status.type,'#/enums/status')
+  assert.equal(p.properties.id.generation.mode,'always')
+  assert.equal(p.keys.orders_pkey.unique,true)
+  assert.equal(p.constraints.orders_customer_id_fkey.references.fields[0],'#/tables/customers/properties/id')
+  assert.equal(p.constraints.orders_customer_id_fkey.onDelete,'CASCADE')
+  assert.deepEqual(Object.keys(p.indexes),['buyer_idx','payload_idx'])
+  assert.match(p.indexes.buyer_idx.keys[0].expression,/buyer,id/)
+  assert.match(p.indexes.buyer_idx.where,/paid/)
+  assert.equal(p.indexes.payload_idx.keys[0].extension.value,'jsonb_path_ops')
+  assert.deepEqual(Object.keys(ch.tables),['orders'])
+  assert.equal(c.keys.sorting.purpose,'layout')
+  assert(!Object.hasOwn(c.keys.sorting,'unique'))
+  assert.equal(c.partitioning.expression,'toYYYYMM(created)')
+  assert.match(c.extension.value,/TTL .*index_granularity = 4096/)
+  assert.equal(c.indexes.by_customer.extension.value,'GRANULARITY 4')
+  assert.equal(c.constraints.positive.expression,'total >= 0')
+  assert.equal(c.properties.tax.generation.mode,'stored')
+  assert.deepEqual(ch.materializedViews.totals.dependsOn,['#/tables/orders'])
+  const unknown=convert('clickhouse',{objects:[{name:'t',engine:'Memory',create_table_query:'CONSTRAINT ok CHECK (x + y > 1)'}],
+    columns:[{owner:'t',name:'x',type:'Tuple(String, UInt8)'}],indexes:[]})
+  for(const code of ['CHECK','TYPE']) assert(unknown.issues.some(i=>i.code===code))
+  const db=new PGlite()
+  try {
+    await db.exec(read('postgresql.sql'))
+    await db.exec("INSERT INTO sales.customers(id) VALUES(7); INSERT INTO sales.orders(customer_id,total) VALUES(7,10)")
+    assert.equal((await db.query("SELECT count(*)::int AS n FROM sales.orders WHERE status='draft' AND note IS NULL AND tax=2 AND payload='{}'")).rows[0].n,1)
+    for (const [sql,code] of [
+      ['INSERT INTO sales.customers(id) VALUES(7)','23505'],
+      ['INSERT INTO sales.orders(customer_id,total) VALUES(8,10)','23503'],
+      ["UPDATE sales.orders SET payload='[]'",'23514'],
+      ["UPDATE sales.orders SET payload=NULL",'23502'],
+      ["UPDATE sales.orders SET total=-1",'23514'],
+      ["UPDATE sales.orders SET status='missing'",'22P02']
+    ]) await assert.rejects(db.exec(sql),e=>e.code===code)
+    await db.exec("UPDATE sales.orders SET payload='{\"buyer\":false}',status='paid'")
+    assert.equal((await db.query('SELECT * FROM sales.paid')).rows.length,1)
+    await db.exec('DELETE FROM sales.customers')
+    assert.equal((await db.query('SELECT * FROM sales.orders')).rows.length,0)
+    console.log('PostgreSQL PK, FK, cascade, JSONB, NULL, default, generated, enum, CHECK and view passed')
+  } finally {await db.close()}
+  execFileSync(process.env.PYTHON||'python3',['probe.py'],{stdio:'inherit'})
+}
+test().catch(e=>{console.error(e.message);process.exitCode=1})

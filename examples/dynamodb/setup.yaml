@@ -1,0 +1,9 @@
+action: CreateTable
+TableName: orders
+BillingMode: PAY_PER_REQUEST
+KeySchema:
+  - AttributeName: order_id
+    KeyType: HASH
+AttributeDefinitions:
+  - AttributeName: order_id
+    AttributeType: S

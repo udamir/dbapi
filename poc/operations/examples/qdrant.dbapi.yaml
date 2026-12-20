@@ -1,0 +1,57 @@
+dbapi: 0.5.0
+info:
+  title: qdrant writer contracts
+  version: "1.0"
+database:
+  type: qdrant
+  version: "1"
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+collections:
+  Orders:
+    name: orders
+    shape: open
+    properties: {}
+    document:
+      validation:
+        mode: external
+        scope: operation
+        via:
+          - "#/extensions/validators/Totals"
+operations:
+  save:
+    writes:
+      - "#/collections/Orders"
+    command:
+      language: qdrant
+      action: UpsertPoints
+      parameters:
+        document:
+          required: true
+          schema: "#/components/schemas/Record"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Record:
+      type: object
+extensions:
+  validators:
+    Totals:
+      target: "#/collections/Orders"
+      language: json
+      value:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 0
+        required:
+          - total

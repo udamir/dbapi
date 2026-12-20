@@ -1,0 +1,35 @@
+dbapi: 0.4.0
+database: clickhouse
+title: ClickHouse example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      engine: MergeTree
+      orderBy:
+        - ts
+      partitionExpression: toYYYYMM(ts)
+      ttl: ts + INTERVAL 90 DAY
+    properties:
+      ts:
+        type: string
+        format: date-time
+        x-db-native: DateTime
+      id:
+        type: integer
+        x-db-native: UInt64
+      event:
+        type: string
+        x-db-native: LowCardinality(String)
+    order:
+      - ts
+      - id
+      - event
+    type: object
+    required:
+      - ts
+      - id
+      - event

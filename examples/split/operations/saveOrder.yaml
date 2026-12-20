@@ -1,0 +1,27 @@
+writes:
+  - "#/tables/Orders"
+command:
+  language: sql
+  statement: INSERT INTO main.orders (order_id, buyer, state) VALUES (?, ?, ?)
+  parameters:
+    order_id:
+      schema: ./shared.yaml#/components/schemas/OrderId
+      required: true
+      slot: "?"
+      position: 1
+    buyer:
+      schema: "#/components/schemas/Order/properties/buyer"
+      required: true
+      slot: "?"
+      position: 2
+    state:
+      schema: "#/components/schemas/Order/properties/state"
+      required: true
+      slot: "?"
+      position: 3
+effect:
+  mode: insert
+  completion: acknowledged
+result:
+  cardinality: none
+  decode: discardAfterSuccess

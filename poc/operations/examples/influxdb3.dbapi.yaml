@@ -1,0 +1,56 @@
+dbapi: 0.5.0
+info:
+  title: influxdb3 writer contracts
+  version: "1.0"
+database:
+  type: influxdb3
+  version: "3"
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+tables:
+  Samples:
+    name: samples
+    shape: open
+    properties:
+      base:
+        type: Int64
+      value:
+        type: Int64
+        nullable: true
+operations:
+  append:
+    writes:
+      - "#/tables/Samples"
+    command:
+      language: line-protocol
+      measurement: samples
+      parameters:
+        time:
+          required: true
+          schema: "#/components/schemas/Time"
+        reading:
+          required: true
+          schema: "#/components/schemas/Reading"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Time:
+      type: integer
+    Reading:
+      type: object
+      required:
+        - base
+      properties:
+        base:
+          type: integer
+        value:
+          type: integer
+      additionalProperties: false

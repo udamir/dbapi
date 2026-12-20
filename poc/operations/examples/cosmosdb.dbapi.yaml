@@ -1,0 +1,57 @@
+dbapi: 0.5.0
+info:
+  title: cosmosdb writer contracts
+  version: "1.0"
+database:
+  type: cosmosdb
+  version: NoSQL
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+collections:
+  Orders:
+    name: orders
+    shape: open
+    properties: {}
+    document:
+      validation:
+        mode: external
+        scope: operation
+        via:
+          - "#/extensions/validators/Totals"
+operations:
+  save:
+    writes:
+      - "#/collections/Orders"
+    command:
+      language: cosmosdb
+      action: CreateItem
+      parameters:
+        document:
+          required: true
+          schema: "#/components/schemas/Record"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Record:
+      type: object
+extensions:
+  validators:
+    Totals:
+      target: "#/collections/Orders"
+      language: json
+      value:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 0
+        required:
+          - total

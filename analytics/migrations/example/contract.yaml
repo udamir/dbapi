@@ -1,0 +1,117 @@
+dbapi: 0.1.0
+info:
+  title: Sales
+  version: 1.0.0
+database:
+  type: postgresql
+  version: "17"
+  name: trading
+  defaultNamespace: sales
+orderContract:
+  id: sales.orders
+  actions:
+    - read
+  serialization: string
+  document:
+    $ref: "#/components/schemas/OrderPayload"
+    enforcement: native
+    via:
+      - PayloadCheck
+components:
+  schemas:
+    OrderPayload:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      required:
+        - currency
+        - buyer
+      properties:
+        currency:
+          type: string
+          enum:
+            - EUR
+            - USD
+        buyer:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              minLength: 1
+          additionalProperties: true
+        memo:
+          type:
+            - string
+            - "null"
+      additionalProperties: true
+operations:
+  createOrder:
+    writes:
+      - "#/tables/Orders/properties/payload"
+    inputs:
+      type: object
+      required:
+        - payload
+      properties:
+        payload:
+          $ref: "#/components/schemas/OrderPayload"
+    command:
+      language: sql
+      statement: >
+        INSERT INTO sales.orders(payload) VALUES ($1::jsonb) RETURNING id::text
+        AS id, payload #>> '{buyer,id}' AS buyer_id
+      parameters:
+        - $inputs.payload
+    result:
+      cardinality: one
+      schema:
+        type: object
+        required:
+          - id
+          - buyer_id
+        properties:
+          id:
+            type: string
+          buyer_id:
+            type: string
+  byBuyer:
+    reads:
+      - "#/views/Receipts"
+    inputs:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+    command:
+      language: sql
+      statement: SELECT id::text AS id, state::text AS state, currency, buyer_id FROM
+        sales.receipts WHERE buyer_id = $1 ORDER BY id
+      parameters:
+        - $inputs.id
+    result:
+      cardinality: many
+      schema:
+        type: object
+        required:
+          - id
+          - state
+          - currency
+          - buyer_id
+        properties:
+          id:
+            type: string
+          state:
+            type: string
+            enum:
+              - new
+              - paid
+          currency:
+            type: string
+            enum:
+              - EUR
+              - USD
+          buyer_id:
+            type: string

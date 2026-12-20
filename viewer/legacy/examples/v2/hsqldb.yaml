@@ -1,0 +1,31 @@
+dbapi: 0.4.0
+database: hsqldb
+title: HSQLDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      storage: CACHED
+    properties:
+      id:
+        type: integer
+        x-db-facets:
+          identity: true
+          start: 100
+      title:
+        type: string
+        maxLength: 100
+    primaryKey:
+      - id
+    constraints:
+      by_title:
+        kind: index
+        fields:
+          - title
+    type: object
+    required:
+      - id
+      - title

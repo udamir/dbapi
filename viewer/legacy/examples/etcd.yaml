@@ -1,0 +1,22 @@
+dbapi: 0.4.0
+database: etcd
+title: etcd example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      codec: json
+      pattern: /sessions/v1/{id}
+      parameters:
+        id:
+          type: string
+      leaseSeconds: 30
+      concurrency: mod_revision
+    enforcement: external
+    properties:
+      title:
+        type: string
+    type: object

@@ -1,0 +1,121 @@
+dbapi: 0.2.0-proposal
+info:
+  title: Orders • oracle
+  version: 1.0.0
+database:
+  type: oracle
+  version: 21c
+  name: SALES
+  defaultNamespace: SALES
+tables:
+  Orders:
+    name: ORDERS
+    properties:
+      order_id:
+        type: string
+        nativeType: VARCHAR2(32 CHAR)
+      buyer:
+        type: string
+        nativeType: VARCHAR2(32 CHAR)
+      state:
+        type: string
+        nativeType: VARCHAR2(32 CHAR)
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native
+    constraints:
+      Primary:
+        kind: primaryKey
+        name: orders_pk
+        fields:
+          - order_id
+        validation:
+          mode: native
+      State:
+        name: orders_state
+        kind: check
+        expression: state IN ('new','paid')
+        validation:
+          mode: native
+    id: sales.orders
+    actions: []
+    shape: closed
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: sql
+      statement: INSERT INTO SALES.ORDERS (order_id, buyer, state) VALUES (:1, :2, :3)
+      parameters:
+        - slot: :1
+          value: $inputs.order_id
+        - slot: :2
+          value: $inputs.buyer
+        - slot: :3
+          value: $inputs.state
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM SALES.ORDERS WHERE order_id = :1
+      parameters:
+        - slot: :1
+          value: $inputs.order_id
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: lowercaseColumnNames

@@ -1,0 +1,24 @@
+dbapi: 0.4.0
+database: rocksdb
+title: RocksDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      family: users_desc
+      codec: bytes
+      pattern: users:{id}
+      parameters:
+        id:
+          type: string
+      comparator: reverseBytewise
+      prefixLength: 8
+      compression: snappy
+    enforcement: external
+    properties:
+      title:
+        type: string
+    type: object

@@ -1,0 +1,123 @@
+dbapi: 0.2.0-proposal
+info:
+  title: Orders • sqlite
+  version: 1.0.0
+database:
+  type: sqlite
+  version: "3.45"
+  name: main
+  defaultNamespace: main
+tables:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: TEXT
+      buyer:
+        type: string
+        nativeType: TEXT
+      state:
+        type: string
+        nativeType: TEXT
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native
+    constraints:
+      Primary:
+        kind: primaryKey
+        name: orders_pk
+        fields:
+          - order_id
+        validation:
+          mode: native
+      State:
+        name: orders_state
+        kind: check
+        expression: state IN ('new','paid')
+        validation:
+          mode: native
+    options:
+      strict: true
+    id: sales.orders
+    actions: []
+    shape: closed
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: sql
+      statement: INSERT INTO main.orders (order_id, buyer, state) VALUES (?, ?, ?)
+      parameters:
+        - slot: "?"
+          value: $inputs.order_id
+        - slot: "?"
+          value: $inputs.buyer
+        - slot: "?"
+          value: $inputs.state
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM main.orders WHERE order_id = ?
+      parameters:
+        - slot: "?"
+          value: $inputs.order_id
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: rows

@@ -1,0 +1,47 @@
+dbapi: 0.4.0
+database: mongodb
+title: MongoDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: collection
+    options:
+      validator: strict
+    enforcement: native
+    properties:
+      tenant:
+        type: string
+      title:
+        type:
+          - string
+          - "null"
+        x-db-facets:
+          bsonType:
+            - string
+            - "null"
+      tags:
+        type: array
+        items:
+          type: string
+      price:
+        type: string
+        format: decimal
+        x-db-facets:
+          bsonType: decimal
+        x-db-serialization: string
+    constraints:
+      tenant_title:
+        kind: index
+        fields:
+          - tenant
+          - title
+        options:
+          direction:
+            - 1
+            - 1
+    type: object
+    required:
+      - tenant
+      - title

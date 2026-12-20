@@ -1,0 +1,33 @@
+dbapi: 0.4.0
+database: oracle
+title: Oracle example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      owner: SHOP
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+        x-db-native: VARCHAR2(100 BYTE)
+        x-db-facets:
+          lengthUnit: BYTE
+      created:
+        type: string
+        format: date-time
+        x-db-default:
+          language: sql
+          text: SYSTIMESTAMP
+    primaryKey:
+      - id
+    type: object
+    required:
+      - id
+      - title
+      - created

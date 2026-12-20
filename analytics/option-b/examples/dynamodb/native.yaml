@@ -1,0 +1,24 @@
+database:
+  type: dynamodb
+  version: 2012-08-10
+  name: orders-service
+collections:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: S
+        required: true
+    options:
+      billingMode: PAY_PER_REQUEST
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native
+        partition:
+          - order_id

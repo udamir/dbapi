@@ -1,0 +1,84 @@
+info:
+  title: Orders • clickhouse
+  version: 1.0.0
+dbapi: 0.2.0-proposal
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: sql
+      statement: INSERT INTO sales.orders (order_id, buyer, state) VALUES ({order_id:String}, {buyer:String},
+        {state:String})
+      parameters:
+        - slot: "{order_id:String}"
+          value: $inputs.order_id
+        - slot: "{buyer:String}"
+          value: $inputs.buyer
+        - slot: "{state:String}"
+          value: $inputs.state
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM sales.orders WHERE order_id = {order_id:String}
+      parameters:
+        - slot: "{order_id:String}"
+          value: $inputs.order_id
+    result:
+      cardinality: many
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: rows
+tables:
+  Orders:
+    id: sales.orders
+    actions: []
+    shape: closed

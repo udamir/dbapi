@@ -1,0 +1,31 @@
+dbapi: 0.4.0
+database: tigergraph
+title: TigerGraph example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  person:
+    kind: node
+    enforcement: external
+    options:
+      primaryId: id
+    properties:
+      id:
+        type: string
+    type: object
+    required:
+      - id
+  knows:
+    kind: edge
+    endpoints:
+      from: person
+      to: person
+    enforcement: external
+    options:
+      directed: true
+    properties:
+      since:
+        type: string
+        format: date-time
+    type: object

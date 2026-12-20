@@ -1,0 +1,40 @@
+{
+  "provider": "clickhouse",
+  "version": "26.11.1.1",
+  "scope": "sales",
+  "complete": false,
+  "changesets": [
+    "ch.sql::ch-base::demo",
+    "ch.sql::ch-evolve::demo",
+    "ch.sql::ch-read::demo"
+  ],
+  "sqlSha256": "ff39ead56e5cf36a9123f1798ed8fcd7132aab87f2c0010c0d598fad80772015",
+  "pointers": 4,
+  "issues": [
+    {
+      "code": "CONTRACT",
+      "path": "#",
+      "message": "No stable IDs, wire serialization, enabled actions or operation contracts inferred."
+    },
+    {
+      "code": "ENGINE",
+      "path": "#/tables/orders",
+      "message": "Native DDL preserves TTL, settings and implicit defaults. Layout does not establish uniqueness."
+    },
+    {
+      "code": "VIEW",
+      "path": "#/views/paid",
+      "message": "Only simple sales FROM/JOIN names are inferred. Verify refresh and target semantics."
+    },
+    {
+      "code": "VIEW",
+      "path": "#/materializedViews/totals",
+      "message": "Only simple sales FROM/JOIN names are inferred. Verify refresh and target semantics."
+    },
+    {
+      "code": "SKIP",
+      "path": "#/tables/orders/indexes/by_customer",
+      "message": "Data skipping index. No uniqueness or point lookup guarantee."
+    }
+  ]
+}

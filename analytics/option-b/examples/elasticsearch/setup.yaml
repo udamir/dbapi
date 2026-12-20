@@ -1,0 +1,12 @@
+method: PUT
+path: /orders
+body:
+  mappings:
+    dynamic: strict
+    properties:
+      order_id:
+        type: keyword
+      buyer:
+        type: keyword
+      state:
+        type: keyword

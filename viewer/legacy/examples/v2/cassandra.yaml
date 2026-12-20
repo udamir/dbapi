@@ -1,0 +1,43 @@
+dbapi: 0.4.0
+database: cassandra
+title: Cassandra example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      keyspace: shop
+      partition:
+        - tenant
+        - day
+      clustering:
+        - id
+      clusteringOrder:
+        - DESC
+      defaultTtlSeconds: 604800
+    properties:
+      tenant:
+        type: string
+        maxLength: 100
+      id:
+        type: integer
+      day:
+        type: string
+        format: date
+      payload:
+        type:
+          - string
+          - "null"
+        contentEncoding: base64
+    primaryKey:
+      - tenant
+      - day
+      - id
+    type: object
+    required:
+      - tenant
+      - id
+      - day
+      - payload

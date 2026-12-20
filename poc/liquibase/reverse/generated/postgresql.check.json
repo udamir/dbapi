@@ -1,0 +1,73 @@
+{
+  "changesets": 4,
+  "rawDifferencePaths": [],
+  "baselineTargetDrift": [],
+  "catalogDrift": [],
+  "dbapiDrift": [],
+  "rejected": {
+    "duplicate ID": [
+      {
+        "path": "#/tables/orders",
+        "reason": "Duplicate column ID"
+      },
+      {
+        "path": "#/tables/orders/properties/id",
+        "reason": "Column alteration needs an explicit conversion and backfill policy"
+      },
+      {
+        "path": "#/tables/orders/properties/memo",
+        "reason": "Column alteration needs an explicit conversion and backfill policy"
+      }
+    ],
+    "alter type": [
+      {
+        "path": "#/tables/orders/properties/id",
+        "reason": "Column alteration needs an explicit conversion and backfill policy"
+      }
+    ],
+    "ambiguous rename": [
+      {
+        "path": "#/tables/orders/properties/memo",
+        "reason": "Ambiguous rename. Supply stable IDs"
+      }
+    ],
+    "access contract": [
+      {
+        "path": "#/tables/orders/actions",
+        "reason": "Unsupported table change"
+      }
+    ],
+    "removed table": [
+      {
+        "path": "#/tables/orders",
+        "reason": "Table creation, removal or move needs a separate plan"
+      }
+    ],
+    "new required column without default": [
+      {
+        "path": "#/tables/orders/properties/extra",
+        "reason": "Unsupported column or missing population policy"
+      }
+    ],
+    "constraint removal": [
+      {
+        "path": "#/tables/orders/constraints",
+        "reason": "Unsupported table change"
+      }
+    ]
+  },
+  "omissionControl": [
+    "#/tables/orders/indexes/buyer_idx"
+  ],
+  "rows": {
+    "note": "before",
+    "buyer": "b1",
+    "total": 30
+  },
+  "dataGaps": [],
+  "originalRows": {
+    "note": "before",
+    "buyer": "b1",
+    "total": 30
+  }
+}

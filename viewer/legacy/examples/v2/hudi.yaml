@@ -1,0 +1,32 @@
+dbapi: 0.4.0
+database: hudi
+title: Apache Hudi example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      tableType: COPY_ON_WRITE
+      recordKey: tenant,id
+      orderingField: ts
+      indexType: BLOOM
+      keyGenerator: ComplexKeyGenerator
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+      tenant:
+        type: string
+    order:
+      - id
+      - ts
+      - tenant
+    type: object
+    required:
+      - ts
+      - id
+      - tenant

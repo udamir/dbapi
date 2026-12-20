@@ -1,0 +1,39 @@
+dbapi: 0.4.0
+database: sqlserver
+title: SQL Server example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      schema: dbo
+      systemVersioned: true
+      historyTable: dbo.items_history
+      period:
+        - valid_from
+        - valid_to
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 250
+        x-db-native: nvarchar(250)
+      valid_from:
+        type: string
+        format: date-time
+        x-db-native: datetime2
+      valid_to:
+        type: string
+        format: date-time
+        x-db-native: datetime2
+    primaryKey:
+      - id
+    type: object
+    required:
+      - id
+      - title
+      - valid_from
+      - valid_to

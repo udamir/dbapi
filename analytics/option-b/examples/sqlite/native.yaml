@@ -1,0 +1,42 @@
+database:
+  type: sqlite
+  version: "3.45"
+  name: main
+  defaultNamespace: main
+tables:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: TEXT
+      buyer:
+        type: string
+        nativeType: TEXT
+      state:
+        type: string
+        nativeType: TEXT
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native
+    constraints:
+      Primary:
+        kind: primaryKey
+        name: orders_pk
+        fields:
+          - order_id
+        validation:
+          mode: native
+      State:
+        name: orders_state
+        kind: check
+        expression: state IN ('new','paid')
+        validation:
+          mode: native
+    options:
+      strict: true

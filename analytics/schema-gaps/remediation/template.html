@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DBAPI 0.4.0 | Schema coverage decisions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f6f7;color:#162f43}main,header>div{max-width:1220px;margin:auto;padding:28px 4%}header{background:#102e41;color:white}header small{letter-spacing:2px;color:#a6e2d7;font-weight:650}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;line-height:1.13;margin:14px 0}header p{max-width:900px;color:#d7e5ef}a{color:#056c73;text-underline-offset:3px}h2{font-size:23px;margin:12px 0}h3{margin:15px 0 2px;color:#07695f;font-size:16px}p{margin:6px 0 14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cards span{border-top:2px solid #68cabb;padding:8px 0;font-size:14px}.cards b{display:block;font-size:29px;font-weight:600}.case,.guide{background:white;border:1px solid #d5dfe6;margin:8px 0;border-radius:8px;overflow:hidden}summary{cursor:pointer;padding:15px}.case summary{display:grid;grid-template-columns:11% 22% 1fr 13% 17px;align-items:center;gap:12px;font-size:15px}summary::-webkit-details-marker{display:none}.case summary:after{content:'+';color:#137065;font-size:21px}.case[open] summary:after{content:'−'}.case[open] summary,summary:hover{background:#e8f3f2}.Critical,.High,.Moderate,.Low,.Control{font-weight:bold;font-size:14px}.Critical{color:#ad3020}.High{color:#945000}.Moderate{color:#275e92}.Control{color:#18725c}section{padding:14px 4%;border-top:1px solid #d5dfe6}pre,code{font:14px/1.52 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{padding:15px;background:#102e41;color:#f1f8fb;border-radius:6px}input,button,select{font:inherit;border:1px solid #bacbd5;border-radius:6px;background:white;padding:8px 11px;color:inherit;min-width:0}button{cursor:pointer}button:hover{background:#d7eeed}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:8px;margin:14px 0}.meta,#count,.case small{color:#506979;font-size:14px}nav,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{margin:20px 0 10px}nav button[aria-pressed=true]{background:#086a69;color:white;border-color:#086a69}.line{justify-content:space-between;margin-bottom:12px}strong{font-weight:600}li{margin:6px 0}@media(max-width:770px){.controls,.cards{grid-template-columns:1fr 1fr}.case summary{grid-template-columns:1fr 1fr;gap:4px}.case b{grid-column:1/3;grid-row:2}.case summary:after{display:none}.case small{grid-column:1/3}.controls input{grid-column:1/3}button,select{font-size:14px}summary{overflow-wrap:anywhere}}@media print{header,pre{background:white;color:black}header p,header small{color:#123}nav,.controls,.line{display:none}details{break-inside:avoid}details section{display:block!important}}
+</style>
+<header><div><small>DBAPI 0.4.0 &nbsp; / &nbsp; PROPOSED CHANGES</small><h1>Schema coverage and severity</h1>
+<p>37 providers, 46 gaps and 6 controls. Start with the cases that can change access, route writes incorrectly or clear the wrong data. Severity describes the consequence of an incorrect mapping.</p>
+<div class="cards"><span><b>6</b>Critical gaps</span><span><b>31</b>High severity</span><span><b>9</b>Moderate severity</span><span><b>6</b>Positive controls</span></div></div></header>
+<main><details class="guide"><summary><strong>How to choose a fix</strong> · Scope, severity and release rules</summary><section>
+<h3>Choose the narrowest sufficient change</h3>
+<ul><li><b>Existing · 10</b> Fix the emitter, contract or verification path. The current declaration already expresses the needed fact.</li>
+<li><b>Common · 2</b> Share system versioning across MariaDB and SQL Server. Require matching semantics and tests on two vendors.</li>
+<li><b>Expression · 22</b> Preserve the vendor DSL on the existing owner. Use a complete definition when a fragment would lose meaning.</li>
+<li><b>Extension · 11</b> Keep the vendor DSL in an extension with its own handler and dependencies under objects. Keep the provider name off the root.</li>
+<li><b>Boundary · 1</b> Check historical data separately from the schema.</li></ul>
+<h3>How to read severity</h3><p>Critical means possible access exposure, wrong-target mutation or destructive loss. High means a silent material difference in behavior or a contract that cannot be represented faithfully. Moderate means a visible block, missing discovery input or bounded physical mismatch. Low applies to metadata or runtime-only rows. Controls already work. Never generate an object with an unresolved required fact.</p>
+<p>The three lists overlap. Workbook severity is a triage default by requirement. A specific counterexample takes precedence. Vendor sources support engine behavior. Fixes are proposals. Tests are acceptance criteria. The scores in the original matrix remain unchanged.</p></section></details>
+<nav id="tabs"></nav><p id="desc"></p>
+<div class="controls"><input id="q" type="search" placeholder="Search examples, paths, IDs" aria-label="Search"><select id="db" aria-label="Provider"></select><select id="sev" aria-label="Severity"></select><select id="route" aria-label="Remedy"></select><button id="reset">Reset</button></div>
+<div class="line"><span id="count" role="status"></span><button id="expand">Expand results</button></div><div id="results"></div>
+<script>
+const data=/*DATA*/
+const by=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const datasets=[data.cases,data.risks,data.pairs.map(p=>({...data.rules.find(r=>r.id===p.rule),...p,id:'Gaps '+p.row+' / '+p.rule}))]
+const names=['52 audit cases','5 shared risks','551 workbook pairs']
+const notes=['Sorted by severity. Choose a provider or search for a particular declaration. Open any case for its example, proposed fix and acceptance test.','System-wide rules govern incomplete scope, opaque clauses, identity, external targets and historical rows. These risks overlap individual cases.','All 551 rows fail discovery. Nine also fail generation. Search “dual failure” for those nine. Each record links its original workbook row to one of 18 remedies.']
+let active=0
+function options(id,first,opts){by(id).innerHTML='<option value="">'+first+'</option>'+opts.map(x=>'<option>'+esc(x)+'</option>').join('')}
+options('db','All providers',[...new Set(data.cases.map(x=>x.db))].sort())
+options('sev','All severities',['Critical','High','Moderate','Low','Control'])
+options('route','All remedies',['Existing','Common','Expression','Extension','Boundary'])
+function update(){
+ const s=by('sev').value,d=by('db').value,r=by('route').value,words=by('q').value.toLowerCase().trim().split(/\s+/)
+ const set=datasets[active],visible=set.filter(x=>(!s||x.severity===s)&&(!d||x.db===d)&&(!r||x.route===r)&&words.every(w=>([x.id,x.title,x.db,x.field,x.example,x.why,x.fix,x.verify,x.loss,x.generation==='Not fit'?'dual failure':''].join(' ')).toLowerCase().includes(w)))
+ by('count').textContent=visible.length+' of '+set.length+' records'
+ by('expand').textContent='Expand results'
+ by('results').innerHTML=visible.map(x=>{
+ const meta=x.row?'Representation '+x.representation+' · Discovery '+x.discovery+' · Generation '+x.generation:x.probe?'Local observations '+x.probe:x.url?(x.id==='C47'?'Prior Flyway run':'Documentation review'):'Cross-provider proposal'
+ return '<details class="case"><summary><span class="'+x.severity+'">'+x.severity+'</span><span>'+esc(x.db||'All providers')+'</span><b>'+esc(x.row?x.field:x.title)+'</b><small>'+esc(x.route)+'<br>'+esc(x.id)+'</small></summary><section><p class="meta">'+esc(meta)+(x.url?' · <a target="_blank" rel="noopener" href="'+esc(x.url)+'">Provider documentation</a>':'')+'</p>'+(x.row?'<b>'+esc(x.title)+'</b>':x.field?'<code>'+esc(x.field)+'</code>':'')+(x.example?'<pre>'+esc(x.example)+'</pre>':'')+'<h3>Impact</h3><p>'+esc(x.why)+'</p>'+(x.loss?'<p>'+esc(x.loss)+'</p>':'')+'<h3>Proposed fix</h3><p>'+esc(x.fix)+'</p>'+(x.preserve?'<h3>What to preserve today</h3><p>'+esc(x.preserve)+'</p>':'')+'<h3>Acceptance test</h3><p>'+esc(x.verify)+'</p></section></details>'
+ }).join('')||'<p>No matching records. Reset filters to see all records in this list.</p>'
+}
+function select(i){active=i;by('desc').textContent=notes[i];by('db').disabled=i===1;for(const id of ['q','db','sev','route'])by(id).value='';[...by('tabs').children].forEach((el,k)=>el.setAttribute('aria-pressed',i===k));update()}
+names.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>select(i);by('tabs').append(b)})
+for(const id of ['db','sev','q','route'])by(id).oninput=update
+by('reset').onclick=()=>select(active)
+by('expand').onclick=()=>{const show=by('expand').textContent.startsWith('Expand');for(const c of document.querySelectorAll('.case'))c.open=show;by('expand').textContent=show?'Collapse results':'Expand results'}
+select(0)
+</script></main></html>

@@ -1,0 +1,44 @@
+{
+  "decision": "breaking for existing writers",
+  "addedRequired": [
+    "memo"
+  ],
+  "affectedSteps": [
+    "write"
+  ],
+  "results": [
+    {
+      "name": "omitted memo",
+      "baseline": "passed",
+      "candidate": {
+        "status": "failed",
+        "step": "write",
+        "errors": [
+          {
+            "instancePath": "/payload",
+            "schemaPath": "#/properties/payload/required",
+            "keyword": "required",
+            "params": {
+              "missingProperty": "memo"
+            },
+            "message": "must have required property 'memo'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit null",
+      "baseline": "passed",
+      "candidate": {
+        "status": "passed"
+      }
+    },
+    {
+      "name": "string memo",
+      "baseline": "passed",
+      "candidate": {
+        "status": "passed"
+      }
+    }
+  ]
+}

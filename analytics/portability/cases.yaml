@@ -1,0 +1,260 @@
+# Focused declaration fragments. The verifier adds the document envelope and applies one change.
+- name: PostgreSQL 17
+  provider: postgresql
+  fit: Core
+  path: "#/tables/Orders/properties/payload/nullable"
+  before: true
+  after: false
+  context: {tables: {Orders: {properties: {payload: {type: object, nativeType: jsonb}}}}}
+- name: ClickHouse
+  provider: clickhouse
+  fit: Profile
+  path: "#/tables/Events/options/orderBy"
+  before: [symbol, time]
+  after: [symbol, time, id]
+  context: {tables: {Events: {options: {engine: MergeTree}}}}
+- name: MongoDB
+  provider: mongodb
+  fit: Profile
+  path: "#/collections/Users/options/validationAction"
+  before: error
+  after: warn
+  context: {collections: {Users: {required: [email], properties: {email: {type: string}}, options: {validationLevel: strict}}}}
+- name: Redis
+  provider: redis
+  fit: Profile
+  path: "#/keyPatterns/Cart/pattern"
+  before: 'cart:{id}'
+  after: 'basket:{id}'
+  context: {keyPatterns: {Cart: {storageType: hash, enforcement: external}}}
+- name: SQLite
+  provider: sqlite
+  fit: Profile
+  path: "#/database/options/foreignKeys"
+  before: false
+  after: true
+  context: {tables: {Child: {constraints: {fk: {kind: foreignKey, fields: [pid], references: {table: Parent, fields: [id]}}}}, Parent: {constraints: {pk: {kind: primaryKey, fields: [id]}}}}}
+- name: MySQL 8.4
+  provider: mysql
+  fit: Core
+  path: "#/tables/Orders/properties/state/nativeType"
+  before: "ENUM('new','paid')"
+  after: "ENUM('paid','new')"
+  context: {tables: {Orders: {properties: {state: {type: string}}}}}
+- name: MariaDB
+  provider: mariadb
+  fit: Profile
+  path: "#/tables/Accounts/options/systemVersioned"
+  before: true
+  after: false
+  context: {}
+- name: Microsoft SQL Server
+  provider: sqlserver
+  fit: Profile
+  path: "#/tables/Accounts/options/historyTable"
+  before: dbo.History
+  after: archive.History
+  context: {}
+- name: Oracle Database 21c
+  provider: oracle
+  fit: Extension
+  path: "#/extensions/oracle/packages/Payments/options/publicMembers/post/signature"
+  before: [NUMBER]
+  after: [VARCHAR2]
+  context: {}
+- name: IBM Db2 LUW
+  provider: db2
+  fit: Extension
+  path: "#/extensions/db2/nicknames/Stock/options/remoteSchema"
+  before: WH1
+  after: WH2
+  context: {}
+- name: DuckDB
+  provider: duckdb
+  fit: Extension
+  path: "#/extensions/duckdb/macros/Price/options/body"
+  before: 'amount * 1.05'
+  after: 'amount * 1.10'
+  context: {}
+- name: H2
+  provider: h2
+  fit: Core
+  path: "#/tables/People/properties/email/nullable"
+  before: true
+  after: false
+  context: {tables: {People: {properties: {email: {type: string}}}}}
+- name: Microsoft Access
+  provider: access
+  fit: Extension
+  path: "#/extensions/access/queryDefs/Orders/options/sql"
+  before: 'SELECT * FROM Orders'
+  after: 'UPDATE Orders SET archived = True'
+  context: {}
+- name: CockroachDB
+  provider: cockroachdb
+  fit: Profile
+  path: "#/tables/Events/options/locality"
+  before: 'REGIONAL BY TABLE'
+  after: 'REGIONAL BY ROW'
+  context: {}
+- name: Supabase
+  provider: supabase
+  fit: Profile
+  path: "#/database/options/exposedSchemas"
+  before: [public, sales]
+  after: [public]
+  context: {tables: {Orders: {namespace: sales}}}
+- name: BigQuery
+  provider: bigquery
+  fit: Core
+  path: "#/tables/Sales/constraints/Identity/fields"
+  before: [order_id]
+  after: [tenant, order_id]
+  context: {tables: {Sales: {constraints: {Identity: {kind: primaryKey, enforcement: informational}}}}}
+- name: Snowflake
+  provider: snowflake
+  fit: Profile
+  path: "#/tables/Orders/options/tableClass"
+  before: standard
+  after: hybrid
+  context: {tables: {Orders: {constraints: {Id: {kind: primaryKey, fields: [id]}}}}}
+- name: Databricks SQL
+  provider: databricks
+  fit: Profile
+  path: "#/tables/Orders/constraints/Id/options/rely"
+  before: false
+  after: true
+  context: {tables: {Orders: {constraints: {Id: {kind: primaryKey, fields: [id], enforcement: informational}}}}}
+- name: Amazon Redshift
+  provider: redshift
+  fit: Profile
+  path: "#/tables/Orders/options/distkey"
+  before: buyer_id
+  after: tenant_id
+  context: {}
+- name: Valkey
+  provider: valkey
+  fit: Profile
+  path: "#/keyPatterns/Session/options/ttlSeconds"
+  before: 1800
+  after: 60
+  context: {keyPatterns: {Session: {pattern: 'session:{id}', enforcement: external}}}
+- name: Amazon DynamoDB
+  provider: dynamodb
+  fit: Profile
+  path: "#/tables/Orders/indexes/ByBuyer/options/projection"
+  before: ALL
+  after: KEYS_ONLY
+  context: {tables: {Orders: {indexes: {ByBuyer: {keys: [{field: buyer}], options: {form: globalSecondaryIndex}}}}}}
+- name: Cloud Firestore
+  provider: firestore
+  fit: Profile
+  path: "#/collections/Orders/indexes/ByState/options/queryScope"
+  before: COLLECTION_GROUP
+  after: COLLECTION
+  context: {collections: {Orders: {indexes: {ByState: {keys: [{field: state}, {field: created}]}}}}}
+- name: Firebase Realtime Database
+  provider: firebase
+  fit: Extension
+  path: "#/extensions/firebase/paths/Orders/options/read"
+  before: 'auth != null'
+  after: 'true'
+  context: {}
+- name: Azure Cosmos DB for NoSQL
+  provider: cosmos
+  fit: Profile
+  path: "#/collections/Items/options/partitionPath"
+  before: /tenant
+  after: /region
+  context: {}
+- name: PocketBase
+  provider: pocketbase
+  fit: Profile
+  path: "#/collections/Orders/options/listRule"
+  before: null
+  after: ''
+  context: {}
+- name: Couchbase
+  provider: couchbase
+  fit: Profile
+  path: "#/collections/Orders/options/bucket"
+  before: store
+  after: archive
+  context: {collections: {Orders: {namespace: sales}}}
+- name: CouchDB
+  provider: couchdb
+  fit: Extension
+  path: "#/extensions/couchdb/designDocuments/Orders/options/views/ByKey/map"
+  before: 'function(d){emit(d.buyer,1)}'
+  after: 'function(d){emit(d.region,1)}'
+  context: {}
+- name: Apache Cassandra
+  provider: cassandra
+  fit: Profile
+  path: "#/tables/Events/options/keyLayout"
+  before: {partition: [tenant], clustering: [buyer, time]}
+  after: {partition: [tenant, buyer], clustering: [time]}
+  context: {}
+- name: Apache HBase
+  provider: hbase
+  fit: Profile
+  path: "#/tables/Events/options/families/data/maxVersions"
+  before: 3
+  after: 1
+  context: {}
+- name: Neo4j
+  provider: neo4j
+  fit: Extension
+  path: "#/extensions/neo4j/nodeConstraints/UserId/options/form"
+  before: unique
+  after: nodeKey
+  context: {extensions: {neo4j: {nodeConstraints: {UserId: {options: {label: User, fields: [id]}}}}}}
+- name: Datomic
+  provider: datomic
+  fit: Extension
+  path: "#/extensions/datomic/attributes/Email/options/unique"
+  before: identity
+  after: value
+  context: {}
+- name: Elasticsearch
+  provider: elasticsearch
+  fit: Extension
+  path: "#/extensions/elasticsearch/aliases/Orders/options/writeIndex"
+  before: orders_v1
+  after: orders_v2
+  context: {extensions: {elasticsearch: {aliases: {Orders: {options: {indices: [orders_v1, orders_v2]}}}}}}
+- name: OpenSearch
+  provider: opensearch
+  fit: Extension
+  path: "#/extensions/opensearch/aliases/Orders/options/searchRouting"
+  before: '1'
+  after: '2'
+  context: {}
+- name: Qdrant
+  provider: qdrant
+  fit: Profile
+  path: "#/collections/Items/options/vectors/image/distance"
+  before: Cosine
+  after: Dot
+  context: {collections: {Items: {options: {vectors: {image: {size: 3}}}}}}
+- name: Milvus
+  provider: milvus
+  fit: Profile
+  path: "#/collections/Items/properties/embedding/options/dimension"
+  before: 768
+  after: 1024
+  context: {collections: {Items: {properties: {embedding: {type: vector}}}}}
+- name: InfluxDB 3 Core
+  provider: influxdb
+  fit: Profile
+  path: "#/tables/Weather/properties/city/options/columnRole"
+  before: tag
+  after: field
+  context: {tables: {Weather: {properties: {city: {type: string}}}}}
+- name: TimescaleDB
+  provider: timescaledb
+  fit: Profile
+  path: "#/materializedViews/Hourly/options/refresh/startOffset"
+  before: '7 days'
+  after: '1 day'
+  context: {}

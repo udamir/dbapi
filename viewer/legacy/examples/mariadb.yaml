@@ -1,0 +1,30 @@
+dbapi: 0.4.0
+database: mariadb
+title: MariaDB example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      engine: InnoDB
+      systemVersioning: false
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+      price:
+        type: string
+        format: decimal
+        x-db-precision: 10
+        x-db-scale: 2
+    primaryKey:
+      - id
+    type: object
+    required:
+      - id
+      - title
+      - price

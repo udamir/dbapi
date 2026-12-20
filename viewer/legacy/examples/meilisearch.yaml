@@ -1,0 +1,29 @@
+dbapi: 0.4.0
+database: meilisearch
+title: Meilisearch example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: searchIndex
+    options:
+      primaryKey: id
+      searchable:
+        - title
+      rankingRules:
+        - words
+        - typo
+        - proximity
+        - attribute
+        - sort
+        - exactness
+      filterable:
+        - id
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+    enforcement: external
+    type: object

@@ -1,0 +1,26 @@
+dbapi: 0.4.0
+database: druid
+title: Apache Druid example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: datasource
+    options:
+      time: ts
+      granularity: DAY
+      rollup: true
+      queryGranularity: HOUR
+      metrics:
+        - name: hits
+          type: count
+      dimensions:
+        - id
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+    type: object

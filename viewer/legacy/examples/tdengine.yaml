@@ -1,0 +1,32 @@
+dbapi: 0.4.0
+database: tdengine
+title: TDengine example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      timestamp: ts
+      role: stable
+      tags:
+        site:
+          type: BINARY
+          length: 64
+      subtables:
+        - name: meter_01
+          site: warehouse
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+    order:
+      - ts
+      - id
+    type: object
+    required:
+      - ts
+      - id

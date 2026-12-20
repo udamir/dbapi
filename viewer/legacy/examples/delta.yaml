@@ -1,0 +1,28 @@
+dbapi: 0.4.0
+database: delta
+title: Delta Lake example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      columnMapping: none
+      minReaderVersion: 1
+      minWriterVersion: 2
+      partitionColumns:
+        - id
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+    order:
+      - id
+      - ts
+    type: object
+    required:
+      - ts
+      - id

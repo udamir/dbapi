@@ -1,0 +1,123 @@
+{
+  "db": "postgresql",
+  "paths": {
+    "original": {
+      "steps": [
+        [
+          "V1__orders.sql"
+        ],
+        [
+          "V2__order_indexes.sql",
+          "R__paid.sql"
+        ]
+      ],
+      "rows": [
+        {
+          "note": "before",
+          "total": 10,
+          "tax": 2,
+          "currency": "EUR"
+        },
+        {
+          "note": "after",
+          "total": 20,
+          "tax": 4,
+          "currency": "EUR"
+        }
+      ],
+      "paid": 30,
+      "comparison": "reference"
+    },
+    "fresh": {
+      "steps": [
+        [
+          "V1__schema.sql",
+          "R__views.sql"
+        ],
+        []
+      ],
+      "rows": [
+        {
+          "note": "before",
+          "total": 10,
+          "tax": 2,
+          "currency": "EUR"
+        },
+        {
+          "note": "after",
+          "total": 20,
+          "tax": 4,
+          "currency": "EUR"
+        }
+      ],
+      "paid": 30,
+      "reviews": [],
+      "comparison": "DBAPI and captured catalog equal to original"
+    },
+    "upgrade": {
+      "steps": [
+        [
+          "V1__orders.sql"
+        ],
+        [
+          "V2__upgrade.sql",
+          "R__views.sql"
+        ],
+        []
+      ],
+      "rows": [
+        {
+          "note": "before",
+          "total": 10,
+          "tax": 2,
+          "currency": "EUR"
+        },
+        {
+          "note": "after",
+          "total": 20,
+          "tax": 4,
+          "currency": "EUR"
+        }
+      ],
+      "paid": 30,
+      "reviews": [
+        {
+          "kind": "reviewed rename",
+          "table": "orders",
+          "from": "memo",
+          "to": "note",
+          "basis": "unique identical definition"
+        }
+      ],
+      "comparison": "DBAPI and captured catalog equal to original"
+    }
+  },
+  "server": "17.5",
+  "warnings": [
+    {
+      "code": "CONTRACT",
+      "path": "#",
+      "message": "No stable IDs, wire serialization, enabled actions or operation contracts inferred."
+    },
+    {
+      "code": "VIEW",
+      "path": "#/views/paid",
+      "message": "Catalog nullability is conservative. Dependencies cover local relations only."
+    },
+    {
+      "code": "JSON_SCHEMA",
+      "path": "#/tables/orders/properties/payload",
+      "message": "Validated top-level object only. Nested keys and document schema are unknown."
+    },
+    {
+      "code": "EXPRESSION",
+      "path": "#/tables/orders/indexes/buyer_idx",
+      "message": "Predicate and expression retained as SQL. JSON paths are not proven properties."
+    },
+    {
+      "code": "EXPRESSION",
+      "path": "#/tables/orders/indexes/recent_paid",
+      "message": "Predicate and expression retained as SQL. JSON paths are not proven properties."
+    }
+  ]
+}

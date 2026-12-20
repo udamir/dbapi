@@ -1,0 +1,36 @@
+{
+  "provider": "postgresql",
+  "version": "17.5",
+  "scope": "sales",
+  "complete": false,
+  "changesets": [
+    "pg.yaml::pg-base::demo",
+    "pg.yaml::pg-evolve::demo",
+    "pg.sql::pg-orders::demo",
+    "pg.sql::pg-review::demo"
+  ],
+  "sqlSha256": "0132e2b98589514134efb7bf788186ce4044100b383cd72226d6a89a582e0ecd",
+  "pointers": 15,
+  "issues": [
+    {
+      "code": "CONTRACT",
+      "path": "#",
+      "message": "No stable IDs, wire serialization, enabled actions or operation contracts inferred."
+    },
+    {
+      "code": "VIEW",
+      "path": "#/views/paid",
+      "message": "Catalog nullability is conservative. Dependencies cover local relations only."
+    },
+    {
+      "code": "JSON_SCHEMA",
+      "path": "#/tables/orders/properties/payload",
+      "message": "Validated top-level object only. Nested keys and document schema are unknown."
+    },
+    {
+      "code": "EXPRESSION",
+      "path": "#/tables/orders/indexes/buyer_idx",
+      "message": "Predicate and expression retained as SQL. JSON paths are not proven properties."
+    }
+  ]
+}

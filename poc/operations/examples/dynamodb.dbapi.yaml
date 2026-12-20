@@ -1,0 +1,76 @@
+dbapi: 0.5.0
+info:
+  title: dynamodb writer contracts
+  version: "1.0"
+database:
+  type: dynamodb
+  version: 2012-08-10
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+collections:
+  Orders:
+    name: orders
+    shape: open
+    properties: {}
+    document:
+      validation:
+        mode: external
+        scope: operation
+        via:
+          - "#/extensions/validators/Totals"
+    constraints:
+      Key:
+        kind: native
+        validation:
+          mode: external
+          scope: operation
+          via:
+            - "#/extensions/validators/Identity"
+operations:
+  save:
+    writes:
+      - "#/collections/Orders"
+    command:
+      language: dynamodb
+      action: PutItem
+      parameters:
+        document:
+          required: true
+          schema: "#/components/schemas/Record"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Record:
+      type: object
+extensions:
+  validators:
+    Totals:
+      target: "#/collections/Orders"
+      language: json
+      value:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 0
+        required:
+          - total
+    Identity:
+      target: "#/collections/Orders"
+      language: json
+      value:
+        type: object
+        properties:
+          pk:
+            type: string
+            minLength: 1
+        required:
+          - pk

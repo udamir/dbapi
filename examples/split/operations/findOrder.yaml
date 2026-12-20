@@ -1,0 +1,14 @@
+reads:
+  - "#/tables/Orders"
+command:
+  language: sql
+  statement: SELECT order_id, buyer, state FROM main.orders WHERE order_id = ?
+  parameters:
+    order_id:
+      schema: ./shared.yaml#/components/schemas/OrderId
+      required: true
+      slot: "?"
+result:
+  cardinality: zeroOrOne
+  schema: "#/components/schemas/Order"
+  decode: rows

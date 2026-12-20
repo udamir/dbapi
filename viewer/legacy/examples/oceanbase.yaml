@@ -1,0 +1,34 @@
+dbapi: 0.4.0
+database: oceanbase
+title: OceanBase example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      mode: MySQL
+      partition:
+        method: RANGE_COLUMNS
+        field: created
+        bounds:
+          - 2027-01-01
+          - MAXVALUE
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+      created:
+        type: string
+        format: date
+    primaryKey:
+      - id
+      - created
+    type: object
+    required:
+      - id
+      - title
+      - created

@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include: {file: pg.yaml, relativeToChangelogFile: true}
+  - include: {file: pg.sql, relativeToChangelogFile: true}
+  - include: {file: ch.sql, relativeToChangelogFile: true}

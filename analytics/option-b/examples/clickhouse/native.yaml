@@ -1,0 +1,42 @@
+database:
+  type: clickhouse
+  version: "25.3"
+  name: sales
+  defaultNamespace: sales
+tables:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: String
+        default:
+          literal: ""
+      buyer:
+        type: string
+        nativeType: String
+        default:
+          literal: ""
+      state:
+        type: string
+        nativeType: String
+        default:
+          literal: ""
+    keys:
+      ById:
+        purpose: layout
+        fields:
+          - order_id
+        validation:
+          mode: none
+    constraints:
+      State:
+        name: orders_state
+        kind: check
+        expression: state IN ('new','paid')
+        validation:
+          mode: native
+    options:
+      engine: MergeTree
+      orderBy:
+        - order_id

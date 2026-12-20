@@ -1,0 +1,7 @@
+[
+  {"op":"add","path":"/components/schemas/OrderPayload/required/-","value":"memo"},
+  {"op":"add","path":"/tables/Orders/constraints/MemoPresent","value":{
+    "kind":"check","name":"memo_present","enforcement":"native","expression":"payload ? 'memo'"
+  }},
+  {"op":"add","path":"/tables/Orders/properties/payload/document/via/-","value":"MemoPresent"}
+]

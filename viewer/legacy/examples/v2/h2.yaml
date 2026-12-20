@@ -1,0 +1,30 @@
+dbapi: 0.4.0
+database: h2
+title: H2 example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      mode: PostgreSQL
+      caseFolding: lower
+      defaultNullOrdering: HIGH
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+      subtitle:
+        type:
+          - string
+          - "null"
+    primaryKey:
+      - id
+    type: object
+    required:
+      - id
+      - title
+      - subtitle

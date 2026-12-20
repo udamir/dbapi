@@ -1,0 +1,30 @@
+dbapi: 0.4.0
+database: yugabytedb
+title: YugabyteDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      api: YSQL
+      colocation: false
+      tablets: 8
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+        maxLength: 100
+    primaryKey:
+      - id
+    constraints:
+      by_title:
+        kind: index
+        fields:
+          - title
+    type: object
+    required:
+      - id
+      - title

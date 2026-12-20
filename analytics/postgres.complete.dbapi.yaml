@@ -1,0 +1,970 @@
+# DBAPI research profile. Local keys resolve within their collection.
+dbapi: 0.1.0
+info:
+  title: PostgreSQL 17 sales catalog
+  version: 1.0.0
+database:
+  type: postgresql
+  version: "17"
+  name: trading
+  defaultNamespace: sales
+
+tables:
+  Orders:
+    name: orders
+    description: One row per order. The JSONB payload is validated on write.
+    properties:
+      id: { type: integer, nativeType: bigint, serialization: string, identity: always }
+      state:
+        type: string
+        nativeType: sales.state
+        typeRef: OrderState
+        default: { literal: new }
+      payload:
+        type: object
+        nativeType: jsonb
+        document:
+          $ref: "#/components/schemas/OrderPayload"
+          enforcement: native
+          via: [ PayloadCheck ]
+      currency:
+        type: string
+        nativeType: text
+        nullable: true
+        generated:
+          field: payload
+          path: [ currency ]
+          as: text
+          storage: stored
+    dependsOn: [ "#/types/OrderState" ]
+    id: sales.orders
+    actions: [ read ]
+    constraints:
+      primary:
+        kind: primaryKey
+        fields: [ id ]
+      PayloadCheck:
+        name: valid_payload
+        enforcement: native
+        kind: check
+        expression: >
+          (jsonb_typeof(payload) = 'object' AND jsonb_typeof(payload -> 'currency') = 'string' AND (payload ->
+          'currency') IN ('"EUR"'::jsonb, '"USD"'::jsonb) AND jsonb_typeof(payload -> 'buyer') = 'object' AND
+          jsonb_typeof(payload #> '{buyer,id}') = 'string' AND (payload #> '{buyer,id}') <> '""'::jsonb AND (NOT
+          (payload ? 'memo') OR jsonb_typeof(payload -> 'memo') IN ('null', 'string'))) IS TRUE
+    paths:
+      BuyerIdPath:
+        dependsOn: [ "#/tables/Orders/constraints/PayloadCheck" ]
+        column: payload
+        segments:
+          - key: buyer
+          - key: id
+        schemaPointer: "#/components/schemas/OrderPayload/properties/buyer/properties/id"
+        returns: text
+        # Required by the linked OrderPayload schema at both path segments.
+    indexes:
+      PayloadIndex:
+        name: orders_payload_gin
+        method: gin
+        keys:
+          - field: payload
+            options: { opclass: jsonb_path_ops }
+      BuyerIndex:
+        name: orders_buyer
+        dependsOn: [ "#/tables/Orders/paths/BuyerIdPath" ]
+        method: btree
+        keys:
+          - field: payload
+            path: [ buyer, id ]
+            as: text
+      MemoSearch:
+        name: memo_search
+        dependsOn: [ "#/extensions/postgresql/textSearchConfigurations/SearchConfig" ]
+        method: gin
+        keys:
+          - expression: to_tsvector('sales.order_search'::regconfig, coalesce(payload ->> 'memo', ''))
+    triggers:
+      TrackChanges:
+        name: track_changes
+        timing: after
+        events: [ UPDATE ]
+        columns: [ state ]
+        level: row
+        when: OLD.state IS DISTINCT FROM NEW.state
+        functionRef: RecordChange
+      BatchTrigger:
+        name: signal_batch
+        timing: after
+        events: [ INSERT ]
+        level: statement
+        options:
+          transitionTables: { new: inserted }
+        functionRef: NotifyBatch
+      ReopenConstraint:
+        name: no_reopening
+        enforcement: native
+        options: { constraint: true }
+        deferrable: true
+        initially: immediate
+        timing: after
+        events: [ UPDATE ]
+        level: row
+        functionRef: PreventReopen
+    rules:
+      DeleteSignal:
+        name: signal_deletion
+        options: { event: DELETE, mode: also, action: NOTIFY orders_deleted }
+  OrderSnapshot:
+    name: order_snapshot
+    properties:
+      id: { type: integer, nativeType: bigint }
+      currency: { type: string, nativeType: text }
+    dependsOn: [ "#/views/Receipts", "#/extensions/postgresql/tablespaces/ArchiveSpace" ]
+    asQuery: SELECT id, currency FROM sales.receipts
+    withData: true
+    options: { tablespaceRef: ArchiveSpace }
+  Invoices:
+    name: invoices
+    properties:
+      number:
+        type: integer
+        nativeType: bigint
+        serialization: string
+        default:
+          expression: nextval('sales.invoice_numbers'::regclass)
+      order_id: { type: integer, nativeType: bigint, serialization: string }
+      tenant:
+        type: string
+        nativeType: name
+        default: { expression: current_user }
+      reference: { type: string, nativeType: text, nullable: true, collationRef: BinarySort }
+      amount:
+        {
+          type: decimal,
+          nativeType: sales.positive_amount,
+          typeRef: "#/domains/PositiveAmount",
+          serialization: string
+        }
+      destination: { type: object, nativeType: sales.address, typeRef: Address, nullable: true }
+      windows:
+        type: array
+        nativeType: sales.delivery_windows
+        typeRef: "#/types/DeliveryWindow/options/multirangeName"
+        nullable: true
+      tags:
+        type: array
+        nativeType: text[]
+        items: { type: string }
+        default: { expression: "'{}'::text[]" }
+      issued_at:
+        type: timestamp
+        nativeType: timestamptz
+        default: { expression: now() }
+      settled_at: { type: timestamp, nativeType: timestamptz, nullable: true }
+      attachment: { type: binary, nativeType: bytea, serialization: base64, nullable: true }
+    dependsOn:
+      [
+        "#/sequences/InvoiceNumbers",
+        "#/domains/PositiveAmount",
+        "#/types/Address",
+        "#/types/DeliveryWindow",
+        "#/collations/BinarySort"
+      ]
+    options:
+      rowSecurity: { enabled: true, force: true }
+      replicaIdentity: default
+    constraints:
+      primary:
+        kind: primaryKey
+        fields: [ number ]
+      InvoiceOrder:
+        name: invoice_order_fk
+        enforcement: native
+        dependsOn: [ "#/tables/Orders" ]
+        kind: foreignKey
+        fields: [ order_id ]
+        references:
+          fields: [ id ]
+          table: Orders
+        onDelete: RESTRICT
+        onUpdate: CASCADE
+        deferrable: true
+        initially: immediate
+      TenantReference:
+        name: tenant_reference
+        enforcement: native
+        kind: unique
+        fields: [ tenant, reference ]
+        options: { nullsNotDistinct: true }
+      SettlementOrder:
+        name: settlement_order
+        enforcement: native
+        kind: check
+        expression: settled_at IS NULL OR settled_at >= issued_at
+    indexes:
+      UnpaidInvoices:
+        name: unpaid_invoices
+        method: btree
+        keys:
+          - field: tenant
+          - field: issued_at
+            direction: desc
+            nulls: last
+        include: [ order_id, amount ]
+        predicate: settled_at IS NULL
+      InvoiceTags:
+        name: invoices_tags_gin
+        method: gin
+        keys:
+          - field: tags
+            options: { opclass: array_ops }
+      InvoiceTime:
+        name: invoices_issued_brin
+        method: brin
+        keys:
+          - field: issued_at
+        options:
+          storage: { pages_per_range: 32 }
+      InvoiceLookup:
+        name: invoices_order_hash
+        method: hash
+        keys:
+          - field: order_id
+    statistics:
+      InvoiceStats:
+        name: invoices_tenant_ref_stats
+        options:
+          kinds: [ dependencies, ndistinct, mcv ]
+        fields: [ tenant, reference ]
+    policies:
+      InvoicePolicy:
+        name: tenant_read
+        enforcement: native
+        command: SELECT
+        options: { permissive: true }
+        roleRefs: [ Readers ]
+        using: tenant = current_user
+  Slots:
+    name: slots
+    properties:
+      id: { type: integer, nativeType: integer, identity: byDefault }
+      slot: { type: range, nativeType: tstzrange }
+    constraints:
+      primary:
+        kind: primaryKey
+        fields: [ id ]
+      NoOverlap:
+        name: no_overlap
+        enforcement: native
+        kind: exclusion
+        method: gist
+        keys:
+          - field: slot
+            operator: "&&"
+    indexes:
+      SlotLookup:
+        name: slots_spgist
+        method: spgist
+        keys:
+          - field: slot
+            options: { opclass: range_ops }
+  Events:
+    name: events
+    properties:
+      at: { type: timestamp, nativeType: timestamptz }
+      id:
+        type: uuid
+        nativeType: uuid
+        default: { expression: gen_random_uuid() }
+      body: { type: object, nativeType: jsonb }
+    options:
+      partitionBy:
+        method: range
+        fields: [ at ]
+    constraints:
+      primary:
+        kind: primaryKey
+        fields: [ at, id ]
+    indexes:
+      EventsIndex:
+        name: events_id
+        options: { partitioned: true }
+        method: btree
+        keys:
+          - field: id
+  Events2026:
+    name: events_2026
+    partitionOf: Events
+    fromInclusive: [ 2026-01-01T00:00:00Z ]
+    toExclusive: [ 2027-01-01T00:00:00Z ]
+  OtherEvents: { name: events_other, partitionOf: Events, defaultPartition: true }
+  ImportedEvents:
+    name: imported_events
+    properties:
+      source: { type: string, nativeType: text }
+  PartnerEvents:
+    name: partner_events
+    properties:
+      batch_no: { type: integer, nativeType: integer }
+    options:
+      inheritsRefs: [ ImportedEvents ]
+  Cart:
+    name: cart
+    properties:
+      sku: { type: string, nativeType: text }
+      quantity: { type: integer, nativeType: integer }
+    namespace: pg_temp
+    options: { persistence: temporary, onCommit: deleteRows }
+    constraints:
+      primary:
+        kind: primaryKey
+        fields: [ sku ]
+  Staging:
+    name: import_staging
+    properties:
+      raw: { type: string, nativeType: text }
+    options: { persistence: unlogged }
+  AddressBook:
+    name: address_book
+    dependsOn: [ "#/types/Address" ]
+    options: { ofTypeRef: Address }
+  History:
+    name: order_history
+    properties:
+      id: { type: integer, nativeType: bigint }
+      changed_at:
+        type: timestamp
+        nativeType: timestamptz
+        default: { expression: clock_timestamp() }
+      previous: { type: string, typeRef: OrderState, nativeType: sales.state }
+      current_state: { type: string, typeRef: OrderState, nativeType: sales.state }
+
+views:
+  Receipts:
+    name: receipts
+    properties:
+      id: { type: integer, nativeType: bigint, serialization: string }
+      state: { type: string, nativeType: sales.state, typeRef: OrderState }
+      currency: { type: string, nativeType: text }
+      buyer_id: { type: string, nativeType: text }
+    dependsOn: [ "#/tables/Orders", "#/tables/Orders/paths/BuyerIdPath" ]
+    query: "SELECT id, state, currency, payload #>> '{buyer,id}' AS buyer_id FROM sales.orders"
+
+materializedViews:
+  SalesSummary:
+    name: sales_summary
+    properties:
+      currency: { type: string, nativeType: text }
+      total: { type: integer, nativeType: bigint, serialization: string }
+    dependsOn: [ "#/tables/Orders" ]
+    query: SELECT currency, count(*) AS total FROM sales.orders GROUP BY currency
+    withData: true
+    refresh: manual
+    indexes:
+      SummaryKey:
+        name: sales_summary_key
+        method: btree
+        unique: true
+        keys:
+          - field: currency
+
+types:
+  Address:
+    name: address
+    properties:
+      street: { type: string, nativeType: text }
+      city: { type: string, nativeType: text }
+      country: { type: string, nativeType: text }
+    kind: composite
+    order: [ street, city, country ]
+  DeliveryWindow:
+    name: delivery_window
+    kind: range
+    subtype: timestamptz
+    options: { multirangeName: delivery_windows }
+  OrderState:
+    name: state
+    kind: enum
+    values: [ new, paid ]
+  Token:
+    name: token
+    namespace: integrations
+    kind: base
+    options:
+      bootstrap: { form: shell, purpose: recursiveIoSignatures }
+      inputRef: TokenInput
+      outputRef: TokenOutput
+      internalLength: 16
+      alignment: char
+      storage: plain
+      requires: [ customTokenLibrary ]
+
+domains:
+  PositiveAmount:
+    name: positive_amount
+    base: numeric(18,2)
+    constraints:
+      positive_finite: { kind: check, expression: VALUE > 0 AND VALUE <> 'NaN'::numeric }
+
+sequences:
+  InvoiceNumbers:
+    name: invoice_numbers
+    options:
+      nativeType: bigint
+      start: 10000
+      increment: 1
+      min: 10000
+      cycle: false
+      cache: 10
+
+functions:
+  StateOf:
+    name: state_of
+    signature: [ bigint ]
+    dependsOn: [ "#/tables/Orders", "#/types/OrderState" ]
+    language: sql
+    parameters:
+      - name: order_no
+        mode: in
+        nativeType: bigint
+    returns: sales.state
+    options: { volatility: stable, strict: true, security: invoker }
+    body: SELECT state FROM sales.orders WHERE id = $1
+  StateOfReceipt:
+    name: state_of
+    signature: [ sales.orders ]
+    dependsOn: [ "#/tables/Orders", "#/types/OrderState" ]
+    language: sql
+    parameters:
+      - name: item
+        mode: in
+        nativeType: sales.orders
+    returns: sales.state
+    options: { volatility: immutable }
+    body: SELECT ($1).state
+  OpenOrders:
+    name: open_orders
+    signature: [ integer ]
+    dependsOn: [ "#/tables/Orders" ]
+    language: sql
+    parameters:
+      - name: max_rows
+        mode: in
+        nativeType: integer
+        default: { literal: 25 }
+    returnsTable:
+      - name: order_id
+        nativeType: bigint
+      - name: currency
+        nativeType: text
+    options: { volatility: stable }
+    body: SELECT id, currency FROM sales.orders WHERE state = 'new' ORDER BY id LIMIT $1
+  SameState:
+    name: same_state
+    signature: [ sales.state, sales.state ]
+    dependsOn: [ "#/types/OrderState" ]
+    language: sql
+    returns: boolean
+    options: { volatility: immutable, strict: true }
+    body: SELECT $1 = $2
+  StateCode:
+    name: state_code
+    signature: [ sales.state ]
+    dependsOn: [ "#/types/OrderState" ]
+    language: sql
+    returns: integer
+    options: { strict: true, volatility: immutable }
+    body: SELECT CASE $1 WHEN 'new' THEN 0 WHEN 'paid' THEN 1 END
+  RecordChange:
+    name: record_change
+    signature: []
+    dependsOn: [ "#/tables/History", "#/extensions/postgresql/languages/Plpgsql" ]
+    language: plpgsql
+    returns: trigger
+    body: |
+      BEGIN
+        INSERT INTO sales.order_history(id, previous, current_state)
+        VALUES (NEW.id, OLD.state, NEW.state);
+        RETURN NEW;
+      END;
+  NotifyBatch:
+    name: notify_batch
+    signature: []
+    dependsOn: [ "#/extensions/postgresql/languages/Plpgsql", "#/extensions/postgresql/channels/OrderChannel" ]
+    language: plpgsql
+    returns: trigger
+    body: |
+      BEGIN
+        PERFORM pg_notify('orders_written', (SELECT count(*)::text FROM inserted));
+        RETURN NULL;
+      END;
+  PreventReopen:
+    name: prevent_reopen
+    signature: []
+    dependsOn: [ "#/extensions/postgresql/languages/Plpgsql" ]
+    language: plpgsql
+    returns: trigger
+    body: |
+      BEGIN
+        IF OLD.state = 'paid' AND NEW.state = 'new' THEN
+          RAISE EXCEPTION 'Cannot reopen paid order' USING ERRCODE = '23514';
+        END IF;
+        RETURN NULL;
+      END;
+  DdlNotice:
+    name: ddl_notice
+    signature: []
+    dependsOn: [ "#/extensions/postgresql/languages/Plpgsql" ]
+    language: plpgsql
+    returns: event_trigger
+    body: |
+      BEGIN
+        RAISE NOTICE 'Completed %', TG_TAG;
+      END;
+  TokenInput:
+    name: token_in
+    signature: [ cstring ]
+    namespace: integrations
+    language: c
+    options: { library: $libdir/sales_token, symbol: token_in, strict: true, volatility: immutable }
+    returns: integrations.token
+  TokenOutput:
+    name: token_out
+    signature: [ integrations.token ]
+    namespace: integrations
+    language: c
+    options: { library: $libdir/sales_token, symbol: token_out, strict: true, volatility: immutable }
+    returns: cstring
+
+procedures:
+  MarkPaid:
+    name: mark_paid
+    signature: [ bigint ]
+    dependsOn: [ "#/tables/Orders" ]
+    language: sql
+    parameters:
+      - name: order_no
+        mode: in
+        nativeType: bigint
+    options: { security: invoker }
+    body: UPDATE sales.orders SET state = 'paid' WHERE id = $1 AND state = 'new'
+
+aggregates:
+  SumUnits:
+    name: sum_units
+    signature: [ bigint ]
+    options: { stateType: bigint, transition: pg_catalog.int8pl, initial: "0", combine: pg_catalog.int8pl, parallel: safe }
+    returns: bigint
+
+schemas:
+  Sales: { name: sales, target: "#/databases/Trading", ownerRef: Owner }
+  Integrations: { name: integrations, target: "#/databases/Trading", ownerRef: Owner }
+
+databases:
+  Trading:
+    name: trading
+    dependsOn: [ "#/roles/Owner" ]
+    ownerRef: Owner
+    options: { encoding: UTF8, template: template0, locale: C }
+
+roles:
+  Owner:
+    name: sales_owner
+    options: { login: false, superuser: false, bypassRls: false }
+  Readers:
+    name: sales_readers
+    options: { login: false, inherit: true }
+  Analyst:
+    name: sales_analyst
+    options: { login: true, superuser: false, bypassRls: false }
+
+memberships:
+  AnalystMembership:
+    dependsOn: [ "#/roles/Readers", "#/roles/Analyst" ]
+    options: { roleRef: Readers, memberRef: Analyst, admin: false, inherit: true, set: true }
+
+grants:
+  ConnectGrant:
+    target: "#/databases/Trading"
+    granteeRef: Readers
+    privileges: [ CONNECT ]
+  SchemaGrant:
+    target: "#/schemas/Sales"
+    granteeRef: Readers
+    privileges: [ USAGE ]
+  ReceiptGrant:
+    target: "#/views/Receipts"
+    granteeRef: Readers
+    privileges: [ SELECT ]
+  InvoiceReadGrant:
+    target: "#/tables/Invoices"
+    granteeRef: Readers
+    privileges: [ SELECT ]
+    fields: [ number, order_id, amount, tenant ]
+
+defaultPrivileges:
+  RoutineDefaults:
+    target: "#/databases/Trading"
+    options:
+      creatorRef: Owner
+      target: routines
+      grantee: PUBLIC
+      revoke: [ EXECUTE ]
+
+collations:
+  BinarySort:
+    name: sku_sort
+    options: { provider: libc, locale: C, deterministic: true }
+
+foreignTables:
+  PartnerProducts:
+    name: products
+    properties:
+      sku: { type: string, nativeType: text }
+      title: { type: string, nativeType: text }
+    namespace: integrations
+    options: { serverRef: PartnerServer, schema_name: public, table_name: catalog }
+
+extensions:
+  postgresql:
+    tablespaces:
+      ArchiveSpace:
+        name: sales_archive
+        dependsOn: [ "#/roles/Owner" ]
+        ownerRef: Owner
+        options: { locationRef: infrastructure.archiveMount }
+    roleSettings:
+      AnalystPath:
+        target: "#/roles/Analyst"
+        dependsOn: [ "#/databases/Trading", "#/schemas/Sales" ]
+        options:
+          databaseRef: Trading
+          parameter: search_path
+          value: [ pg_catalog, sales ]
+    languages:
+      Plpgsql:
+        name: plpgsql
+        origin: implicit
+        options:
+          {
+            trusted: true,
+            handler: pg_catalog.plpgsql_call_handler,
+            inline: pg_catalog.plpgsql_inline_handler,
+            validator: pg_catalog.plpgsql_validator
+          }
+      Python:
+        name: plpython3u
+        options:
+          trusted: false
+          providedBy: plpython3u
+          requires: [ plpython3u ]
+    operators:
+      StateEquality:
+        name: ===
+        signature: [ sales.state, sales.state ]
+        options: { left: sales.state, right: sales.state }
+        functionRef: SameState
+        returns: boolean
+    casts:
+      StateToInteger:
+        options: { from: sales.state, to: integer, context: explicit }
+        functionRef: StateCode
+    channels:
+      OrderChannel:
+        name: orders_written
+        enforcement: external
+        origin: convention
+        options: { transport: LISTEN_NOTIFY, payload: decimalCountString, durable: false }
+    eventTriggers:
+      OnAlter:
+        name: report_alter_table
+        options:
+          event: ddl_command_end
+          tags: [ ALTER TABLE ]
+          requires: [ superuser ]
+        functionRef: DdlNotice
+    textSearchParsers:
+      Parser:
+        name: default
+        origin: implicit
+        namespace: pg_catalog
+        options: { start: prsd_start, getToken: prsd_nexttoken, end: prsd_end, lexTypes: prsd_lextype, headline: prsd_headline }
+    textSearchTemplates:
+      Template:
+        name: simple
+        origin: implicit
+        namespace: pg_catalog
+        options: { init: dsimple_init, lexize: dsimple_lexize }
+    textSearchDictionaries:
+      Dictionary:
+        name: terms
+        options: { templateRef: Template, accept: true }
+    textSearchConfigurations:
+      SearchConfig:
+        name: order_search
+        options:
+          parserRef: Parser
+          mappings:
+            - tokens: [ asciiword, word, numword, uint ]
+              dictionaryRefs: [ Dictionary ]
+    accessMethods:
+      Btree:
+        name: btree
+        origin: implicit
+        options: { form: index, handler: pg_catalog.bthandler }
+      Heap:
+        name: heap
+        origin: implicit
+        options: { form: table, handler: pg_catalog.heap_tableam_handler }
+    operatorFamilies:
+      NumberFamily:
+        name: invoice_num_family
+        options: { methodRef: Btree }
+    operatorClasses:
+      NumberClass:
+        name: invoice_num_ops
+        options:
+          methodRef: Btree
+          familyRef: NumberFamily
+          nativeType: bigint
+          default: false
+          operators:
+            - strategy: 1
+              operator: <
+            - strategy: 2
+              operator: <=
+            - strategy: 3
+              operator: =
+            - strategy: 4
+              operator: ">="
+            - strategy: 5
+              operator: ">"
+          support:
+            - number: 1
+              function: pg_catalog.btint8cmp(bigint,bigint)
+    conversions:
+      Utf8Conversion:
+        name: import_big5
+        namespace: integrations
+        options:
+          from: BIG5
+          to: UTF8
+          function: pg_catalog.big5_to_utf8
+          default: false
+          requires: [ serverEncodingConversions ]
+    transforms:
+      JsonTransform:
+        options:
+          nativeType: jsonb
+          languageRef: Python
+          providedBy: jsonb_plpython3u
+          directions: [ fromSql, toSql ]
+          resolveFunctionsFrom: pg_transform
+          requires: [ jsonb_plpython3u ]
+    installedExtensions:
+      PostgresFdw:
+        name: postgres_fdw
+        options:
+          schemaRef: Integrations
+          provides: { foreignDataWrapper: postgres_fdw }
+    servers:
+      PartnerServer:
+        name: partner
+        options:
+          host: partner.example.invalid
+          port: 5432
+          dbname: partner
+          wrapperProvider: "#/extensions/postgresql/installedExtensions/PostgresFdw"
+    userMappings:
+      PartnerAccess:
+        target: "#/extensions/postgresql/servers/PartnerServer"
+        options: { roleRef: Owner, user: sales_reader, credentialRef: secrets.partnerReader }
+    publications:
+      OrderFeed:
+        name: order_feed
+        options:
+          publish: [ insert, update, delete ]
+          tables:
+            - resourceRef: "#/tables/Orders"
+              fields: [ id, state, payload ]
+          requires: [ logicalWal ]
+      SalesInsertFeed:
+        name: sales_insert_feed
+        options:
+          schemaRefs: [ Sales ]
+          publish: [ insert ]
+          requires: [ logicalWal, superuser ]
+    subscriptions:
+      PartnerFeed:
+        name: partner_feed
+        options:
+          connectionRef: secrets.partnerReplication
+          remotePublications: [ partner_events ]
+          enabled: false
+          connect: false
+          createSlot: false
+          copyData: false
+          slotName: NONE
+          requires: [ logicalReplication ]
+    securityLabels:
+      InvoiceLabel:
+        target: "#/tables/Invoices"
+        options:
+          provider: example_classification
+          label: restricted
+          requires: [ labelProvider ]
+    largeObjectFamilies:
+      InvoiceFiles:
+        enforcement: external
+        origin: convention
+        options:
+          identifier: oid
+          streamType: bytea
+          access: [ lo_get, lo_put ]
+          ownership: application
+
+operations:
+  createOrder:
+    writes: [ "#/tables/Orders/properties/payload" ]
+    inputs:
+      type: object
+      required: [ payload ]
+      properties:
+        payload: { $ref: "#/components/schemas/OrderPayload" }
+    command:
+      language: sql
+      statement: >
+        INSERT INTO sales.orders(payload) VALUES ($1::jsonb) RETURNING id::text AS id, payload #>> '{buyer,id}' AS
+        buyer_id
+      parameters: [ $inputs.payload ]
+    result:
+      cardinality: one
+      schema:
+        type: object
+        required: [ id, buyer_id ]
+        properties:
+          id: { type: string }
+          buyer_id: { type: string }
+  byBuyer:
+    reads: [ "#/views/Receipts" ]
+    inputs:
+      type: object
+      required: [ id ]
+      properties:
+        id: { type: string }
+    command:
+      language: sql
+      statement: SELECT id::text AS id, state::text AS state, currency, buyer_id FROM sales.receipts WHERE buyer_id = $1
+        ORDER BY id
+      parameters: [ $inputs.id ]
+    result:
+      cardinality: many
+      schema:
+        type: object
+        required: [ id, state, currency, buyer_id ]
+        properties:
+          id: { type: string }
+          state:
+            type: string
+            enum: [ new, paid ]
+          currency:
+            type: string
+            enum: [ EUR, USD ]
+          buyer_id: { type: string }
+  getState:
+    reads: [ "#/tables/Orders/properties/state" ]
+    calls: [ "#/functions/StateOf" ]
+    inputs:
+      type: object
+      required: [ id ]
+      properties:
+        id: { type: string, pattern: "^[0-9]+$" }
+    command:
+      language: sql
+      statement: SELECT sales.state_of($1::bigint)::text AS state
+      parameters: [ $inputs.id ]
+    result:
+      cardinality: one
+      schema:
+        type: object
+        required: [ state ]
+        properties:
+          state:
+            enum: [ new, paid, null ]
+  pay:
+    calls: [ "#/procedures/MarkPaid" ]
+    writes: [ "#/tables/Orders/properties/state", "#/tables/History" ]
+    inputs:
+      type: object
+      required: [ id ]
+      properties:
+        id: { type: string, pattern: "^[0-9]+$" }
+    command:
+      language: sql
+      statement: CALL sales.mark_paid($1::bigint)
+      parameters: [ $inputs.id ]
+    result: { cardinality: none }
+  searchMemo:
+    reads: [ "#/tables/Orders/properties/payload" ]
+    uses: [ "#/extensions/postgresql/textSearchConfigurations/SearchConfig" ]
+    inputs:
+      type: object
+      required: [ query ]
+      properties:
+        query: { type: string }
+    command:
+      language: sql
+      statement: >
+        SELECT id::text AS id FROM sales.orders WHERE to_tsvector('sales.order_search'::regconfig, coalesce(payload
+        ->> 'memo', '')) @@ plainto_tsquery('sales.order_search'::regconfig, $1)
+      parameters: [ $inputs.query ]
+    result:
+      cardinality: many
+      schema:
+        type: object
+        required: [ id ]
+        properties:
+          id: { type: string }
+  changes:
+    reads: [ "#/tables/History" ]
+    inputs:
+      type: object
+      required: [ id ]
+      properties:
+        id: { type: string }
+    command:
+      language: sql
+      statement: >
+        SELECT previous::text AS previous, current_state::text AS current FROM sales.order_history WHERE id =
+        $1::bigint ORDER BY changed_at
+      parameters: [ $inputs.id ]
+    result:
+      cardinality: many
+      schema:
+        type: object
+        required: [ previous, current ]
+        properties:
+          previous:
+            enum: [ new, paid, null ]
+          current:
+            enum: [ new, paid, null ]
+
+components:
+  schemas:
+    OrderPayload:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      required: [ currency, buyer ]
+      properties:
+        currency:
+          type: string
+          enum: [ EUR, USD ]
+        buyer:
+          type: object
+          required: [ id ]
+          properties:
+            id: { type: string, minLength: 1 }
+          additionalProperties: true
+        memo:
+          type: [ string, "null" ]
+      additionalProperties: true

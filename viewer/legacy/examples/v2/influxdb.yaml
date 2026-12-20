@@ -1,0 +1,30 @@
+dbapi: 0.4.0
+database: influxdb
+title: InfluxDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: measurement
+    options:
+      generation: 2
+      retentionSeconds: 86400
+      tags:
+        - host
+      fields:
+        - value
+        - region
+    enforcement: external
+    properties:
+      ts:
+        type: string
+        format: date-time
+      value:
+        type: number
+        format: double
+      host:
+        type: string
+      region:
+        type: string
+    type: object

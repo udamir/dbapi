@@ -1,0 +1,9383 @@
+{
+  "stages": [
+    "Representation",
+    "Discovery",
+    "Generation"
+  ],
+  "counts": [
+    0,
+    551,
+    9
+  ],
+  "changed": 2,
+  "renamed": 6,
+  "pairs": [
+    {
+      "path": "aggregates",
+      "provider": "SQLite",
+      "oldPath": "aggregates",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "aggregates",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "aggregates",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "aggregates",
+      "provider": "H2",
+      "oldPath": "aggregates",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "aggregates",
+      "provider": "Neo4j",
+      "oldPath": "aggregates",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "MongoDB",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Cloud Firestore",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "PocketBase",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Couchbase",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "CouchDB",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Qdrant",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.actions",
+      "provider": "Milvus",
+      "oldPath": "collections.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.constraints.*.validation",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.constraints.*.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "collections.*.document.validation",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.document.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "collections.*.document.validation",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "collections.*.document.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "collections.*.document.validation",
+      "provider": "Qdrant",
+      "oldPath": "collections.*.document.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "collections.*.id",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "Cloud Firestore",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "Couchbase",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "CouchDB",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties",
+      "provider": "Qdrant",
+      "oldPath": "collections.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.document.schema",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "Cloud Firestore",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "Couchbase",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "CouchDB",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.required",
+      "provider": "Qdrant",
+      "oldPath": "collections.*.properties.*.required",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "collections.*.properties.*.serialization",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "collections.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "PostgreSQL 17",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "ClickHouse",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "MongoDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Redis",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "SQLite",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "MySQL 8.4",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "MariaDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Oracle Database 21c",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "DuckDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "H2",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Microsoft Access",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "CockroachDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Supabase",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "BigQuery",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Snowflake",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Databricks SQL",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Amazon Redshift",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Valkey",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Cloud Firestore",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "PocketBase",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Couchbase",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "CouchDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Apache Cassandra",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Apache HBase",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Neo4j",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Datomic",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Elasticsearch",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "OpenSearch",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Qdrant",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "Milvus",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components [schema registry]",
+      "provider": "TimescaleDB",
+      "oldPath": "components [schema registry]",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "PostgreSQL 17",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "ClickHouse",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "MongoDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Redis",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "SQLite",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "MySQL 8.4",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "MariaDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Oracle Database 21c",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "DuckDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "H2",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Microsoft Access",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "CockroachDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Supabase",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "BigQuery",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Snowflake",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Databricks SQL",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Amazon Redshift",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Valkey",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Cloud Firestore",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "PocketBase",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Couchbase",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "CouchDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Apache Cassandra",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Apache HBase",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Neo4j",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Datomic",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Elasticsearch",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "OpenSearch",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Qdrant",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "Milvus",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "components.schemas",
+      "provider": "TimescaleDB",
+      "oldPath": "components.schemas",
+      "rule": "W03",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "PostgreSQL 17",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "ClickHouse",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "MongoDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Redis",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "SQLite",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "MySQL 8.4",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "MariaDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Oracle Database 21c",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "DuckDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "H2",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Microsoft Access",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "CockroachDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Supabase",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "BigQuery",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Snowflake",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Databricks SQL",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Amazon Redshift",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Valkey",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Cloud Firestore",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "PocketBase",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Couchbase",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "CouchDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Apache Cassandra",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Apache HBase",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Neo4j",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Datomic",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Elasticsearch",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "OpenSearch",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Qdrant",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "Milvus",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "dbapi",
+      "provider": "TimescaleDB",
+      "oldPath": "dbapi",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "Redis",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "SQLite",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "DuckDB",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "H2",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "Valkey",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "Apache Cassandra",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "Neo4j",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions",
+      "provider": "Datomic",
+      "oldPath": "functions",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "SQLite",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "DuckDB",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "H2",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "Apache Cassandra",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "Neo4j",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "functions.*.body",
+      "provider": "Datomic",
+      "oldPath": "functions.*.body",
+      "rule": "W12",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "PostgreSQL 17",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "ClickHouse",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "MongoDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Redis",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "SQLite",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "MySQL 8.4",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "MariaDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Oracle Database 21c",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "DuckDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "H2",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Microsoft Access",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "CockroachDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Supabase",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "BigQuery",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Snowflake",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Databricks SQL",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Amazon Redshift",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Valkey",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Cloud Firestore",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "PocketBase",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Couchbase",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "CouchDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Apache Cassandra",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Apache HBase",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Neo4j",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Datomic",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Elasticsearch",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "OpenSearch",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Qdrant",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "Milvus",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "info",
+      "provider": "TimescaleDB",
+      "oldPath": "info",
+      "rule": "W01",
+      "severity": "Low",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns",
+      "provider": "Redis",
+      "oldPath": "keyPatterns",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.actions",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Fit native"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.actions",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Fit native"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.address.template",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.address.template",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.address.template",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.address.template",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.lifecycle",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.lifecycle",
+      "rule": "W14",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.lifecycle",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.lifecycle",
+      "rule": "W14",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.parameters",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.parameters",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.parameters",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.parameters",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.properties",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.properties",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.properties",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.properties",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.storageType",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.storageType",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.storageType",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.storageType",
+      "rule": "W13",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.validation.mode",
+      "provider": "Redis",
+      "oldPath": "keyPatterns.*.validation.mode",
+      "rule": "W14",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "keyPatterns.*.validation.mode",
+      "provider": "Valkey",
+      "oldPath": "keyPatterns.*.validation.mode",
+      "rule": "W14",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.channels.*",
+      "provider": "PostgreSQL 17",
+      "oldPath": "objects [channel]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.channels.*",
+      "provider": "Supabase",
+      "oldPath": "objects [channel]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.channels.*",
+      "provider": "TimescaleDB",
+      "oldPath": "objects [channel]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.largeObjects.*",
+      "provider": "PostgreSQL 17",
+      "oldPath": "objects [large object]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.largeObjects.*",
+      "provider": "Supabase",
+      "oldPath": "objects [large object]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "extensions.largeObjects.*",
+      "provider": "TimescaleDB",
+      "oldPath": "objects [large object]",
+      "rule": "W18",
+      "severity": "Low",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "ClickHouse",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "MongoDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Redis",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "SQLite",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "MariaDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "DuckDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "H2",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Microsoft Access",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "CockroachDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Supabase",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "BigQuery",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Snowflake",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Databricks SQL",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Valkey",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "PocketBase",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Couchbase",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "CouchDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Apache HBase",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Neo4j",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Datomic",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Elasticsearch",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "OpenSearch",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Qdrant",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "Milvus",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations",
+      "provider": "TimescaleDB",
+      "oldPath": "operations",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "ClickHouse",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Redis",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "SQLite",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "MariaDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "DuckDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "H2",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Microsoft Access",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "CockroachDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Supabase",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "BigQuery",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Snowflake",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Databricks SQL",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Valkey",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "PocketBase",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Apache HBase",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Neo4j",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Datomic",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Elasticsearch",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "OpenSearch",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "Milvus",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command",
+      "provider": "TimescaleDB",
+      "oldPath": "operations.*.command",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command [search]",
+      "provider": "Milvus",
+      "oldPath": "operations.*.command [search]",
+      "rule": "W05",
+      "severity": "Moderate",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "ClickHouse",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Redis",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "SQLite",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "MariaDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "DuckDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "H2",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Microsoft Access",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "CockroachDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Supabase",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "BigQuery",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Snowflake",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Databricks SQL",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Valkey",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "PocketBase",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Apache HBase",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Neo4j",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Datomic",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Elasticsearch",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "OpenSearch",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "Milvus",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.command.parameters",
+      "provider": "TimescaleDB",
+      "oldPath": "operations.*.command.parameters",
+      "rule": "W06",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "ClickHouse",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Redis",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "SQLite",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "MariaDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "DuckDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "H2",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Microsoft Access",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "CockroachDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Supabase",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "BigQuery",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Snowflake",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Databricks SQL",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Valkey",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "PocketBase",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Apache HBase",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Neo4j",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Datomic",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Elasticsearch",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "OpenSearch",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "Milvus",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.reads",
+      "provider": "TimescaleDB",
+      "oldPath": "operations.*.reads",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "ClickHouse",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Redis",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "SQLite",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "MariaDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "DuckDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "H2",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Microsoft Access",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "CockroachDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Supabase",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "BigQuery",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Snowflake",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Databricks SQL",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Valkey",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "PocketBase",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Apache HBase",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Neo4j",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Datomic",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Elasticsearch",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "OpenSearch",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "Milvus",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.result",
+      "provider": "TimescaleDB",
+      "oldPath": "operations.*.result",
+      "rule": "W07",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "PostgreSQL 17",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "ClickHouse",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "MongoDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Redis",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "SQLite",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "MySQL 8.4",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "MariaDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Oracle Database 21c",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "DuckDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "H2",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Microsoft Access",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "CockroachDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Supabase",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "BigQuery",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Snowflake",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Databricks SQL",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Amazon Redshift",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Valkey",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Amazon DynamoDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Cloud Firestore",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Firebase Realtime Database",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Azure Cosmos DB for NoSQL",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "PocketBase",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Couchbase",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "CouchDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Apache Cassandra",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Apache HBase",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Neo4j",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Datomic",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Elasticsearch",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "OpenSearch",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Qdrant",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "Milvus",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "operations.*.writes",
+      "provider": "TimescaleDB",
+      "oldPath": "operations.*.writes",
+      "rule": "W08",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "PostgreSQL 17",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "ClickHouse",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "SQLite",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "MySQL 8.4",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "MariaDB",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Oracle Database 21c",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "DuckDB",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "H2",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Microsoft Access",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "CockroachDB",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Supabase",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "BigQuery",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Snowflake",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Databricks SQL",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Amazon Redshift",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.actions",
+      "provider": "TimescaleDB",
+      "oldPath": "tables.*.actions",
+      "rule": "W04",
+      "severity": "High",
+      "current": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via expression",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "PostgreSQL 17",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "ClickHouse",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "SQLite",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "MySQL 8.4",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "MariaDB",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Oracle Database 21c",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "DuckDB",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "H2",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Microsoft Access",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "CockroachDB",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Supabase",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "BigQuery",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Snowflake",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Databricks SQL",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Amazon Redshift",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.id",
+      "provider": "TimescaleDB",
+      "oldPath": "tables.*.id",
+      "rule": "W02",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "tables.*.properties",
+      "rule": "W15",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Fit via extension"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Fit via extension"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "PostgreSQL 17",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "ClickHouse",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "SQLite",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "MySQL 8.4",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "MariaDB",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Oracle Database 21c",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "DuckDB",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "H2",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "CockroachDB",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Supabase",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "BigQuery",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Snowflake",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Databricks SQL",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Amazon Redshift",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.schema",
+      "provider": "TimescaleDB",
+      "oldPath": "tables.*.properties.*.document.schema",
+      "rule": "W10",
+      "severity": "Moderate",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.properties.*.document.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.properties.*.document.validation",
+      "rule": "W16",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "PostgreSQL 17",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "ClickHouse",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "SQLite",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "MySQL 8.4",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "MariaDB",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Oracle Database 21c",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "DuckDB",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "H2",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Microsoft Access",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "CockroachDB",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Supabase",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Snowflake",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "Databricks SQL",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.document.validation.via",
+      "provider": "TimescaleDB",
+      "oldPath": "tables.*.properties.*.document.validation.via",
+      "rule": "W11",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.nullable",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.properties.*.nullable",
+      "rule": "W17",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.nullable",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.properties.*.nullable",
+      "rule": "W17",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.nullable",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "tables.*.properties.*.nullable",
+      "rule": "W17",
+      "severity": "High",
+      "current": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ],
+      "previous": [
+        "Fit via extension",
+        "Not fit",
+        "Not fit"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "PostgreSQL 17",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "ClickHouse",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "SQLite",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "MySQL 8.4",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "MariaDB",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Microsoft SQL Server",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Oracle Database 21c",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "IBM Db2 LUW",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "DuckDB",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "H2",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Microsoft Access",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "CockroachDB",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Supabase",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "BigQuery",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Snowflake",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Databricks SQL",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Amazon Redshift",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Apache Cassandra",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "Apache HBase",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "InfluxDB 3 Core",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    },
+    {
+      "path": "tables.*.properties.*.serialization",
+      "provider": "TimescaleDB",
+      "oldPath": "tables.*.properties.*.serialization",
+      "rule": "W09",
+      "severity": "High",
+      "current": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ],
+      "previous": [
+        "Fit native",
+        "Not fit",
+        "NA"
+      ]
+    }
+  ]
+}

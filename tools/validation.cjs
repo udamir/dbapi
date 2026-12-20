@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict')
+const {escape}=require('./constraints.cjs')
+function bindings(doc,lookup){
+ const found=[]
+ function visit(o,path,owner=path){
+  for(const [v,where] of [[o.validation,path+'/validation'],[o.document?.validation,path+'/document/validation']]){
+   if(!v)continue
+   if(v.scope!==undefined)assert(['operation','database'].includes(v.scope),where+' invalid scope')
+   if(v.scope==='database')assert(v.mode==='native'||v.mode==='external',where+' missing enforcing mode')
+   if(v.mode!=='external')continue
+   if(v.enforcement!==undefined)assert(v.enforcement==='enabled','Unsupported external enforcement state')
+   assert(Array.isArray(v.via)&&v.via.length&&new Set(v.via).size===v.via.length,where+' requires distinct validator pointers')
+   for(const p of v.via){
+    assert(typeof p==='string'&&/^[^#]*#\/extensions\/validators\/[^/]+$/.test(p),where+' expected validator reference')
+    const validator=lookup(p)
+    assert(validator&&typeof validator.language==='string'&&Object.hasOwn(validator,'value'),where+' invalid validator')
+    if(validator.target!==undefined)assert(validator.target===path||validator.target===owner,where+' wrong validator owner')
+    found.push({where,owner,path,validator,ref:p,scope:v.scope})
+   }
+  }
+  for(const g of ['properties','constraints','keys','indexes'])for(const [k,item] of Object.entries(o[g]||{})){
+   const pointer=path+'/'+g+'/'+escape(k)
+   visit(item,pointer,g==='constraints'?path:pointer)
+  }
+ }
+ for(const g of ['tables','foreignTables','collections','keyPatterns','views','materializedViews','nodeTypes','edgeTypes','types','domains'])
+  for(const [k,o] of Object.entries(doc[g]||{}))visit(o,'#/'+g+'/'+escape(k))
+ return found
+}
+module.exports={bindings}

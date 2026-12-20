@@ -1,0 +1,162 @@
+dbapi: 0.3.0
+info:
+  title: Orders (supabase)
+  version: 1.0.0
+database:
+  type: supabase
+  version: PostgreSQL 17
+  name: postgres
+  defaultNamespace: sales
+tables:
+  Orders:
+    name: orders
+    properties:
+      order_id:
+        type: string
+        nativeType: text
+      buyer:
+        type: string
+        nativeType: text
+      state:
+        type: string
+        nativeType: text
+      payload:
+        type: object
+        nativeType: jsonb
+        default:
+          literal:
+            channel: web
+        document:
+          schema: "#/components/schemas/Payload"
+          validation:
+            mode: native
+            via:
+              - "#/tables/Orders/constraints/PayloadCheck"
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - "#/tables/Orders/properties/order_id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/Orders/constraints/Primary"
+    constraints:
+      Primary:
+        kind: primaryKey
+        name: orders_pk
+        fields:
+          - "#/tables/Orders/properties/order_id"
+        validation:
+          mode: native
+          enforcement: enabled
+      State:
+        name: orders_state
+        kind: check
+        expression: state IN ('new','paid')
+        validation:
+          mode: native
+          enforcement: enabled
+      PayloadCheck:
+        name: payload_check
+        kind: check
+        expression: (jsonb_typeof(payload) = 'object' AND jsonb_typeof(payload->'channel') = 'string') IS TRUE
+        validation:
+          mode: native
+          enforcement: enabled
+    indexes:
+      Payload:
+        name: orders_payload
+        method: gin
+        keys:
+          - field: "#/tables/Orders/properties/payload"
+            options:
+              opclass: jsonb_path_ops
+    id: sales.orders
+    actions: []
+    shape: closed
+    propertyOrder:
+      - "#/tables/Orders/properties/order_id"
+      - "#/tables/Orders/properties/buyer"
+      - "#/tables/Orders/properties/state"
+      - "#/tables/Orders/properties/payload"
+    rowSecurity:
+      mode: enabled
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Payload:
+      type: object
+      required:
+        - channel
+      properties:
+        channel:
+          type: string
+      additionalProperties: true
+operations:
+  saveOrder:
+    writes:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: INSERT INTO sales.orders (order_id, buyer, state) VALUES ($1, $2, $3)
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: $1
+        buyer:
+          schema: "#/components/schemas/Order/properties/buyer"
+          required: true
+          slot: $2
+        state:
+          schema: "#/components/schemas/Order/properties/state"
+          required: true
+          slot: $3
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/tables/Orders"
+    command:
+      language: sql
+      statement: SELECT order_id, buyer, state FROM sales.orders WHERE order_id = $1
+      parameters:
+        order_id:
+          schema: "#/components/schemas/Order/properties/order_id"
+          required: true
+          slot: $1
+    result:
+      cardinality: zeroOrOne
+      schema: "#/components/schemas/Order"
+      decode: rows
+namespaces:
+  sales:
+    name: sales

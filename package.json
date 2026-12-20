@@ -1,0 +1,35 @@
+{
+  "name": "dbapi-design",
+  "version": "0.5.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test:flyway": "node poc/flyway/smoke.cjs && node poc/flyway/verify.cjs",
+    "test:flyway:offline": "node poc/flyway/verify.cjs",
+    "test:reverse": "sh poc/liquibase/reverse/verify.sh",
+    "test:liquibase": "sh poc/liquibase/verify.sh",
+    "test:operations": "node poc/operations/test.cjs",
+    "build:operations": "node poc/operations/examples.cjs && node poc/operations/test.cjs --build",
+    "test": "node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression05.cjs && node analytics/schema-gaps/v05/check.cjs && node tools/verify.cjs && node analytics/type-design/verify-vendor.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
+    "build:examples": "node tools/build.cjs",
+    "test:analytics": "node analytics/verify.cjs && node analytics/verify-complete.cjs && node analytics/review.cjs && node analytics/migrations/rebuild.cjs --verify && node analytics/portability/verify.cjs && node analytics/option-b/verify.cjs && node analytics/field-semantics/probe.cjs && node analytics/redesign/verify.cjs",
+    "viewer": "node viewer/build.mjs",
+    "test:viewer": "node viewer/test.mjs",
+    "test:browser": "node viewer/browser.cjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "ajv": "8.20.0",
+    "pg": "8.16.3",
+    "pgsql-ast-parser": "12.0.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "api-doc-viewer": "0.4.0",
+    "api-smart-diff": "2.0.2",
+    "esbuild": "0.25.12",
+    "playwright": "1.65.2"
+  }
+}

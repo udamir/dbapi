@@ -1,0 +1,29 @@
+dbapi: 0.4.0
+database: chroma
+title: Chroma example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: collection
+    options:
+      embeddingFunction: local_v1
+      batchSize: 64
+    properties:
+      id:
+        type: string
+      embedding:
+        type: array
+        items:
+          type: number
+        minItems: 384
+        maxItems: 384
+        x-db-type: vector
+        x-db-facets:
+          dimensions: 384
+          metric: cosine
+      document:
+        type: string
+    enforcement: external
+    type: object

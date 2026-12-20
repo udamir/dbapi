@@ -1,0 +1,217 @@
+dbapi: 0.4.0
+info:
+  title: Sales (postgresql)
+  version: "2"
+database:
+  type: postgresql
+  version: "17.5"
+  name: postgres
+  defaultNamespace: sales
+enums:
+  status:
+    name: status
+    values:
+      draft:
+        value: draft
+      paid:
+        value: paid
+      cancelled:
+        value: cancelled
+    order:
+      - "#/enums/status/values/draft"
+      - "#/enums/status/values/paid"
+      - "#/enums/status/values/cancelled"
+tables:
+  customers:
+    name: customers
+    shape: closed
+    properties:
+      id:
+        type: bigint
+      email:
+        nullable: true
+        type: text
+    actions: []
+    keys:
+      customers_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/customers/properties/id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/customers/constraints/customers_pkey"
+    constraints:
+      customers_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/customers/properties/id"
+        validation:
+          mode: native
+          state: validated
+    propertyOrder:
+      - "#/tables/customers/properties/id"
+      - "#/tables/customers/properties/email"
+    owner:
+      principal: postgres
+  orders:
+    name: orders
+    shape: closed
+    properties:
+      id:
+        type: bigint
+        generation:
+          kind: identity
+          mode: always
+          name: orders_id_seq
+          start: "1000"
+          increment: "10"
+          min: "1"
+          max: "9223372036854775807"
+          cache: "50"
+      customer_id:
+        type: bigint
+      status:
+        type: "#/enums/status"
+        default:
+          expression: "'draft'::sales.status"
+      total:
+        type: numeric(12,2)
+      payload:
+        type: jsonb
+        default:
+          expression: "'{}'::jsonb"
+      note:
+        nullable: true
+        type: text
+      tax:
+        nullable: true
+        type: numeric
+        generation:
+          kind: computed
+          mode: stored
+          expression: (total * 0.2)
+      currency:
+        type: text
+        default:
+          expression: "'EUR'::text"
+    actions: []
+    constraints:
+      orders_customer_id_fkey:
+        kind: foreignKey
+        fields:
+          - "#/tables/orders/properties/customer_id"
+        validation:
+          mode: native
+          state: validated
+        references:
+          table: "#/tables/customers"
+          fields:
+            - "#/tables/customers/properties/id"
+        onDelete: CASCADE
+        onUpdate: NO ACTION
+        match: simple
+      orders_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/orders/properties/id"
+        validation:
+          mode: native
+          state: validated
+      orders_total_check:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/total"
+        validation:
+          mode: native
+          state: validated
+        expression: (total >= (0)::numeric)
+      payload_object:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/payload"
+        validation:
+          mode: native
+          state: validated
+        expression: (jsonb_typeof(payload) = 'object'::text)
+    keys:
+      orders_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/orders/properties/id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/orders/constraints/orders_pkey"
+    indexes:
+      buyer_idx:
+        method: btree
+        keys:
+          - expression: "(payload #>> '{buyer,id}'::text[])"
+            options:
+              opclass: text_ops
+            direction: asc
+            nulls: last
+        where: (status = 'paid'::sales.status)
+      payload_idx:
+        method: gin
+        keys:
+          - field: "#/tables/orders/properties/payload"
+            options:
+              opclass: jsonb_path_ops
+      recent_paid:
+        method: btree
+        keys:
+          - field: "#/tables/orders/properties/customer_id"
+            options:
+              opclass: int8_ops
+            direction: asc
+            nulls: last
+          - field: "#/tables/orders/properties/id"
+            options:
+              opclass: int8_ops
+            direction: desc
+            nulls: last
+        where: (status = 'paid'::sales.status)
+        include:
+          - "#/tables/orders/properties/total"
+    propertyOrder:
+      - "#/tables/orders/properties/id"
+      - "#/tables/orders/properties/customer_id"
+      - "#/tables/orders/properties/status"
+      - "#/tables/orders/properties/total"
+      - "#/tables/orders/properties/payload"
+      - "#/tables/orders/properties/note"
+      - "#/tables/orders/properties/tax"
+      - "#/tables/orders/properties/currency"
+    owner:
+      principal: postgres
+views:
+  paid:
+    name: paid
+    shape: closed
+    properties:
+      id:
+        nullable: true
+        type: bigint
+      total:
+        nullable: true
+        type: numeric(12,2)
+    actions: []
+    query: |2-
+       SELECT id,
+          total
+         FROM sales.orders
+        WHERE status = 'paid'::sales.status;
+    dependsOn:
+      - "#/tables/orders"
+    propertyOrder:
+      - "#/views/paid/properties/id"
+      - "#/views/paid/properties/total"
+    owner:
+      principal: postgres
+namespaces:
+  sales:
+    name: sales

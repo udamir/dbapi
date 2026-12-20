@@ -1,0 +1,21 @@
+dbapi: 0.4.0
+database: typesense
+title: Typesense example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: searchIndex
+    options:
+      fieldType: string
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+      category:
+        type: string
+        x-db-facets:
+          facet: true
+    type: object

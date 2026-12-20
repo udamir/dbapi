@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename-77a0525270ed6896
+      author: dbapi
+      dbms: clickhouse
+      runInTransaction: false
+      changes:
+        - sql:
+            splitStatements: false
+            sql: ALTER TABLE "sales"."orders" RENAME COLUMN "memo" TO "note"
+  - changeSet:
+      id: drop-02933fa6282245d1
+      author: dbapi
+      dbms: clickhouse
+      runInTransaction: false
+      changes:
+        - sql:
+            splitStatements: false
+            sql: ALTER TABLE "sales"."orders" DROP COLUMN "obsolete"
+  - changeSet:
+      id: add-f0c9be23292beee5
+      author: dbapi
+      dbms: clickhouse
+      runInTransaction: false
+      changes:
+        - sql:
+            splitStatements: false
+            sql: ALTER TABLE "sales"."orders" ADD COLUMN "payload" String DEFAULT '{}'
+  - changeSet:
+      id: view-f9b342a6e7891bc1
+      author: dbapi
+      dbms: clickhouse
+      runInTransaction: false
+      changes:
+        - sql:
+            splitStatements: false
+            sql: CREATE VIEW "sales"."paid" AS SELECT id, total FROM sales.orders WHERE state = 'paid'
+  - changeSet:
+      id: materializedView-2d60629b2c888654
+      author: dbapi
+      dbms: clickhouse
+      runInTransaction: false
+      changes:
+        - sql:
+            splitStatements: false
+            sql: CREATE MATERIALIZED VIEW sales.totals (`customer_id` UInt64, `amount` Decimal(38, 2)) ENGINE = SummingMergeTree ORDER BY customer_id SETTINGS index_granularity = 8192, auto_statistics_types = '', default_compression_codec = 'LZ4' AS SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id

@@ -1,0 +1,27 @@
+dbapi: 0.4.0
+database: cosmosdb
+title: Azure Cosmos DB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: collection
+    options:
+      api: NoSQL
+      partitionPath: /region
+      indexingMode: consistent
+      uniquePaths:
+        - /title
+    enforcement: external
+    properties:
+      tenant:
+        type: string
+      title:
+        type: string
+      region:
+        type: string
+    type: object
+    required:
+      - tenant
+      - region

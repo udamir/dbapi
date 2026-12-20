@@ -1,0 +1,33 @@
+dbapi: 0.4.0
+database: iceberg
+title: Apache Iceberg example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      formatVersion: 2
+      partitionSpec:
+        - sourceId: 2
+          transform: day
+          fieldId: 1000
+      lastColumnId: 2
+    properties:
+      ts:
+        type: string
+        format: date-time
+        x-db-facets:
+          fieldId: 2
+      id:
+        type: integer
+        x-db-facets:
+          fieldId: 1
+    order:
+      - id
+      - ts
+    type: object
+    required:
+      - ts
+      - id

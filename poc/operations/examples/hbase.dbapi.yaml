@@ -1,0 +1,110 @@
+dbapi: 0.5.0
+info:
+  title: hbase writer contracts
+  version: "1.0"
+database:
+  type: hbase
+  version: "2.5"
+  name: app
+coverage:
+  status: partial
+  scope: operations
+  visibility: application
+tables:
+  Measurements:
+    name: measurements
+    shape: open
+    properties:
+      payload:
+        type: bytes
+        document:
+          validation:
+            mode: external
+            scope: operation
+            via:
+              - "#/extensions/validators/Totals"
+  Samples:
+    name: samples
+    shape: open
+    properties:
+      value:
+        type: bytes
+        nullable: true
+operations:
+  save:
+    writes:
+      - "#/tables/Measurements"
+    command:
+      language: hbase
+      action: Put
+      parameters:
+        document:
+          required: true
+          schema: "#/components/schemas/Record"
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  update:
+    writes:
+      - "#/tables/Samples"
+    command:
+      language: hbase-java
+      action: Put.addColumn
+      family: info
+      qualifier: value
+      parameters:
+        row:
+          required: true
+          schema: "#/components/schemas/Row"
+        value:
+          required: true
+          schema: "#/components/schemas/Value"
+    effect:
+      mode: update
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  delete:
+    writes:
+      - "#/tables/Samples"
+    command:
+      language: hbase-java
+      action: Delete.addColumns
+      family: info
+      qualifier: value
+      parameters:
+        row:
+          required: true
+          schema: "#/components/schemas/Row"
+    effect:
+      mode: delete
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+components:
+  schemas:
+    Record:
+      type: object
+    Row:
+      type: string
+      minLength: 1
+    Value:
+      type: string
+extensions:
+  validators:
+    Totals:
+      target: "#/tables/Measurements/properties/payload"
+      language: json
+      value:
+        type: object
+        properties:
+          total:
+            type: integer
+            minimum: 0
+        required:
+          - total

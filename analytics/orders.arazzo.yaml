@@ -1,0 +1,29 @@
+# Experimental Testurio profile, evaluated only by the local example.
+arazzo: 1.1.0
+info: {title: Order persistence, version: 1.0.0}
+x-testurio-profile: '0.1'
+x-testurio-sources:
+  - {name: sales, type: dbapi, url: ./postgres.dbapi.yaml}
+workflows:
+  - workflowId: persistAndRead
+    inputs:
+      type: object
+      required: [payload]
+      properties: {payload: {type: object}}
+    steps:
+      - stepId: write
+        x-testurio-operation:
+          source: sales
+          operationId: createOrder
+          input: {payload: $inputs.payload}
+      - stepId: read
+        x-testurio-operation:
+          source: sales
+          operationId: byBuyer
+          input: {id: $steps.write.data.buyer_id}
+        x-testurio-criteria:
+          - {path: /data/length, equals: 1}
+          - {path: /data/0/id, equals: $steps.write.data.id}
+          - {path: /data/0/buyer_id, equals: $inputs.payload.buyer.id}
+          - {path: /data/0/currency, equals: $inputs.payload.currency}
+          - {path: /data/0/state, equals: new}

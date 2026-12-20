@@ -1,0 +1,32 @@
+dbapi: 0.4.0
+database: starrocks
+title: StarRocks example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      model: PRIMARY
+      key:
+        - ts
+      buckets: 4
+      hash:
+        - ts
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+        description: Source sequence number
+    order:
+      - ts
+      - id
+    primaryKey:
+      - ts
+    type: object
+    required:
+      - ts
+      - id

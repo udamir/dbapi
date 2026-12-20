@@ -1,0 +1,875 @@
+[
+  {
+    "id": 3,
+    "source": "database",
+    "route": "Generic",
+    "target": "database.target",
+    "fields": "service, deployment, region, account",
+    "rule": "Identify the logical target separately from the service endpoint. Compare deployment IDs before treating two names as the same database.",
+    "example": "{service: orders, deployment: prod-eu, region: eu-west-1}"
+  },
+  {
+    "id": 5,
+    "source": "database.version",
+    "route": "Generic",
+    "target": "database.versions",
+    "fields": "engine, api, capabilities",
+    "rule": "Retain version as the engine shorthand. Pin any API or module affecting a query in a named capability map. Missing evidence stays unknown.",
+    "example": "{engine: \"17\", api: \"v1\", capabilities: {search: \"2.0\"}}"
+  },
+  {
+    "id": 6,
+    "source": "database.name",
+    "route": "Generic",
+    "target": "database.address",
+    "fields": "segments in resolution order",
+    "rule": "Keep name for display. Resolve using an ordered list of typed segments, preserving case and boundaries. A dot inside a segment is literal.",
+    "example": "{segments: [{kind: cluster, value: east}, {kind: database, value: \"0\"}]}"
+  },
+  {
+    "id": 9,
+    "source": "databases",
+    "route": "Generic",
+    "target": "databases.*.lifecycle",
+    "fields": "creation, removal, managedBy",
+    "rule": "Distinguish explicit provisioning, first use and externally managed databases. Only generate lifecycle operations for explicit supported actions.",
+    "example": "{creation: firstWrite, removal: explicit, managedBy: service}"
+  },
+  {
+    "id": 10,
+    "source": "schemas",
+    "route": "Generic",
+    "target": "schemas.*.scope",
+    "fields": "parent, owner, capabilities",
+    "rule": "Make namespace identity and ownership explicit. Compare storage or quota capabilities separately from the identifier.",
+    "example": "{parent: \"#/databases/Trading\", owner: \"#/roles/App\", capabilities: [quota]}"
+  },
+  {
+    "id": 11,
+    "source": "tables",
+    "route": "Generic",
+    "target": "tables.*.storage",
+    "fields": "kind, writeMode, routing, orderBy",
+    "rule": "Describe whether the table appends, replaces, merges or routes writes. A sorting key alone cannot prove row identity.",
+    "example": "{kind: ordered, writeMode: merge, orderBy: [\"#/tables/Orders/properties/id\"]}"
+  },
+  {
+    "id": 12,
+    "source": "collections",
+    "route": "Generic",
+    "target": "collections.*.source",
+    "fields": "kind, target, selector",
+    "rule": "Separate physical collections from a logical subset of records in another store. A selector change changes membership.",
+    "example": "{kind: subset, target: \"#/collections/Documents\", selector: {field: \"#/collections/Documents/properties/kind\", equals: order}}"
+  },
+  {
+    "id": 17,
+    "source": "tables.*.properties.*.type",
+    "route": "Generic",
+    "target": "tables.*.properties.*",
+    "fields": "logical type, accepted types, coercion, role",
+    "rule": "Keep the type shorthand. Declare alternatives, coercion and field role when input acceptance differs from storage.",
+    "example": "{type: integer, acceptedTypes: [integer, string], coercion: affinity, role: value}"
+  },
+  {
+    "id": 18,
+    "source": "tables.*.properties.*.nativeType",
+    "route": "Generic",
+    "target": "tables.*.properties.*.storageType",
+    "fields": "nativeType, encoding, origin",
+    "rule": "Omit unknown native types. Distinguish opaque bytes and an application codec from a catalog type.",
+    "example": "{nativeType: bytes, encoding: utf8, origin: contract}"
+  },
+  {
+    "id": 20,
+    "source": "tables.*.properties.*.nullable",
+    "route": "Generic",
+    "target": "tables.*.properties.*.valueSemantics",
+    "fields": "nullable, onRead, onNullWrite",
+    "rule": "Keep nullable for stored null. State how an absent cell reads and whether null deletes, clears or fails.",
+    "example": "{onRead: nullValue, onNullWrite: remove}"
+  },
+  {
+    "id": 21,
+    "source": "tables.*.properties.*.default",
+    "route": "Generic",
+    "target": "tables.*.properties.*.default",
+    "fields": "literal or expression, when, dependencies",
+    "rule": "Separate omitted input from explicit null. Order dependent defaults by declared references. Flag dependency cycles.",
+    "example": "{literal: new, when: [omitted, explicitNull]}"
+  },
+  {
+    "id": 22,
+    "source": "tables.*.properties.*.identity",
+    "route": "Generic",
+    "target": "tables.*.properties.*.generation",
+    "fields": "mode, onNull, override, ordering",
+    "rule": "Treat identity as a producer. Record overrides and whether null requests generation. Require independent uniqueness evidence.",
+    "example": "{mode: identity, onNull: generate, override: allowed, ordering: unspecified}"
+  },
+  {
+    "id": 23,
+    "source": "tables.*.properties.*.generated",
+    "route": "Generic",
+    "target": "tables.*.properties.*.generated",
+    "fields": "expression, storage, assignment",
+    "rule": "Distinguish virtual and stored expressions. An explicitly supplied value may be forbidden or checked against the computed result.",
+    "example": "{expression: \"price * qty\", storage: stored, assignment: mustMatch}"
+  },
+  {
+    "id": 25,
+    "source": "tables.*.properties.*.document.schema",
+    "route": "Generic",
+    "target": "tables.*.properties.*.document",
+    "fields": "schema, encoding, writeUnit",
+    "rule": "Retain a reusable schema URI and declare whether a change writes one path or replaces the container.",
+    "example": "{schema: \"#/components/schemas/Payload\", encoding: json, writeUnit: document}"
+  },
+  {
+    "id": 26,
+    "source": "tables.*.properties.*.document.validation",
+    "route": "Generic",
+    "target": "tables.*.properties.*.document.validation",
+    "fields": "mode, requires, existingRows",
+    "rule": "Evaluate prerequisites before claiming enforcement. Keep unobserved requirements conditional.",
+    "example": "{mode: conditional, requires: [checksEnabled], existingRows: unknown}"
+  },
+  {
+    "id": 27,
+    "source": "tables.*.properties.*.document.validation.via",
+    "route": "Generic",
+    "target": "tables.*.properties.*.document.validation.rules",
+    "fields": "rule, covers, coverage",
+    "rule": "Replace an unqualified via list with per-rule schema targets. A linked check proves only the specified predicates. Unknown coverage must never become full automatically.",
+    "example": "[{rule: \"#/tables/Orders/constraints/PayloadCheck\", covers: [\"#/components/schemas/Payload/properties/channel\"], coverage: partial}]"
+  },
+  {
+    "id": 28,
+    "source": "tables.*.paths.*.segments",
+    "route": "Generic",
+    "target": "tables.*.paths.*",
+    "fields": "segments, writeUnit",
+    "rule": "Keep segment order. Express a path that reads one field but can be updated only by replacing its container.",
+    "example": "{segments: [address, city], writeUnit: document}"
+  },
+  {
+    "id": 29,
+    "source": "tables.*.constraints",
+    "route": "Generic",
+    "target": "tables.*.constraints.*",
+    "fields": "kind, purpose, validation",
+    "rule": "Separate integrity checks, routing, optimizer assumptions and assertions. Only an enforced identity can justify generated singleton mutation.",
+    "example": "{kind: primaryKey, purpose: optimizer, validation: {mode: informational}}"
+  },
+  {
+    "id": 31,
+    "source": "tables.*.constraints.* [foreignKey]",
+    "route": "Generic",
+    "target": "tables.*.constraints.*.references",
+    "fields": "target, fieldPairs, onDelete, validation",
+    "rule": "Use ordered source and target pairs. Check connection prerequisites before promising a cascade.",
+    "example": "{target: \"#/tables/Users\", fieldPairs: [{from: \"#/tables/Orders/properties/user_id\", to: \"#/tables/Users/properties/id\"}], onDelete: restrict}"
+  },
+  {
+    "id": 33,
+    "source": "tables.*.constraints.* [check]",
+    "route": "Generic",
+    "target": "tables.*.constraints.*.validation",
+    "fields": "events, existingRows, mode",
+    "rule": "Record checks of future writes separately from validation of previously stored rows. Do not infer a backfill.",
+    "example": "{events: [insert, update], existingRows: unchecked, mode: native}"
+  },
+  {
+    "id": 38,
+    "source": "collections.*.properties",
+    "route": "Generic",
+    "target": "collections.*.shape",
+    "fields": "open, variants, address",
+    "rule": "Distinguish multiple document variants and hierarchical addressing from a uniform object shape. Validate the selected branch.",
+    "example": "{open: true, variants: [\"#/components/schemas/Order\", \"#/components/schemas/Refund\"]}"
+  },
+  {
+    "id": 39,
+    "source": "collections.*.properties.*.type",
+    "route": "Generic",
+    "target": "collections.*.properties.*",
+    "fields": "acceptedTypes, discriminator",
+    "rule": "Allow a union of value types. Preserve discriminators when conversions would otherwise collapse distinct values.",
+    "example": "{acceptedTypes: [string, integer]}"
+  },
+  {
+    "id": 40,
+    "source": "collections.*.properties.*.nativeType",
+    "route": "Generic",
+    "target": "collections.*.properties.*.storageType",
+    "fields": "origin, nativeType, codec",
+    "rule": "Represent a missing catalog type explicitly. Require a contract or decoder for an untyped attribute.",
+    "example": "{origin: contract, nativeType: map, codec: json}"
+  },
+  {
+    "id": 41,
+    "source": "collections.*.properties.*.required",
+    "route": "Generic",
+    "target": "collections.*.properties.*",
+    "fields": "required, nullable, empty, condition",
+    "rule": "Keep stored flags independent from nonempty and conditional requirements. Use object schemas for conditional membership.",
+    "example": "{required: true, empty: reject}"
+  },
+  {
+    "id": 44,
+    "source": "collections.*.validation",
+    "route": "Generic",
+    "target": "collections.*.validation",
+    "fields": "events, evaluator, context",
+    "rule": "Distinguish checks of a new document from transitions that inspect previous state or caller identity.",
+    "example": "{events: [update], evaluator: \"#/functions/CheckOwner\", context: [before, after, principal]}"
+  },
+  {
+    "id": 46,
+    "source": "collections.*.constraints",
+    "route": "Generic",
+    "target": "collections.*.keys.*",
+    "fields": "fields, purpose, scope",
+    "rule": "Move addressing out of constraints. Put replacement and existence preconditions on the writing operation.",
+    "example": "{purpose: identity, fields: [\"#/collections/Orders/properties/order_id\"], scope: collection}"
+  },
+  {
+    "id": 48,
+    "source": "tables.*.constraints.*.validation",
+    "route": "Generic",
+    "target": "tables.*.constraints.*.validation",
+    "fields": "requires, otherwise",
+    "rule": "List runtime conditions of an integrity guarantee. Store their observed state in test evidence and block an unverified claim.",
+    "example": "{requires: [foreignKeysEnabled], otherwise: unknown}"
+  },
+  {
+    "id": 50,
+    "source": "tables.*.indexes",
+    "route": "Generic",
+    "target": "tables.*.indexes.*",
+    "fields": "purpose, targets, supportedOperators",
+    "rule": "Distinguish lookup, data skipping and candidate generation. Do not infer uniqueness from an access path.",
+    "example": "{purpose: pruning, supportedOperators: [range]}"
+  },
+  {
+    "id": 51,
+    "source": "collections.*.indexes",
+    "route": "Generic",
+    "target": "collections.*.indexes.*.scope",
+    "fields": "owner, targets, include, exclude",
+    "rule": "Identify the index owner separately from records covered by a collection group or path policy.",
+    "example": "{owner: \"#/collections/Documents\", targets: [\"#/collections/Orders\"], include: [buyer]}"
+  },
+  {
+    "id": 52,
+    "source": "tables.*.indexes.*.keys",
+    "route": "Generic",
+    "target": "tables.*.indexes.*.keys",
+    "fields": "selection, fields, include",
+    "rule": "Distinguish dynamic eligible columns, ordered expressions and covering fields. A native algorithm choice remains provider-owned.",
+    "example": "{selection: eligible, include: [\"#/tables/Orders/properties/state\"]}"
+  },
+  {
+    "id": 53,
+    "source": "collections.*.indexes.*.keys",
+    "route": "Generic",
+    "target": "collections.*.indexes.*.keys",
+    "fields": "field, dimensions, distance, algorithm",
+    "rule": "Declare a vector contract and distance separately from provider tuning. Reject incompatible dimensions at bind time.",
+    "example": "[{field: \"#/collections/Items/properties/embedding\", dimensions: 384, distance: cosine, algorithm: hnsw}]"
+  },
+  {
+    "id": 54,
+    "source": "tables.*.indexes.*.unique",
+    "route": "Generic",
+    "target": "tables.*.indexes.*.uniqueness",
+    "fields": "scope, excludedWhen, requires",
+    "rule": "Qualify unique by table class and membership. Test NULL behavior independently from duplicates.",
+    "example": "{scope: table, requires: [enforcedUnique], excludedWhen: allNull}"
+  },
+  {
+    "id": 56,
+    "source": "tables.*.indexes.*.options",
+    "route": "Vendor",
+    "target": "tables.*.indexes.*.options.accessMethod",
+    "fields": "method-specific configuration",
+    "rule": "Give each provider its own index method schema. Compare method configuration only under the matching provider profile.",
+    "example": "{opclass: jsonb_path_ops}"
+  },
+  {
+    "id": 58,
+    "source": "tables.*.triggers",
+    "route": "Generic",
+    "target": "tables.*.triggers.*.handler",
+    "fields": "kind, target, scope, completion",
+    "rule": "Separate handler identity from activation events. Record the deployment scope needed to run it.",
+    "example": "{kind: callback, target: \"#/functions/OnWrite\", scope: cluster, completion: synchronous}"
+  },
+  {
+    "id": 59,
+    "source": "tables.*.policies",
+    "route": "Generic",
+    "target": "tables.*.policies.*",
+    "fields": "effect, subjects, events, predicate, combination",
+    "rule": "Represent who can act and how rules compose. Evaluate under the actual role and keep unknown bypass behavior unresolved.",
+    "example": "{effect: allow, subjects: [\"#/roles/Reader\"], events: [read], combination: any}"
+  },
+  {
+    "id": 61,
+    "source": "tables.*.statistics",
+    "route": "Vendor",
+    "target": "tables.*.options.statistics",
+    "fields": "named native statistics",
+    "rule": "Keep planner-specific grouping, sampling and refresh behavior entirely under the owning table. Preserve independent keys for review.",
+    "example": "{OrderStats: {kinds: [dependencies], columns: [buyer, state]}}"
+  },
+  {
+    "id": 62,
+    "source": "tables.*.partitionOf",
+    "route": "Generic",
+    "target": "tables.*.partitioning",
+    "fields": "kind, key, members, addressable",
+    "rule": "Reserve partitionOf for independently queryable tables. Describe internal ranges or time chunks under their owner.",
+    "example": "{kind: range, key: \"#/tables/Orders/properties/created\"}"
+  },
+  {
+    "id": 63,
+    "source": "tables.*.options",
+    "route": "Vendor",
+    "target": "tables.*.options.storage",
+    "fields": "native table configuration",
+    "rule": "Validate exact engine, durability or layout settings using the table profile. Never infer a common guarantee from an arbitrary flag.",
+    "example": "{persistence: unlogged}"
+  },
+  {
+    "id": 64,
+    "source": "collections.*.options",
+    "route": "Vendor",
+    "target": "collections.*.options.storage",
+    "fields": "native collection configuration",
+    "rule": "Preserve backend stream, indexing or dynamic-field settings using provider-specific schemas. Compare changes on the collection.",
+    "example": "{streamViewType: NEW_IMAGE}"
+  },
+  {
+    "id": 65,
+    "source": "tables.*.actions",
+    "route": "Generic",
+    "target": "operations.*.effect",
+    "fields": "mode, matches, conflict, completion",
+    "rule": "Keep the actions opt-in. Move ambiguous mutations to explicit operations with a match contract and acknowledgment rule.",
+    "example": "{mode: merge, matches: many, conflict: reject, completion: job}"
+  },
+  {
+    "id": 66,
+    "source": "collections.*.actions",
+    "route": "Generic",
+    "target": "operations.*.effect",
+    "fields": "mode, requires, matches",
+    "rule": "Declare replacement, merge or insert and the identity and schema prerequisites. An upsert cannot be derived from an action name.",
+    "example": "{mode: replace, matches: zeroOrOne, requires: [primaryKey]}"
+  },
+  {
+    "id": 67,
+    "source": "collections.*.properties.*.options",
+    "route": "Vendor",
+    "target": "collections.*.properties.*.options.codec",
+    "fields": "native codec configuration",
+    "rule": "Keep provider-specific numeric tags, missing sentinels and decoding configuration on the property.",
+    "example": "{bsonType: decimal}"
+  },
+  {
+    "id": 70,
+    "source": "collections.*.policies",
+    "route": "Generic",
+    "target": "collections.*.policies.*",
+    "fields": "scope, inheritance, subjects, context",
+    "rule": "Represent the request path and inheritance model. Require caller-context tests before certifying effective privileges.",
+    "example": "{scope: descendants, inheritance: additive, context: [principal, path, after]}"
+  },
+  {
+    "id": 71,
+    "source": "operations.* [custom search]",
+    "route": "Generic",
+    "target": "operations.*.search",
+    "fields": "target, index, input, scoring, page",
+    "rule": "Declare search as an operation with explicit input, index dependency, score meaning and pagination. Keep native query text in the command.",
+    "example": "{target: \"#/collections/Items\", index: \"#/collections/Items/indexes/Embedding\", input: \"#/operations/Search/command/parameters/vector\", scoring: distance, page: cursor}"
+  },
+  {
+    "id": 80,
+    "source": "views",
+    "route": "Generic",
+    "target": "views.*",
+    "fields": "kind, parameters, sources, result",
+    "rule": "Distinguish queryable, parameterized and mapped projections. Bind named parameters before deriving the result schema.",
+    "example": "{kind: parameterized, sources: [\"#/tables/Orders\"], result: {schema: \"#/components/schemas/Order\"}}"
+  },
+  {
+    "id": 81,
+    "source": "views.*.query",
+    "route": "Generic",
+    "target": "views.*.query",
+    "fields": "language, statement, parameters",
+    "rule": "Reuse command binding rules for view parameters. Preserve code language and flag opaque dependency discovery.",
+    "example": "{language: sql, statement: \"SELECT id FROM orders WHERE buyer = ?\", parameters: {buyer: {schema: \"#/components/schemas/Buyer\", slot: \"?\", required: true}}}"
+  },
+  {
+    "id": 82,
+    "source": "views.*.properties",
+    "route": "Generic",
+    "target": "views.*.result",
+    "fields": "schema, variants, cardinality",
+    "rule": "Make an optional projection or alternate result shape explicit. Test each parameter branch against its schema.",
+    "example": "{variants: [\"#/components/schemas/Detail\", \"#/components/schemas/Summary\"], cardinality: many}"
+  },
+  {
+    "id": 83,
+    "source": "materializedViews",
+    "route": "Generic",
+    "target": "materializedViews.*.maintenance",
+    "fields": "producer, trigger, window, lag",
+    "rule": "Distinguish a managed pipeline from a scheduled refresh. A declared lag is a goal until the runner measures it.",
+    "example": "{producer: \"#/operations/Refresh\", trigger: scheduled, window: PT1H, lag: PT5M}"
+  },
+  {
+    "id": 88,
+    "source": "types.*.properties",
+    "route": "Generic",
+    "target": "types.*",
+    "fields": "kind, base, properties, methods",
+    "rule": "Identify structural types, table-valued parameters and inherited members. Refer to callable methods independently.",
+    "example": "{kind: record, base: \"#/types/Base\", methods: [\"#/functions/Total\"]}"
+  },
+  {
+    "id": 92,
+    "source": "functions",
+    "route": "Generic",
+    "target": "functions.*.invocation",
+    "fields": "scope, owner, form, availability",
+    "rule": "Identify the callable by its deployment boundary and invocation form. A registered callback may be connection-local.",
+    "example": "{scope: connection, form: scalar, availability: registered}"
+  },
+  {
+    "id": 93,
+    "source": "functions.*.signature",
+    "route": "Generic",
+    "target": "functions.*.signature",
+    "fields": "parameters, order, mode, dispatch",
+    "rule": "Preserve argument order, modes, routing keys and overload resolution. Never infer identity from argument names alone.",
+    "example": "{dispatch: arity, parameters: [{name: key, mode: in, role: routing}, {name: amount, mode: in, type: decimal}]}"
+  },
+  {
+    "id": 94,
+    "source": "functions.*.body",
+    "route": "Generic",
+    "target": "functions.*.implementation",
+    "fields": "kind, language, artifact, entryPoint",
+    "rule": "Distinguish inline expressions, external libraries and host callbacks. Pin an immutable artifact revision or report unresolved code.",
+    "example": "{kind: library, language: lua, artifact: \"lib/orders@3\", entryPoint: total}"
+  },
+  {
+    "id": 95,
+    "source": "procedures",
+    "route": "Generic",
+    "target": "procedures.*.invocation",
+    "fields": "signature, scope, effects, results",
+    "rule": "Share the function signature model. Declare side effects, output parameters and result sets explicitly.",
+    "example": "{scope: partition, effects: [write], results: [{schema: \"#/components/schemas/Receipt\", cardinality: many}]}"
+  },
+  {
+    "id": 96,
+    "source": "aggregates",
+    "route": "Generic",
+    "target": "aggregates.*.stages",
+    "fields": "state, step, merge, finish",
+    "rule": "Represent accumulation, optional parallel combination and finalization. A missing merge stage gives no parallel safety guarantee.",
+    "example": "{state: \"#/types/Total\", step: \"#/functions/Accumulate\", merge: \"#/functions/Merge\", finish: \"#/functions/Finalize\"}"
+  },
+  {
+    "id": 97,
+    "source": "roles",
+    "route": "Generic",
+    "target": "roles.*",
+    "fields": "kind, authority, scope, externalId",
+    "rule": "Identify principals by issuer and scope. Separate service accounts and external groups from local roles.",
+    "example": "{kind: group, authority: workspace, externalId: analysts}"
+  },
+  {
+    "id": 98,
+    "source": "memberships",
+    "route": "Generic",
+    "target": "memberships.*",
+    "fields": "subject, role, mode, condition",
+    "rule": "Distinguish direct membership, external assignment and assumption. Do not equate eligibility with an active session.",
+    "example": "{subject: \"#/roles/Analyst\", role: \"#/roles/Reader\", mode: assumed}"
+  },
+  {
+    "id": 99,
+    "source": "grants",
+    "route": "Generic",
+    "target": "grants.*",
+    "fields": "subject, actions, resource selector, effect, inheritance",
+    "rule": "Scope grants by resource pattern and channel. Preserve deny rules and never equate a declared grant with effective access.",
+    "example": "{subject: \"#/roles/Reader\", actions: [read], target: \"#/keyPatterns/Cart\", effect: allow, inheritance: direct}"
+  },
+  {
+    "id": 100,
+    "source": "defaultPrivileges",
+    "route": "Generic",
+    "target": "defaultPrivileges.*",
+    "fields": "creator, scope, objectKinds, grants",
+    "rule": "Model future objects separately from existing grants. Preserve the creating principal and namespace.",
+    "example": "{creator: \"#/roles/Owner\", scope: \"#/schemas/Sales\", objectKinds: [table], grants: [\"#/grants/Read\"]}"
+  },
+  {
+    "id": 101,
+    "source": "collations",
+    "route": "Generic",
+    "target": "collations.*",
+    "fields": "locale, strength, case, padding, implementation",
+    "rule": "Compare behavior across declared dimensions. A shared locale does not establish equivalent sorting. Pin the implementation revision.",
+    "example": "{locale: en, strength: primary, padding: significant}"
+  },
+  {
+    "id": 102,
+    "source": "foreignTables",
+    "route": "Generic",
+    "target": "foreignTables.*.source",
+    "fields": "kind, binding, remoteName, format",
+    "rule": "Separate a local schema from remote identity. Verify the remote contract at deployment. Store no connection secrets.",
+    "example": "{kind: remote, binding: \"#/bindings/Partner\", remoteName: stock}"
+  },
+  {
+    "id": 105,
+    "source": "operations.*.command",
+    "route": "Generic",
+    "target": "operations.*.command",
+    "fields": "parameters, targets, atomicity",
+    "rule": "Bind multiple paths and typed cell addresses explicitly. Preserve request atomicity and reject unsupported guarantees.",
+    "example": "{targets: [\"#/collections/Users\", \"#/collections/Teams\"], atomicity: all}"
+  },
+  {
+    "id": 106,
+    "source": "operations.*.result",
+    "route": "Generic",
+    "target": "operations.*.result",
+    "fields": "delivery, schema, cursor, grouping",
+    "rule": "Distinguish a single response, a page, history and event delivery. Preserve item identity and continuation separately.",
+    "example": "{delivery: stream, schema: \"#/components/schemas/Event\", cursor: eventId, grouping: stream}"
+  },
+  {
+    "id": 111,
+    "source": "*.options",
+    "route": "Vendor",
+    "target": "*.options",
+    "fields": "profile-owned fields",
+    "rule": "The database type and pinned version choose the provider validator. Unknown keys survive import and block strict publication. Never treat opaque fields as portable.",
+    "example": "{opclass: jsonb_path_ops}"
+  },
+  {
+    "id": 112,
+    "source": "bindings.* [module]",
+    "route": "Vendor",
+    "target": "bindings.*.options.extension",
+    "fields": "extension identity and exports",
+    "rule": "Record the specific provider extension installation and its exported objects on a binding.",
+    "example": "{name: postgres_fdw, schema: public}"
+  },
+  {
+    "id": 114,
+    "source": "roles.*.options [session defaults]",
+    "route": "Vendor",
+    "target": "roles.*.options.sessionDefaults",
+    "fields": "database-specific session settings",
+    "rule": "Scope search paths and other role settings by database. Verify using a new session.",
+    "example": "{trading: {search_path: [sales, public]}}"
+  },
+  {
+    "id": 115,
+    "source": "bindings.* [runtime]",
+    "route": "Vendor",
+    "target": "bindings.*.options.language",
+    "fields": "procedural language runtime",
+    "rule": "Keep trust, handler and runtime details on the language binding. Check installed runtime before use.",
+    "example": "{name: plpython3u, trusted: false}"
+  },
+  {
+    "id": 116,
+    "source": "functions.* [operator]",
+    "route": "Vendor",
+    "target": "functions.*.options.operator",
+    "fields": "operator identity and operand types",
+    "rule": "Preserve token, left and right operand types and native resolution behavior on the callable.",
+    "example": "{symbol: \"##\", left: bigint, right: bigint}"
+  },
+  {
+    "id": 117,
+    "source": "functions.* [cast]",
+    "route": "Vendor",
+    "target": "functions.*.options.cast",
+    "fields": "conversion context",
+    "rule": "Preserve the exact cast source, destination and implicit assignment context on its callable.",
+    "example": "{source: order_state, target: integer, context: explicit}"
+  },
+  {
+    "id": 118,
+    "source": "bindings.* [channel]",
+    "route": "Vendor",
+    "target": "bindings.*.options.channel",
+    "fields": "notification transport",
+    "rule": "Keep commit delivery and payload restrictions on the channel binding. Test with commit and rollback.",
+    "example": "{transport: notify, delivery: commit}"
+  },
+  {
+    "id": 119,
+    "source": "database.triggers.* [DDL]",
+    "route": "Vendor",
+    "target": "database.triggers.*.options.eventTrigger",
+    "fields": "DDL event and tag filters",
+    "rule": "Describe the event filter on a database trigger. Treat the native callback as a dependency.",
+    "example": "{event: ddl_command_end, tags: [ALTER TABLE]}"
+  },
+  {
+    "id": 121,
+    "source": "bindings.* [analysis template]",
+    "route": "Vendor",
+    "target": "bindings.*.options.textSearchTemplate",
+    "fields": "template handlers",
+    "rule": "Identify the native lexize and initialization routines and validate their signatures.",
+    "example": "{lexize: \"#/functions/Lexize\"}"
+  },
+  {
+    "id": 122,
+    "source": "bindings.* [dictionary]",
+    "route": "Vendor",
+    "target": "bindings.*.options.textSearchDictionary",
+    "fields": "dictionary settings",
+    "rule": "Preserve template and stop-word source. Compare token output before marking changes compatible.",
+    "example": "{template: \"#/bindings/Simple\", stopwords: english}"
+  },
+  {
+    "id": 123,
+    "source": "bindings.* [analyzer]",
+    "route": "Vendor",
+    "target": "bindings.*.options.textSearchConfiguration",
+    "fields": "token mapping order",
+    "rule": "Preserve parser token classes and the exact dictionary order. Test lexemes in that order.",
+    "example": "{asciiword: [\"#/bindings/Synonyms\", \"#/bindings/English\"]}"
+  },
+  {
+    "id": 124,
+    "source": "bindings.* [access method]",
+    "route": "Vendor",
+    "target": "bindings.*.options.accessMethod",
+    "fields": "access method handler",
+    "rule": "Preserve handler and supported index class as native declarations.",
+    "example": "{type: index, handler: \"#/functions/IndexHandler\"}"
+  },
+  {
+    "id": 125,
+    "source": "bindings.* [operator group]",
+    "route": "Vendor",
+    "target": "bindings.*.options.operatorFamily",
+    "fields": "cross-type family members",
+    "rule": "Keep operator families and cross-type entries on their own keyed binding.",
+    "example": "{method: btree, types: [bigint, integer]}"
+  },
+  {
+    "id": 126,
+    "source": "bindings.* [comparison strategy]",
+    "route": "Vendor",
+    "target": "bindings.*.options.operatorClass",
+    "fields": "strategy and support numbers",
+    "rule": "Preserve native operator strategy numbers. Never equate strategy numbers across methods.",
+    "example": "{method: btree, strategies: {\"1\": \"#/functions/LessThan\"}}"
+  },
+  {
+    "id": 127,
+    "source": "functions.* [encoding conversion]",
+    "route": "Vendor",
+    "target": "functions.*.options.encodingConversion",
+    "fields": "source and destination encodings",
+    "rule": "Pin the native implementation and encoding pair. Verify known round trips.",
+    "example": "{source: BIG5, target: UTF8}"
+  },
+  {
+    "id": 128,
+    "source": "bindings.* [type conversion]",
+    "route": "Vendor",
+    "target": "bindings.*.options.transform",
+    "fields": "language value adapters",
+    "rule": "Preserve conversion direction and language-specific type mapping.",
+    "example": "{type: jsonb, language: plpython3u, fromSql: \"#/functions/ToPython\"}"
+  },
+  {
+    "id": 129,
+    "source": "bindings.* [remote server]",
+    "route": "Vendor",
+    "target": "bindings.*.options.foreignServer",
+    "fields": "foreign server and wrapper",
+    "rule": "Bind the server to its wrapper and an environment-specific endpoint identifier.",
+    "example": "{wrapper: \"#/bindings/PostgresFdw\", endpoint: partner}"
+  },
+  {
+    "id": 130,
+    "source": "bindings.* [principal mapping]",
+    "route": "Vendor",
+    "target": "bindings.*.options.userMapping",
+    "fields": "remote authentication mapping",
+    "rule": "Scope one principal mapping to one server. Keep credentials external.",
+    "example": "{server: \"#/bindings/Partner\", principal: \"#/roles/Reader\"}"
+  },
+  {
+    "id": 131,
+    "source": "bindings.* [publication]",
+    "route": "Vendor",
+    "target": "bindings.*.options.publication",
+    "fields": "publication column and row filters",
+    "rule": "Keep the native publication and subscriber-visible projection. Check replica identity before publishing changes.",
+    "example": "{table: \"#/tables/Orders\", columns: [\"#/tables/Orders/properties/id\"]}"
+  },
+  {
+    "id": 133,
+    "source": "*.policies.* [security label]",
+    "route": "Vendor",
+    "target": "*.policies.*.options.securityLabel",
+    "fields": "security label provider",
+    "rule": "Preserve label provider and value together. Only that provider can interpret the classification.",
+    "example": "{provider: selinux, label: restricted}"
+  },
+  {
+    "id": 134,
+    "source": "collections.* [large objects]",
+    "route": "Vendor",
+    "target": "collections.*.options.largeObjects",
+    "fields": "object ownership and cleanup",
+    "rule": "Preserve native object identifiers and explicit cleanup expectations independently of referencing rows.",
+    "example": "{identity: oid, cleanup: explicit}"
+  },
+  {
+    "id": 135,
+    "source": "bindings.* [routine package]",
+    "route": "Vendor",
+    "target": "bindings.*.options.package",
+    "fields": "package specification and overloads",
+    "rule": "Keep the Oracle package boundary and its public member signatures. Review specification and body independently.",
+    "example": "{name: PAYMENTS, members: [\"#/procedures/Post\"]}"
+  },
+  {
+    "id": 136,
+    "source": "foreignTables.* [remote alias]",
+    "route": "Vendor",
+    "target": "foreignTables.*.options.nickname",
+    "fields": "federation nickname",
+    "rule": "Preserve the Db2 server, schema and remote object identity. Check retargeting on every review.",
+    "example": "{server: WH2, schema: SALES, table: STOCK}"
+  },
+  {
+    "id": 137,
+    "source": "functions.* [macro]",
+    "route": "Vendor",
+    "target": "functions.*.options.macro",
+    "fields": "macro expansion",
+    "rule": "Keep DuckDB expansion kind and expression on the function. Compare expansion under the pinned engine.",
+    "example": "{kind: scalar, expression: \"amount * 1.10\"}"
+  },
+  {
+    "id": 138,
+    "source": "operations.* [saved query]",
+    "route": "Vendor",
+    "target": "operations.*.options.queryDef",
+    "fields": "saved query type",
+    "rule": "Retain Access QueryDef type and mutation behavior. Require explicit permission before changing read to write.",
+    "example": "{name: Orders, kind: action}"
+  },
+  {
+    "id": 139,
+    "source": "collections.*.policies.* [inherited rule]",
+    "route": "Vendor",
+    "target": "collections.*.policies.*.options.treeRule",
+    "fields": "inherited rule path",
+    "rule": "Keep Firebase path wildcards and cascading rules intact. Test descendant access under a real identity.",
+    "example": "{path: \"orders/{id}\", read: \"auth != null\"}"
+  },
+  {
+    "id": 140,
+    "source": "views.* [map and reduce]",
+    "route": "Vendor",
+    "target": "views.*.options.designView",
+    "fields": "design document revision and reducer",
+    "rule": "Keep CouchDB map and reduce code and design document ownership on the view.",
+    "example": "{design: orders, map: \"function(doc){emit(doc.region,1)}\", reduce: _sum}"
+  },
+  {
+    "id": 141,
+    "source": "collections.*.constraints.* [node key]",
+    "route": "Vendor",
+    "target": "collections.*.constraints.*.options.nodeKey",
+    "fields": "label selector and composite key",
+    "rule": "Keep Neo4j node-key existence and uniqueness semantics together. Check both missing and duplicate values.",
+    "example": "{label: User, properties: [id]}"
+  },
+  {
+    "id": 142,
+    "source": "types.* [attribute]",
+    "route": "Vendor",
+    "target": "types.*.options.attribute",
+    "fields": "attribute ident and identity mode",
+    "rule": "Keep Datomic identity upsert distinct from value uniqueness. Preserve native cardinality.",
+    "example": "{ident: \":user/email\", cardinality: one, unique: identity}"
+  },
+  {
+    "id": 145,
+    "source": "collections [search store]",
+    "route": "Vendor",
+    "target": "collections.*.options.searchStore",
+    "fields": "effective mapping, analyzers and templates",
+    "rule": "Keep the provider mapping and analyzer definitions under the search collection. Verify the actual index separately from future templates.",
+    "example": "{dynamic: strict, analyzer: standard}"
+  },
+  {
+    "id": 149,
+    "source": "Remote URI loading • current resolver",
+    "route": "Generic",
+    "target": "schema URI resolution",
+    "fields": "local or pinned external artifact",
+    "rule": "Resolve the URI through an external lockfile mapping to a validated local artifact. Report missing artifacts. Network access is separate from the specification.",
+    "example": "{uri: \"https://example.org/shared.yaml\", file: \"./vendor/shared.yaml\"}"
+  },
+  {
+    "id": 154,
+    "source": "Cross-field rules on separate arguments",
+    "route": "Generic",
+    "target": "operations.*.command.validation",
+    "fields": "schema for the complete parameter object",
+    "rule": "Keep named parameter declarations. Apply an additional object constraint after field checks. Never infer dependencies by inspecting parameter names.",
+    "example": "{schema: \"#/components/schemas/ExactlyOneContact\"}"
+  },
+  {
+    "id": 155,
+    "source": "properties.*.required and nullable • stored",
+    "route": "Generic",
+    "target": "properties.*.valueSemantics",
+    "fields": "required, nullable, read, write, multiplicity",
+    "rule": "Apply stored flags to the named projection. Add explicit read and write behavior for absent cells or versioned attributes.",
+    "example": "{onRead: nullValue, onNullWrite: remove, multiplicity: many}"
+  },
+  {
+    "id": 156,
+    "source": "Infer create inputs from metadata",
+    "route": "Generic",
+    "target": "operations.*.effect",
+    "fields": "mode, onOmit, onNull, precondition",
+    "rule": "Derive create inputs only if writers, generation and validation are known. Supply explicit named parameters otherwise. No implicit action exposure.",
+    "example": "{mode: insert, onOmit: default, precondition: absent}"
+  },
+  {
+    "id": 157,
+    "source": "Infer update inputs from metadata",
+    "route": "Generic",
+    "target": "operations.*.effect",
+    "fields": "mode, onOmit, onNull, precondition",
+    "rule": "Separate patch, replace, merge and removal. Require explicit bindings for ambiguous effects and keep selector fields independent.",
+    "example": "{mode: patch, onOmit: preserve, onNull: remove, precondition: exists}"
+  }
+]

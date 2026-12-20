@@ -1,0 +1,79 @@
+info:
+  title: Orders • elasticsearch
+  version: 1.0.0
+dbapi: 0.2.0-proposal
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/collections/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: http
+      method: PUT
+      path: /orders/_create/{order_id}
+      body:
+        order_id: $inputs.order_id
+        buyer: $inputs.buyer
+        state: $inputs.state
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/collections/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: http
+      method: GET
+      path: /orders/_doc/{order_id}
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: _sourceOr404
+collections:
+  Orders:
+    id: sales.orders
+    actions: []
+    shape: closed

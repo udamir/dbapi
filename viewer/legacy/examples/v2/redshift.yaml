@@ -1,0 +1,31 @@
+dbapi: 0.4.0
+database: redshift
+title: Amazon Redshift example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      distStyle: KEY
+      sort:
+        - ts
+      distKey: id
+    properties:
+      ts:
+        type: string
+        format: date-time
+        x-db-facets:
+          encoding: ZSTD
+      id:
+        type: integer
+        x-db-facets:
+          encoding: AZ64
+    order:
+      - ts
+      - id
+    type: object
+    required:
+      - ts
+      - id

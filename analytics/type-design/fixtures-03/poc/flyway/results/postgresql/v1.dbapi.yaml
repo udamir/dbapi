@@ -1,0 +1,166 @@
+dbapi: 0.3.0
+info:
+  title: Sales (postgresql)
+  version: "1"
+database:
+  type: postgresql
+  version: "17.5"
+  name: postgres
+  defaultNamespace: sales
+enums:
+  status:
+    name: status
+    values:
+      draft:
+        value: draft
+      paid:
+        value: paid
+      cancelled:
+        value: cancelled
+    order:
+      - "#/enums/status/values/draft"
+      - "#/enums/status/values/paid"
+      - "#/enums/status/values/cancelled"
+tables:
+  customers:
+    name: customers
+    shape: closed
+    properties:
+      id:
+        nativeType: bigint
+        type: integer
+      email:
+        nativeType: text
+        nullable: true
+        type: string
+    actions: []
+    keys:
+      customers_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/customers/properties/id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/customers/constraints/customers_pkey"
+    constraints:
+      customers_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/customers/properties/id"
+        validation:
+          mode: native
+          state: validated
+    propertyOrder:
+      - "#/tables/customers/properties/id"
+      - "#/tables/customers/properties/email"
+    owner:
+      principal: postgres
+  orders:
+    name: orders
+    shape: closed
+    properties:
+      id:
+        nativeType: bigint
+        type: integer
+        generation:
+          kind: identity
+          mode: always
+          name: orders_id_seq
+          start: "1000"
+          increment: "10"
+          min: "1"
+          max: "9223372036854775807"
+          cache: "50"
+      customer_id:
+        nativeType: bigint
+        type: integer
+      status:
+        nativeType: sales.status
+        type: string
+        typeRef: "#/enums/status"
+        default:
+          expression: "'draft'::sales.status"
+      total:
+        nativeType: numeric(12,2)
+        type: number
+      payload:
+        nativeType: jsonb
+        type: object
+        default:
+          expression: "'{}'::jsonb"
+      memo:
+        nativeType: text
+        nullable: true
+        type: string
+      tax:
+        nativeType: numeric
+        nullable: true
+        type: number
+        generation:
+          kind: computed
+          mode: stored
+          expression: (total * 0.2)
+    actions: []
+    constraints:
+      orders_customer_id_fkey:
+        kind: foreignKey
+        fields:
+          - "#/tables/orders/properties/customer_id"
+        validation:
+          mode: native
+          state: validated
+        references:
+          table: "#/tables/customers"
+          fields:
+            - "#/tables/customers/properties/id"
+        onDelete: CASCADE
+        onUpdate: NO ACTION
+        match: simple
+      orders_pkey:
+        kind: primaryKey
+        fields:
+          - "#/tables/orders/properties/id"
+        validation:
+          mode: native
+          state: validated
+      orders_total_check:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/total"
+        validation:
+          mode: native
+          state: validated
+        expression: (total >= (0)::numeric)
+      payload_object:
+        kind: check
+        fields:
+          - "#/tables/orders/properties/payload"
+        validation:
+          mode: native
+          state: validated
+        expression: (jsonb_typeof(payload) = 'object'::text)
+    keys:
+      orders_pkey:
+        purpose: identity
+        fields:
+          - "#/tables/orders/properties/id"
+        unique: true
+        validation:
+          mode: native
+          via:
+            - "#/tables/orders/constraints/orders_pkey"
+    propertyOrder:
+      - "#/tables/orders/properties/id"
+      - "#/tables/orders/properties/customer_id"
+      - "#/tables/orders/properties/status"
+      - "#/tables/orders/properties/total"
+      - "#/tables/orders/properties/payload"
+      - "#/tables/orders/properties/memo"
+      - "#/tables/orders/properties/tax"
+    owner:
+      principal: postgres
+namespaces:
+  sales:
+    name: sales

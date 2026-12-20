@@ -1,0 +1,28 @@
+dbapi: 0.4.0
+database: victoriametrics
+title: VictoriaMetrics example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: measurement
+    options:
+      metric: requests_total
+      labels:
+        - route
+        - instance
+      metricType: counter
+    enforcement: external
+    properties:
+      ts:
+        type: string
+        format: date-time
+      value:
+        type: number
+        format: double
+      route:
+        type: string
+      instance:
+        type: string
+    type: object

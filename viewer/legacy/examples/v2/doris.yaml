@@ -1,0 +1,33 @@
+dbapi: 0.4.0
+database: doris
+title: Apache Doris example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      model: AGGREGATE
+      key:
+        - ts
+      buckets: 8
+      distribution:
+        hash:
+          - ts
+      reducers:
+        id: SUM
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+        description: Counter increment
+    order:
+      - ts
+      - id
+    type: object
+    required:
+      - ts
+      - id

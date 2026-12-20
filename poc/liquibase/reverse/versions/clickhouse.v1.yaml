@@ -1,0 +1,77 @@
+dbapi: 0.5.0
+info:
+  title: Sales catalog • clickhouse
+  version: 0.9.0
+database:
+  type: clickhouse
+  version: 26.11.1.1
+  name: sales
+  defaultNamespace: sales
+tables:
+  orders:
+    name: orders
+    shape: closed
+    properties:
+      id:
+        type: UInt64
+      created:
+        type: DateTime('UTC')
+      customer_id:
+        type: UInt64
+      state:
+        type: LowCardinality(String)
+        default:
+          expression: "'draft'"
+      total:
+        type: Decimal(12, 2)
+      memo:
+        nullable: true
+        type: Nullable(String)
+      obsolete:
+        type: UInt8
+      tags:
+        type: Array(String)
+      tax:
+        type: Decimal(12, 2)
+        generation:
+          kind: computed
+          mode: stored
+          expression: total * 0.2
+    actions: []
+    keys:
+      sorting:
+        purpose: layout
+        fields:
+          - "#/tables/orders/properties/customer_id"
+          - "#/tables/orders/properties/id"
+        validation:
+          mode: none
+    constraints:
+      positive:
+        kind: check
+        expression: total >= 0
+        validation:
+          mode: native
+    indexes:
+      by_customer:
+        method: minmax
+        keys:
+          - expression: customer_id
+        extension:
+          language: sql
+          value: GRANULARITY 4
+        purpose: skipping
+    storage:
+      extension:
+        language: sql
+        value: ENGINE = MergeTree
+    partitioning:
+      method: expression
+      expression: toYYYYMM(created)
+    extension:
+      language: sql
+      value: CREATE TABLE sales.orders (`id` UInt64, `created` DateTime('UTC'), `customer_id` UInt64, `state` LowCardinality(String) DEFAULT 'draft', `total` Decimal(12, 2), `memo` Nullable(String), `obsolete` UInt8, `tags` Array(String), `tax` Decimal(12, 2) MATERIALIZED total * 0.2, INDEX by_customer customer_id TYPE minmax GRANULARITY 4, CONSTRAINT positive CHECK total >= 0) ENGINE = MergeTree PARTITION BY toYYYYMM(created) ORDER BY (customer_id, id) TTL created + toIntervalDay(365) SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
+coverage:
+  status: complete
+  scope: sales.orders.properties
+  visibility: fixtureOwner

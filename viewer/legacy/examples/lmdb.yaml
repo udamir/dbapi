@@ -1,0 +1,24 @@
+dbapi: 0.4.0
+database: lmdb
+title: LMDB example
+version: "1"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: keyPattern
+    options:
+      namedDatabase: users
+      dupSort: false
+      pattern: users:{id}
+      parameters:
+        id:
+          type: string
+      mapSizeBytes: 67108864
+      reader: singleValue
+    enforcement: external
+    properties:
+      title:
+        type: string
+        maxLength: 64
+    type: object

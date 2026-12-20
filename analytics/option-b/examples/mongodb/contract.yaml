@@ -1,0 +1,86 @@
+info:
+  title: Orders • mongodb
+  version: 1.0.0
+dbapi: 0.2.0-proposal
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/collections/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: mongo
+      command:
+        insert: orders
+        documents:
+          - order_id: $inputs.order_id
+            buyer: $inputs.buyer
+            state: $inputs.state
+    effect:
+      mode: insert
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/collections/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: mongo
+      command:
+        find: orders
+        filter:
+          order_id: $inputs.order_id
+        projection:
+          _id: 0
+          order_id: 1
+          buyer: 1
+          state: 1
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: cursor.firstBatch
+collections:
+  Orders:
+    id: sales.orders
+    actions: []
+    shape: open

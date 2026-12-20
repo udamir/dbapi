@@ -1,0 +1,111 @@
+info:
+  title: Orders • redis
+  version: 1.0.0
+dbapi: 0.2.0-proposal
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - buyer
+        - state
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        buyer:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+        state:
+          type: string
+          enum:
+            - new
+            - paid
+    Lookup:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[a-z0-9]+$
+operations:
+  saveOrder:
+    writes:
+      - "#/keyPatterns/Orders"
+    inputs:
+      $ref: "#/components/schemas/Order"
+    command:
+      language: resp
+      argv:
+        - HSET
+        - key: "#/keyPatterns/Orders"
+        - buyer
+        - $inputs.buyer
+        - state
+        - $inputs.state
+    effect:
+      mode: merge
+      completion: acknowledged
+    result:
+      cardinality: none
+      decode: discardAfterSuccess
+  findOrder:
+    reads:
+      - "#/keyPatterns/Orders"
+    inputs:
+      $ref: "#/components/schemas/Lookup"
+    command:
+      language: resp
+      argv:
+        - HMGET
+        - key: "#/keyPatterns/Orders"
+        - buyer
+        - state
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Order"
+      decode: hashTupleWithInputId
+keyPatterns:
+  Orders:
+    id: sales.orders
+    actions: []
+    shape: open
+    properties:
+      buyer:
+        type: string
+        nativeType: bytes
+        serialization:
+          encoding: utf8
+      state:
+        type: string
+        nativeType: bytes
+        serialization:
+          encoding: utf8
+    address:
+      template: orders:{order_id}
+    parameters:
+      order_id:
+        type: string
+    storageType: hash
+    validation:
+      mode: external
+    keys:
+      ById:
+        purpose: identity
+        fields:
+          - order_id
+        unique: true
+        validation:
+          mode: native
+        source: parameters

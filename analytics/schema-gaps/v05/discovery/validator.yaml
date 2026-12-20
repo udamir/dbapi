@@ -1,0 +1,26 @@
+dbapi: 0.5.0
+info: {title: Orders validation boundary, version: "1.0"}
+database: {type: dynamodb, version: "2012-08-10", name: example}
+coverage: {status: partial, scope: orders, visibility: application}
+collections:
+  Orders:
+    name: orders
+    shape: open
+    properties:
+      pk: {type: S}
+    document:
+      validation:
+        mode: external
+        scope: operation
+        via: ["#/extensions/validators/OrderInput"]
+extensions:
+  validators:
+    OrderInput:
+      target: "#/collections/Orders"
+      language: json
+      value:
+        type: object
+        required: [pk, total]
+        properties:
+          pk: {type: string}
+          total: {type: integer, minimum: 0}

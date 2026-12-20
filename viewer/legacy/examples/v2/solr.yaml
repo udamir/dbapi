@@ -1,0 +1,26 @@
+dbapi: 0.4.0
+database: solr
+title: Apache Solr example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: searchIndex
+    options:
+      fieldType: text_general
+      analysis:
+        tokenizer: whitespace
+        filters:
+          - lowercase
+      copyFields:
+        - source: title
+          dest: all_text
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+      all_text:
+        type: string
+    type: object

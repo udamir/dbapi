@@ -1,0 +1,19 @@
+dbapi: 0.4.0
+database: stardog
+title: Stardog example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: shape
+    options:
+      reasoning: true
+      targetClass: https://example.org/Item
+      path: https://example.org/title
+      minCount: 1
+      integrity:
+        closedWorld: true
+        maxCount: 1
+      graph: https://example.org/catalog
+    enforcement: external

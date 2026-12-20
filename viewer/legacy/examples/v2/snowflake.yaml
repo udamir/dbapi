@@ -1,0 +1,34 @@
+dbapi: 0.4.0
+database: snowflake
+title: Snowflake example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: table
+    options:
+      schema: PUBLIC
+      clusterBy:
+        - ts
+      retentionDays: 1
+    properties:
+      ts:
+        type: string
+        format: date-time
+      id:
+        type: integer
+        x-db-native: NUMBER(18)
+    order:
+      - ts
+      - id
+    constraints:
+      declared_unique:
+        kind: unique
+        fields:
+          - id
+        enforcement: informational
+    type: object
+    required:
+      - ts
+      - id

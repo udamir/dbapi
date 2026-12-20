@@ -1,0 +1,18 @@
+dbapi: 0.4.0
+database: graphdb
+title: GraphDB example
+version: "2"
+name: shop
+databaseVersion: draft
+resources:
+  items:
+    kind: shape
+    options:
+      ruleset: owl-horst-optimized
+      targetClass: https://example.org/Item
+      path: https://example.org/title
+      minCount: 1
+      repository: shop
+      graph: https://example.org/catalog
+      inference: true
+    enforcement: external

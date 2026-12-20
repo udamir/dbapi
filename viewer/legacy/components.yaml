@@ -1,0 +1,59 @@
+dbapi: 0.4.0
+components:
+  schemas:
+    CustomerId:
+      type: string
+      format: uuid
+    Customer:
+      type: object
+      required:
+        - id
+        - email
+      properties:
+        id:
+          $ref: "#/components/schemas/CustomerId"
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        nickname:
+          type:
+            - string
+            - "null"
+          maxLength: 80
+operations:
+  getCustomer:
+    dependsOn:
+      - customers
+    inputs:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          $ref: "#/components/schemas/CustomerId"
+    command:
+      language: sql
+      statement: SELECT id, email, nickname FROM customers WHERE id = $1
+      parameters:
+        - $inputs.id
+    result:
+      cardinality: zeroOrOne
+      schema:
+        $ref: "#/components/schemas/Customer"
+database: postgresql
+title: Customer directory
+version: "1"
+name: shop
+databaseVersion: "17"
+resources:
+  customers:
+    kind: table
+    primaryKey:
+      - id
+    constraints:
+      email_key:
+        kind: unique
+        fields:
+          - email
+    $ref: "#/components/schemas/Customer"
