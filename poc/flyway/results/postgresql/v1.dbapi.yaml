@@ -73,7 +73,7 @@ tables:
       customer_id:
         type: bigint
         foreignKeys:
-          - name: orders_customer_id_fkey
+          orders_customer_id_fkey:
             references: "#/tables/customers/properties/id"
             validation:
               mode: native

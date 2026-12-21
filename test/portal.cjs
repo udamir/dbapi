@@ -27,7 +27,7 @@ const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
       await select("Dialect", db);
       assert.match(await yaml.inputValue(), new RegExp("type: " + db));
       if (db === "postgresql") {
-        assert.match(await yaml.inputValue(), /foreignKeys:/);
+        assert.match(await yaml.inputValue(), /foreignKeys:\s+shop\.customers:\s+references:/);
         assert.match(await yaml.inputValue(), /references: "#\/tables\/shop.customers\/properties\/id"/);
       }
       await yaml.fill(
@@ -37,7 +37,7 @@ const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
       assert.match(await sql.inputValue(), /\sclient_id\s/);
       assert.doesNotMatch(await sql.inputValue(), /"client_id"/);
       if (db === "postgresql")
-        assert.match(await sql.inputValue(), /FOREIGN KEY \(client_id\) REFERENCES shop\.customers \(id\)/);
+        assert.match(await sql.inputValue(), /ADD FOREIGN KEY \(client_id\) REFERENCES shop\.customers \(id\)/);
       await sql.fill("DROP TABLE orders;");
       await page.getByText("SQL → DBAPI", { exact: true }).click();
       await page.locator(".issue").waitFor();

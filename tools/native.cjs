@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const map=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const meta=new Set(['id','name','namespace','catalog','description','comment','owner','dependsOn','actions','target'])
-const maps=new Set('properties systemFields paths values constraints indexes keys triggers rules policies projections lifecycle objects parameters assignments'.split(' '))
+const maps=new Set('properties systemFields paths values constraints foreignKeys indexes keys triggers rules policies projections lifecycle objects parameters assignments'.split(' '))
 const literal=new Set(['literal','schema','components','command','examples','settings','serialization','attributes'])
 function expression(x,path,extension=false){
  assert(map(x)&&Object.hasOwn(x,'value')&&typeof x.language==='string'&&x.language.trim(),path+' requires language and value')
@@ -59,8 +59,8 @@ function inspect(doc,{include,visit,lookup}={}){
       const [root]=parts
       const start=root==='extensions'?3:root==='database'?1:2
       assert(!['info','components','dbapi'].includes(root)&&parts.length>=start&&(parts.length-start)%2===0&&parts.every(Boolean),address+' expected declaration target')
-      for(let i=start;i<parts.length;i+=2)assert(maps.has(parts[i])||
-        parts[i]==='foreignKeys'&&parts[i-2]==='properties'&&/^(0|[1-9]\d*)$/.test(parts[i+1]),
+      for(let i=start;i<parts.length;i+=2)assert(maps.has(parts[i])&&
+        (parts[i]!=='foreignKeys'||parts[i-2]==='properties'),
         address+' invalid target member')
       if(kind==='columnMasks')assert(root==='tables'&&parts[2]==='properties'&&parts.length===4,address+' expected column')
       if(['projections','rules','statistics'].includes(kind))assert(['tables','views','materializedViews','foreignTables'].includes(root)&&parts.length===2,address+' expected relation')

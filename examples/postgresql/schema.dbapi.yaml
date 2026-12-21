@@ -45,7 +45,7 @@ tables:
       customer_id:
         type: bigint
         foreignKeys:
-          - name: customer_fk
+          customer_fk:
             references: "#/tables/Customers/properties/id"
             match: simple
             onDelete: CASCADE

@@ -65,11 +65,11 @@ const schema = {
     property: object({
       ...common, ...members, type: str, required: bool, nullable: bool,
       foreignKey: false,
-      foreignKeys: { type: "array", minItems: 1, items: ref("foreignKey") },
+      foreignKeys: { ...map("foreignKey"), minProperties: 1 },
     }),
     foreignKey: {
       ...object({
-        name: str, group: str, id: str, comment: str, description: str,
+        name: str, id: str, comment: str, description: str,
         references: { type: "string", pattern: "^[^#\\s]*#/(tables|foreignTables|collections|nodeTypes|edgeTypes)/[^/#\\s]+/properties/[^/#\\s]+$" },
         fieldOrder: { ...list, minItems: 2 },
         deleteFields: { ...list, minItems: 1 },

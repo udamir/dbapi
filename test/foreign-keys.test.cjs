@@ -26,11 +26,11 @@ test("composite membership survives normalization and property order changes", (
   const t = doc.tables.Orders;
   const options = { name: "customer_fk", onDelete: "SET NULL", deleteFields: [buyer], deferrable: false };
   attachForeignKey(t, [tenant, buyer], [tenantRef, buyerRef], options);
-  assert.deepEqual(t.properties.tenant.foreignKeys[0].fieldOrder, [tenant, buyer]);
-  assert.deepEqual(t.properties.buyer.foreignKeys, [{ name: options.name, references: buyerRef }]);
+  assert.deepEqual(t.properties.tenant.foreignKeys.customer_fk.fieldOrder, [tenant, buyer]);
+  assert.deepEqual(t.properties.buyer.foreignKeys, { customer_fk: { references: buyerRef } });
   assert.deepEqual(validateDocument(doc), doc);
   assert.deepEqual(foreignKeys(t, source), [{ ...options, fields: [tenant, buyer], targets: [tenantRef, buyerRef], target }]);
-  assert.equal(compact(doc).tables.Orders.properties.tenant.foreignKeys[0].deferrable, undefined);
+  assert.equal(compact(doc).tables.Orders.properties.tenant.foreignKeys.customer_fk.deferrable, undefined);
 });
 test("unnamed composites remain distinct from independent single-field references", () => {
   const doc = fixture();
@@ -38,7 +38,7 @@ test("unnamed composites remain distinct from independent single-field reference
   attachForeignKey(t, [buyer, tenant], [buyerRef, tenantRef]);
   attachForeignKey(t, [buyer], [buyerRef]);
   attachForeignKey(t, [tenant], [tenantRef]);
-  assert(!t.properties.buyer.foreignKeys[0].fieldOrder);
+  assert(!t.properties.buyer.foreignKeys.Customers.fieldOrder);
   assert.equal(foreignKeys(t, source).length, 3);
   assert.deepEqual(validateDocument(doc), doc);
 });
@@ -48,6 +48,8 @@ test("invalid placement, arity, mismatched targets and duplicate options are rej
   for (const change of [
     (t) => t.constraints = { fk: { kind: "foreignKey" } },
     (t) => t.foreignKeys = [],
+    (t) => t.properties.buyer.foreignKeys = [{ references: buyerRef }],
+    (t, a) => a.group = "fk",
     (t, a) => a.position = 1,
     (t, a) => a.references = { table: target, fields: [buyerRef] },
     (t, a) => a.references = buyer,
@@ -61,7 +63,7 @@ test("invalid placement, arity, mismatched targets and duplicate options are rej
   ]) {
     const invalid = structuredClone(doc);
     const t = invalid.tables.Orders;
-    change(t, t.properties.buyer.foreignKeys[0], t.properties.tenant.foreignKeys[0]);
+    change(t, t.properties.buyer.foreignKeys.fk, t.properties.tenant.foreignKeys.fk);
     assert.throws(() => validateDocument(invalid), String(change));
   }
 });
@@ -72,7 +74,7 @@ test("a cross-file property pointer alone identifies the target table", (t) => {
   const main = path.join(dir, "orders.json");
   fs.writeFileSync(path.join(dir, "customers.json"), JSON.stringify(doc));
   delete doc.tables.Customers;
-  doc.tables.Orders.properties.buyer.foreignKeys = [{ references: "./customers.json" + buyerRef }];
+  doc.tables.Orders.properties.buyer.foreignKeys = { Customers: { references: "./customers.json" + buyerRef } };
   fs.writeFileSync(main, JSON.stringify(doc));
   assert.deepEqual(validateFile(main), doc);
 });
@@ -84,6 +86,35 @@ test("external validation must bind to the participating property or its key", (
     validation: { mode: "external", via: ["#/extensions/validators/Customer"] },
   });
   assert.deepEqual(validateDocument(doc), doc);
+  validator.target = buyer + "/foreignKeys/Customers";
+  assert.deepEqual(validateDocument(doc), doc);
   validator.target = tenant;
   assert.throws(() => validateDocument(doc), /wrong validator owner/);
+});
+test("decoded declaration keys and collisions are scoped to the source entity", () => {
+  const d = fixture();
+  const t = d.tables.Orders;
+  const key = "a/b ~";
+  d.tables[key] = d.tables.Customers;
+  delete d.tables.Customers;
+  const ref = "#/tables/a~1b%20~0/properties/id";
+  const reserved = new Set([key, key + "~2"]);
+  attachForeignKey(t, [tenant], [ref], {}, reserved);
+  attachForeignKey(t, [buyer], [ref], {}, reserved);
+  attachForeignKey(t, [buyer], [ref], { name: key });
+  attachForeignKey(t, [buyer], [ref], { name: key + "~2" });
+  assert.deepEqual(Object.keys(t.properties.tenant.foreignKeys), [key + "~3"]);
+  assert.deepEqual(Object.keys(t.properties.buyer.foreignKeys), [key + "~4", key, key + "~2"]);
+  assert.deepEqual(foreignKeys(t, source).map((fk) => fk.name), [undefined, key, key + "~2", undefined]);
+  assert.deepEqual(validateDocument(d), d);
+});
+test("physical names that resemble schema members are ordinary declaration keys", () => {
+  const d = fixture();
+  const t = d.tables.Orders;
+  const names = ["name", "properties", "constraints", "id", "constructor", "__proto__", "foreignKeys", "extension"];
+  for (const name of names) attachForeignKey(t, [buyer], [buyerRef], { name });
+  assert.deepEqual(validateDocument(d), d);
+  assert.deepEqual(foreignKeys(t, source).map((fk) => fk.name), names);
+  t.properties.buyer.foreignKeys.id.name = "overridden";
+  assert.equal(foreignKeys(t, source)[3].name, "overridden");
 });

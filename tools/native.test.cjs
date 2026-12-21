@@ -12,8 +12,8 @@ const doc={dbapi:'0.1.0',tables:{T:{properties:{extensions:{type:'text',extensio
 inspect(doc,{lookup:p=>resolve(doc,p)})
 assert.deepEqual(compact(doc),doc)
 const linked=structuredClone(doc)
-linked.tables.T.properties.extensions.foreignKeys=[{references:'#/tables/T/properties/extensions'}]
-linked.extensions.synonyms.A.target='#/tables/T/properties/extensions/foreignKeys/0'
+linked.tables.T.properties.extensions.foreignKeys={'fk/link':{references:'#/tables/T/properties/extensions'}}
+linked.extensions.synonyms.A.target='#/tables/T/properties/extensions/foreignKeys/fk~1link'
 inspect(linked,{lookup:p=>resolve(linked,p)})
 assert.equal(resolve(doc,'#/extensions/securityLabels/A~1B/value'),null)
 const sql={language:'sql',value:'CODEC(Delta, ZSTD)\nTTL created_at + INTERVAL 30 DAY'}

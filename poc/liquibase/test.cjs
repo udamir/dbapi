@@ -33,9 +33,9 @@ async function test(){
   assert.equal(p.properties.status.type,'#/enums/status')
   assert.equal(p.properties.id.generation.mode,'always')
   assert.equal(p.keys.orders_pkey.unique,true)
-  const [fk]=p.properties.customer_id.foreignKeys
+  const fk=p.properties.customer_id.foreignKeys.orders_customer_id_fkey
   assert.equal(fk.references,'#/tables/customers/properties/id')
-  assert.equal(fk.name,'orders_customer_id_fkey')
+  assert(!Object.hasOwn(fk,'name'))
   assert.equal(fk.onDelete,'CASCADE')
   assert.equal(p.constraints.orders_customer_id_fkey,undefined)
   assert.deepEqual(Object.keys(p.indexes),['buyer_idx','payload_idx'])

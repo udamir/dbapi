@@ -97,7 +97,7 @@ Declare `shape: closed` for fixed properties or `shape: open` when further field
 | `nullable`, `required` | Allow null and require presence respectively. Both default to false. A non-null column with a default can still be omitted from an insert. |
 | `default` | Exactly one of `{literal: value}`, `{expression: text}`, `{sequence: pointer}`. An absent default differs from `{literal: null}`. Optional `name` preserves a named default constraint. |
 | `generation` | Identity or computed value. Excludes an independent default. See below. |
-| `foreignKeys` | Optional nonempty array of [foreign key mappings](#foreign-keys) on a direct property. |
+| `foreignKeys` | Optional nonempty map of [foreign key mappings](#foreign-keys) on a direct property. |
 | `onUpdate` | Expression descriptor for a value updated automatically by the engine. A foreign key uses a separate action field of the same name on its entry. |
 | `items`, `properties`, `document` | Nested descriptors or `document.schema` pointing to an embedded JSON Schema. Specify `document.validation` independently. |
 | `serialization` | API representation including `encoding`, `format` and precision policy. A storage type alone never determines the wire representation. |
@@ -168,18 +168,27 @@ A constraint may declare `validation`, `deferrable` and `initially`. Only a defe
 
 #### Foreign keys
 
-Declare foreign keys exclusively on the participating properties in `foreignKeys`. Each entry pairs its containing property with one target property. Its required `references` string is a global JSON Pointer, optionally prefixed by a relative document path. Infer the target entity from that pointer. For instance, `#/tables/Orders/properties/customer_id/foreignKeys/0` addresses the first mapping on `customer_id`. These mappings remain on the property after composition.
+Declare `foreignKeys` only on the properties participating in the relationship. Each map entry pairs its containing property with one target property. Its required `references` string is a global JSON Pointer, optionally prefixed by a relative document path. Infer the target entity from the pointer. The public path of the first mapping below is `#/tables/Orders/properties/customer_id/foreignKeys/Customers`.
 
 ```yaml
 properties:
   customer_id:
     type: bigint
     foreignKeys:
-      - references: "#/tables/Customers/properties/id"
+      Customers:
+        references: "#/tables/Customers/properties/id"
+        onDelete: CASCADE
+  reviewer_id:
+    type: bigint
+    foreignKeys:
+      fk_orders_reviewer:
+        references: "#/tables/Customers/properties/id"
 ```
 
-- A single entry without a name or group defines an independent key. Multiple independent keys can use the same property. Supply `name` for a known physical constraint name. Leave it absent for unnamed SQL.
-- For a composite key, repeat the physical `name` on every member. For an unnamed composite, repeat a local `group` identifier instead. This identifier does not become a SQL name. Group within one source entity only. Every pair must point into the same target entity in the same document. Each source and target property may occur only once within the key.
+- **Named keys** use the physical constraint name as the map key. The second example emits `CONSTRAINT fk_orders_reviewer`. Preserve names read from a database catalog.
+- **Unnamed keys** use the target table's declaration key, decoded from the pointer. For instance, `#/tables/shop.customers/properties/id` gives `shop.customers`. These keys generate SQL without a constraint name.
+- **Collisions** are resolved within each source entity. Reserve explicit names first. Use the first available key in the sequence `Customers`, `Customers~2`, `Customers~3` and so on for independent unnamed constraints targeting Customers. Escape the tilde in pointers, for example `#/tables/Orders/properties/reviewer_id/foreignKeys/Customers~02`. A physical name equal to the target key or one of its numbered variants requires an explicit `name` on the first member, for example `Customers: {name: Customers, references: "#/tables/Customers/properties/id"}`.
+- **Composite keys** repeat the same map key on each participating property. All members must reference distinct properties of one target entity in one document. Reusing the same key across different properties means one composite key, even when unnamed.
 - Use the source entity's `propertyOrder` or, when absent, declaration order. If the key uses a different order, specify `fieldOrder` once on its first member as an ordered list of the participating source property pointers. Reorder pairs together. This preserves the order of a referenced composite key without a per-column ordinal.
 - Put shared metadata on the first member in key order. Optional `match` is `simple`, `full` or `partial`. Optional `onDelete` and `onUpdate` accept `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL` or `SET DEFAULT`. For supported `SET NULL` and `SET DEFAULT` delete actions, `deleteFields` limits the action to the listed source property pointers. Declare validation, deferral and stable identity once.
 
@@ -190,7 +199,7 @@ properties:
   tenant_id:
     type: bigint
     foreignKeys:
-      - name: orders_customer_fk
+      orders_customer_fk:
         references: "#/tables/Customers/properties/tenant_id"
         onDelete: SET NULL
         deleteFields: ["#/tables/Orders/properties/customer_id"]
@@ -198,7 +207,7 @@ properties:
     type: bigint
     nullable: true
     foreignKeys:
-      - name: orders_customer_fk
+      orders_customer_fk:
         references: "#/tables/Customers/properties/id"
 ```
 
@@ -400,7 +409,7 @@ tables:
       customer_id:
         type: bigint
         foreignKeys:
-          - name: customer_fk
+          customer_fk:
             references: "#/tables/Customers/properties/id"
             match: simple
             onDelete: CASCADE
@@ -569,7 +578,7 @@ A reader must state what it can validate. A syntax-valid document may be incompl
 
 1. Compose the document, resolve references and normalize omitted flags. Keep the distinction between absent fields, empty strings, zero, explicit null data and inherited settings.
 2. Match stable IDs first. Match remaining declaration keys inside a matched owner when IDs do not conflict. For unmatched members without IDs, infer a rename only from a single identical match in both directions after excluding the key and its implicit name. Show the inference. A generator must require either a stable ID match or review of the specific inferred source and destination before emitting a rename. Leave ambiguous matches separate.
-3. Compare maps independently of their serialization order. Preserve order for terms, signature parameters, foreign keys, positional outputs, enum labels and lifecycle rules. Compare literal values without interpreting them as references. Keep opaque text exact unless a provider proves an equivalent canonical form.
+3. Compare maps independently of their serialization order. Preserve order for terms, signature parameters, composite key members, positional outputs, enum labels and lifecycle rules. Compare literal values without interpreting them as references. Keep opaque text exact unless a provider proves an equivalent canonical form.
 4. Infer dependencies from structured fields and understood expressions. Merge explicit pointers. Report unresolved dependencies, unsupported clauses and partial mappings at the nearest global declaration pointer. An unrecognized value must never disappear silently.
 5. Describe generated sequences, backing indexes and private storage under their owner. Ignore generated names only when the provider can prove ownership and the name has no independent public identity. Preserve other physical differences.
 6. Treat absence as removal only when both documents cover the same complete scope. A partial export gives no authority to remove unobserved objects. Differences in permissions, comments and settings remain reviewable even if column shapes match.

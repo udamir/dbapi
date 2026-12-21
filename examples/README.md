@@ -14,7 +14,7 @@ See the [PostgreSQL index term](postgresql/orders.dbapi.yaml), [MongoDB validato
 
 ## Single-property constraints
 
-See the [PostgreSQL example](postgresql/schema.dbapi.yaml) for primary keys, a deferred foreign key and a JSONB check written directly on properties. [ClickHouse](clickhouse/orders.dbapi.yaml) keeps the state check on the column. [MongoDB](mongodb/orders.dbapi.yaml) keeps the document validator on the collection. [Foreign keys](../SPEC.md#foreign-keys) stay on their properties, including composite keys. Composite primary and unique keys stay on their owner.
+See the [PostgreSQL example](postgresql/schema.dbapi.yaml) for primary keys, a deferred foreign key and a JSONB check written directly on properties. [ClickHouse](clickhouse/orders.dbapi.yaml) keeps the state check on the column. [MongoDB](mongodb/orders.dbapi.yaml) keeps the document validator on the collection. [Foreign keys](../SPEC.md#foreign-keys) stay on their properties, including composite keys. The example uses `customer_fk` as the map key. The [SQL playground sample](../docs/samples/postgresql.sql) leaves the constraint unnamed, so the converter uses `shop.customers`. Composite primary and unique keys stay on their owner.
 
 Use `node tools/expand.cjs examples/postgresql/schema.dbapi.yaml` from the package root before reading the shorthand with a standard JSON Pointer tool. The key’s validation link still resolves to `#/tables/Orders/constraints/orders_pk` in the canonical output.
 

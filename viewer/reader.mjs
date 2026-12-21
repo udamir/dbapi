@@ -172,8 +172,8 @@ export function projectDbApi(document,lookup){
           if(!fk.has(field))fk.set(field,[])
           fk.get(field).push({target:c.target,field:display(c.targets[i])})
           const details=localRules.get(field)??[]
-          const extra=omit(c,['fields','targets','target','name','group','onDelete','onUpdate'])
-          const attrs=[c.name??c.group,...attributes(extra)].filter(Boolean)
+          const extra=omit(c,['fields','targets','target','name','onDelete','onUpdate'])
+          const attrs=[c.name,...attributes(extra)].filter(Boolean)
           if(attrs.length)details.push(fact('Foreign Key',attrs))
           for(const action of ['onDelete','onUpdate'])if(c[action])details.push(fact(action.slice(2),c[action]))
           localRules.set(field,details)

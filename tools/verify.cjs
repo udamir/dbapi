@@ -129,6 +129,7 @@ async function main(){
    assert.equal(document.database.type,id)
    if(id==='postgresql'){
      assert.equal(lookup('#/tables/Orders/properties/id/generation/cache'),50)
+     assert.equal(lookup('#/tables/Orders/properties/customer_id/foreignKeys/customer_fk').references,'#/tables/Customers/properties/id')
      assert.equal(lookup(lookup('#/tables/Orders/indexes/recent_paid/include/0')).type,'numeric(12,2)')
    }else{
      assert.deepEqual(document.tables.Events.lifecycleOrder.map(p=>lookup(p).action),['move','delete'])

@@ -11,7 +11,7 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const omit=(o,keys)=>Object.fromEntries(Object.entries(o).filter(([k])=>!keys.includes(k)))
 const union=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)])].sort()
 const sameShape=(a,b)=>eq(omit(a,['id','name']),omit(b,['id','name']))
-const {foreignKeys}=require('../../../tools/foreign-keys.mjs')
+const {foreignKeyMap}=require('../../../tools/foreign-keys.mjs')
 const {identifier}=require('../../../tools/identifiers.mjs')
 function expr(s) {
   // A deliberately narrow input profile, not a SQL sandbox.
@@ -41,7 +41,7 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
     const clean=x=>omit(x,['properties','indexes'])
     for(const k of union(clean(t),clean(u))) if(!eq(clean(t)[k],clean(u)[k]))
       block(path+'/'+escape(k),'Unsupported table change')
-    if(!eq(foreignKeys(t,path),foreignKeys(u,path))){
+    if(!eq(foreignKeyMap(t,path),foreignKeyMap(u,path))){
       block(path,'Foreign key changes require a separate plan');continue
     }
     const old=t.properties, next=u.properties

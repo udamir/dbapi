@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {isDeepStrictEqual:same}=require('node:util')
 const fs=require('node:fs'),path=require('node:path')
 const omit=(obj,...keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)))
-const {foreignKeys}=require('../../tools/foreign-keys.mjs')
+const {foreignKeyMap}=require('../../tools/foreign-keys.mjs')
 const pointerKey=ref=>decodeURIComponent(ref.split('/').pop()).replaceAll('~1','/').replaceAll('~0','~')
 const {identifier}=require('../../tools/identifiers.mjs')
 function expr(x){
@@ -70,7 +70,7 @@ function generate(d,previous,reviewed=[]){
    return sql
  }
  function constraint(k,n,c){
-   supported(c,'name id kind validation fields include expression targets target match onUpdate onDelete deleteFields initially deferrable group')
+   supported(c,'name id kind validation fields include expression targets target match onUpdate onDelete deleteFields initially deferrable')
    if(c.kind!=='primaryKey')assert(!c.include)
    if(c.kind!=='foreignKey')assert(!c.deleteFields)
    const lead=c.name||n?'CONSTRAINT '+ident(c.name||n)+' ':''
@@ -155,15 +155,15 @@ function generate(d,previous,reviewed=[]){
    const order=t.propertyOrder.map(pointerKey)
    const a=previous?.tables[k]
    const root='#/tables/'+escape(k)
-   const relations=foreignKeys(t,root)
-   if(!pg)assert(!relations.length,'ClickHouse does not support enforced foreign keys')
-   if(a)assert.deepEqual(relations,foreignKeys(a,root),'Foreign key alteration outside delta profile')
+   const relations=foreignKeyMap(t,root)
+   if(!pg)assert(!relations.size,'ClickHouse does not support enforced foreign keys')
+   if(a)assert.deepEqual(relations,foreignKeyMap(a,root),'Foreign key alteration outside delta profile')
    if(!a){
      const members=order.map(n=>column(n,t.properties[n]))
      for(const [n,c] of Object.entries(t.constraints||{})){
        members.push(constraint(k,n,c))
      }
-     for(const fk of relations){
+     for(const fk of relations.values()){
        fks.push('ALTER TABLE '+table(k)+' ADD '+constraint(k,null,{...fk,kind:'foreignKey'}))
      }
      if(!pg)for(const [n,i] of Object.entries(t.indexes||{})){

@@ -18,7 +18,15 @@ The validator returns a nonzero exit status on any invalid file. With `--json`, 
 
 The CLI composes relative files within the entry directory, normalizes property constraints and checks global references, duplicate identities, boolean flags, order, foreign keys, native fragments and operation bindings. Network includes and YAML aliases are disabled. The structural schema leaves entity details extensible. Passing validation does not certify every vendor clause, expression, permission or database invariant. Unknown declaration fields can still require provider review.
 
-Foreign keys stay on properties. Each `foreignKeys` entry contains a single `references` pointer to the target property. The converter reads the table from the pointer. See [foreign keys](./spec#foreign-keys) for shared names and composite keys.
+Each property carries a `foreignKeys` map. A named constraint uses its SQL name as the key. An unnamed constraint uses the target table key. For example, the PostgreSQL playground sample produces the following entry on `customer_id`.
+
+```yaml
+foreignKeys:
+  shop.customers:
+    references: "#/tables/shop.customers/properties/id"
+```
+
+Generating SQL from this entry preserves the unnamed constraint. Catalog replay can expose a database-generated name, which the converter preserves. See [foreign keys](./spec#foreign-keys) for composite keys and name collisions.
 
 ## Static SQL
 
@@ -39,7 +47,7 @@ SQL imports omit `info` when no release metadata is supplied. The database block
 | Input | Static profile |
 |---|---|
 | Both dialects | CREATE TABLE, simple ADD COLUMN, CREATE VIEW, quoted identifiers, native types and DEFAULT expressions |
-| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, foreign keys with explicit target columns, column and parenthesized expression indexes with method, operator class, ordering and predicate |
+| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, foreign keys targeting explicit columns or a declared primary key, column and parenthesized expression indexes with method, operator class, ordering and predicate |
 | ClickHouse | CREATE DATABASE, Nullable types and structured ordering and partition expressions. Only the engine and settings use SQL fragments in `storage.extension` and `extension` respectively |
 | Outside the subset | Use catalog replay for supported identity, generated columns, checks, enum types, materialized views and ALTER sequences |
 
