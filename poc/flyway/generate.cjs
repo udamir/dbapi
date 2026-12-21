@@ -1,4 +1,4 @@
-// SQL generation for the bounded sales profile. Accepts DBAPI only, no migration sources.
+// SQL generation for the single-namespace catalog profile. Accepts DBAPI only, no migration sources.
 const {resolve,escape,load,normalizeConstraints}=require('../../tools/references.cjs')
 const assert=require('node:assert/strict')
 const {isDeepStrictEqual:same}=require('node:util')
@@ -28,11 +28,13 @@ function generate(d,previous,reviewed=[]){
  for(const x of [d,previous].filter(Boolean))assert(!require('../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length,'External validation requires a separate verified writer migration')
  if(previous)assert.equal(previous.dbapi,d.dbapi)
  assert(['clickhouse','postgresql'].includes(d.database.type))
- assert.equal(d.database.defaultNamespace,'sales')
+ const namespace=d.database.defaultNamespace
+ ident(namespace)
+ const prefix=namespace==='sales'?'sales':ident(namespace)
  supported(d,'dbapi coverage components info database namespaces enums tables views materializedViews')
- if(d.namespaces)assert.deepEqual(d.namespaces,{sales:{name:'sales'}})
+ if(d.namespaces)assert.deepEqual(d.namespaces,{[namespace]:{name:namespace}})
  const pg=d.database.type==='postgresql'
- const table=k=>'sales.'+ident(d.tables[k]?.name||k)
+ const table=k=>prefix+'.'+ident(d.tables[k]?.name||k)
  const lines=[],views=[],reviews=[]
  const field=(k,ref)=>{
    const key=ref.split('/').pop()
@@ -45,10 +47,10 @@ function generate(d,previous,reviewed=[]){
    assert(typeof p.type==='string' && p.type.trim(),'Missing native type')
    let native=p.type
    if(native.includes('#/')){
-     assert(pg && /^#\/enums\/[A-Za-z_][a-z0-9_]*$/.test(native),'Expected local enum pointer in sales profile')
+     assert(pg && /^#\/enums\/[A-Za-z_][a-z0-9_]*$/.test(native),'Expected local enum pointer in catalog profile')
      const target=resolve(d,native)
      ident(target.name)
-     native='sales.'+target.name
+     native=prefix+'.'+target.name
    }
    let sql=ident(p.name||n)+' '+expr(native)
    assert(!(p.generation&&p.default))
@@ -131,7 +133,7 @@ function generate(d,previous,reviewed=[]){
    return tail
  }
  if(!previous){
-   lines.push(pg?'CREATE SCHEMA sales':'CREATE DATABASE sales')
+   if(namespace!==(pg?'public':'default'))lines.push((pg?'CREATE SCHEMA ':'CREATE DATABASE ')+prefix)
    for(const [k,e] of Object.entries(d.enums||{})){
      assert(pg)
      lines.push('CREATE TYPE '+table(e.name||k)+' AS ENUM ('+e.order.map(p=>quote(resolve(d,p).value)).join(', ')+')')
@@ -149,6 +151,7 @@ function generate(d,previous,reviewed=[]){
    if(pg)assert(!t.extension&&!t.storage&&!t.layout&&!t.lifecycle&&!t.partitioning)
    assert(!t.actions?.length)
    if(pg&&t.owner)assert.equal(t.owner.principal,'postgres')
+   assert(Array.isArray(t.propertyOrder),'Missing propertyOrder for '+k)
    assert.deepEqual(t.propertyOrder.slice().sort(),Object.keys(t.properties).map(n=>'#/tables/'+escape(k)+'/properties/'+escape(n)).sort())
    const order=t.propertyOrder.map(p=>p.split('/').pop())
    const a=previous?.tables[k]

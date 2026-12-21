@@ -3,14 +3,14 @@ const {projectCatalog:convert}=require('../liquibase/convert.cjs')
 const {escape,resolve}=require('../../tools/references.cjs')
 const assert=require('node:assert/strict')
 const sql=(text,clause)=>({mode:'fragment',language:'sql',origin:'catalog',clause,text})
-const chCatalog=async query=>({
+const chCatalog=async (query,namespace)=>({
  version:(await query('SELECT version() AS v'))[0].v,
  objects:await query(`SELECT name, engine, engine_full, sorting_key, primary_key, partition_key,
-    create_table_query, as_select FROM system.tables WHERE database='sales' ORDER BY name`),
+    create_table_query, as_select FROM system.tables WHERE database='${namespace}' ORDER BY name`),
  columns:await query(`SELECT table AS owner, name,type,default_kind,default_expression,compression_codec
-    FROM system.columns WHERE database='sales' ORDER BY table,position`),
+    FROM system.columns WHERE database='${namespace}' ORDER BY table,position`),
  indexes:await query(`SELECT table AS owner,name,expr,type_full,granularity FROM system.data_skipping_indices
-    WHERE database='sales' ORDER BY table,name`)
+    WHERE database='${namespace}' ORDER BY table,name`)
 })
 function normalize(cat){
  const ids=cat.objects.map(o=>o.name).filter(n=>/^\.inner_id\.[a-f\d-]{36}$/.test(n))
@@ -25,12 +25,13 @@ function normalize(cat){
  for(const row of [...copy.columns,...copy.indexes])if(row.owner===ids[0])row.owner='.inner_id.generated'
  return copy
 }
-async function discover(engine,query,version){
+async function discover(engine,query,version,namespace='sales'){
+ assert.match(namespace,/^[a-z_][a-z0-9_]*$/)
  const pg=engine==='postgresql'
- const catalog=normalize(await (pg?require('./postgres.cjs')(query):chCatalog(query)))
- const {doc,issues}=convert(engine,catalog)
- doc.info={title:'Sales ('+engine+')',version:String(version)}
- doc.namespaces={sales:{name:'sales'}}
+ const catalog=normalize(await (pg?require('./postgres.cjs')(query,namespace):chCatalog(query,namespace)))
+ const {doc,issues}=convert(engine,catalog,namespace)
+ doc.info={title:namespace[0].toUpperCase()+namespace.slice(1)+' ('+engine+')',version:String(version)}
+ doc.namespaces={[namespace]:{name:namespace}}
  const field=(entity,n)=>'#/tables/'+escape(entity)+'/properties/'+escape(n)
  for(const [name,e] of Object.entries(doc.enums||{})){
    e.order=e.options.order.map(k=>'#/enums/'+escape(name)+'/values/'+escape(k))
@@ -80,7 +81,7 @@ async function discover(engine,query,version){
        delete p.options.expression
      }
      if(p.options&&!Object.keys(p.options).length)delete p.options
-     if(p.typeRef)assert.equal(p.nativeType,'sales.'+resolve(doc,p.typeRef).name)
+     if(p.typeRef)assert.equal(p.nativeType,namespace+'.'+resolve(doc,p.typeRef).name)
      p.type=p.typeRef??p.nativeType
      assert(p.type)
      delete p.nativeType
@@ -114,7 +115,7 @@ async function discover(engine,query,version){
      })
    }
  }
- for(const issue of issues)if(['CHECK','CONSTRAINT','TABLE_KIND','TYPE'].includes(issue.code))throw Error(issue.message)
+ for(const issue of issues)if(['CHECK','CONSTRAINT','TABLE_KIND'].includes(issue.code))throw Error(issue.message)
  const warnings=issues.filter(x=>!['ENGINE','ELEMENT'].includes(x.code))
  if(!pg)warnings.push({path:'#/tables',code:'LAYOUT',message:'Sorting does not enforce uniqueness. Storage settings may include server defaults.'})
  function visit(v){

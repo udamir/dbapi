@@ -1,6 +1,6 @@
 # DBAPI specification 0.5.0
 
-**Status** · Draft for implementation · YAML or JSON · One document per database API revision
+**Status** · Release candidate · YAML or JSON · One document per database API revision
 
 DBAPI describes the database objects an application can address, the physical definitions needed to compare or recreate them, and the operations an application may call. It records the desired state at a revision. The same state can result from different SQL scripts, data changes or deployment histories. Those histories cannot be inferred from this document.
 
@@ -307,7 +307,7 @@ tables:
 
 Discovery may compose an inventory with another reviewed DBAPI revision. Match stable identity and unchanged keys inside the same physical scope. Require explicit reconciliation for a move, an inferred rename, a changed type, changed authorization or conflicting evidence. Preserve inventory visibility and all known physical facts. The exporter supplies the format version. API release metadata, operations, parameter slots, schemas, wire codecs and explicit action allowlists belong to the approved revision. Resolve global pointers after expansion and verify declared dependencies against parsed commands where possible. Never infer authorization from a grant, a query log or an observed key.
 
-Require independent evidence for external implementations, registration, key templates, expiry and dynamic properties. Keep open schemas open. Unknown information stays unresolved in inspection diagnostics. A missing fact in a partial export has no removal authority. Do not treat live listeners, row contents or historical population as DDL. Keep the same DBAPI document structure for every source and revision. See the [combined discovery and operation migration examples](poc/operations/README.md).
+Require independent evidence for external implementations, registration, key templates, expiry and dynamic properties. Keep open schemas open. Unknown information stays unresolved in inspection diagnostics. A missing fact in a partial export has no removal authority. Do not treat live listeners, row contents or historical population as DDL. Keep the same DBAPI document structure for every source and revision. See the combined discovery and operation migration examples in `poc/operations/README.md`.
 
 ## Complete examples
 

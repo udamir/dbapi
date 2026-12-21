@@ -20,10 +20,10 @@ function logical(type) {
   if (/^(text|character|varchar|String|Date|timestamp|uuid|LowCardinality\(String\))/i.test(type)) return 'string'
   if (/^bool/i.test(type)) return 'boolean'
 }
-function convert(provider,catalog) {
+function convert(provider,catalog,namespace='sales') {
   const pg = provider==='postgresql'
   const doc = {info:{title:'Sales catalog • '+provider,version:'1.0.0'},
-    database:{type:provider,version:catalog.version,name:pg?'postgres':'sales',defaultNamespace:'sales'}}
+    database:{type:provider,version:catalog.version,name:pg?'postgres':namespace,defaultNamespace:namespace}}
   const issues = []
   function gap(code,path,message){issues.push({code,path,message})}
   gap('CONTRACT','#','No stable IDs, wire serialization, enabled actions or operation contracts inferred.')
@@ -43,7 +43,7 @@ function convert(provider,catalog) {
     const path=ptr(groups[o.name],o.name)
     if (group) {
       entity.query=o.query||o.as_select
-      gap('VIEW',path,pg?'Catalog nullability is conservative. Dependencies cover local relations only.':'Only simple sales FROM/JOIN names are inferred. Verify refresh and target semantics.')
+      gap('VIEW',path,pg?'Catalog nullability is conservative. Dependencies cover local relations only.':'Only simple '+namespace+' FROM/JOIN names are inferred. Verify refresh and target semantics.')
     }
     if (pg && ['p','f'].includes(o.kind)) gap('TABLE_KIND',path,'Partition or foreign table configuration needs additional extraction.')
     if (!pg) {
@@ -99,7 +99,7 @@ function convert(provider,catalog) {
     if (k.covered) c.include=k.covered.map(n=>field(k.owner,n))
     if (k.delete_fields) c.deleteFields=k.delete_fields.map(n=>field(k.owner,n))
     if (k.kind==='f') {
-      if (!k.target) throw Error('Foreign key outside sales: '+k.definition)
+      if (!k.target) throw Error('Foreign key outside '+namespace+': '+k.definition)
       c.references={table:ptr('tables',k.target),fields:k.targets.map(n=>field(k.target,n))}
       for (const [,action,mode] of k.definition.matchAll(/ON (DELETE|UPDATE) (CASCADE|RESTRICT|NO ACTION|SET NULL|SET DEFAULT)/g))
         c[action==='DELETE'?'onDelete':'onUpdate']=mode
@@ -123,7 +123,7 @@ function convert(provider,catalog) {
   }
   for (const group of ['views','materializedViews']) for (const v of Object.values(doc[group]||{})) {
     const deps=pg?catalog.dependencies.filter(d=>d.owner===v.name).map(d=>d.target):
-      [...v.query.matchAll(/\b(?:FROM|JOIN)\s+sales\.(\w+)/gi)].map(m=>m[1])
+      [...v.query.matchAll(new RegExp('\\b(?:FROM|JOIN)\\s+'+namespace+'\\.(\\w+)','gi'))].map(m=>m[1])
     v.dependsOn=[...new Set(deps.filter(n=>groups[n]).map(n=>ptr(groups[n],n)))]
   }
   return {doc:compact(doc),issues}

@@ -1,0 +1,115 @@
+.bench {
+  max-width: 1380px;
+  margin: auto;
+  padding: 36px 4vw 50px;
+}
+.bench small {
+  font-weight: 650;
+  color: var(--vp-c-brand-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bench h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+.bench p {
+  color: var(--vp-c-text-2);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.bench a,
+.bench summary {
+  color: var(--vp-c-brand-1);
+  cursor: pointer;
+}
+.bench .bar,
+.bench header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0;
+}
+.bench .space {
+  flex: 1;
+}
+.bench :is(.bar, header, details) :is(button, select) {
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bench select {
+  appearance: auto;
+}
+.bench button.primary {
+  background: var(--vp-c-brand-3);
+  color: white;
+}
+.bench button:hover {
+  border-color: var(--vp-c-brand-1);
+}
+.bench .panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.bench :is(section, .comparison, details textarea) {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.bench header {
+  background: var(--vp-c-bg-soft);
+  padding: 8px 16px;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0;
+}
+.bench header button {
+  font-weight: 400;
+  padding: 2px 10px;
+}
+.bench .panes textarea {
+  width: 100%;
+  height: clamp(330px, 49vh, 640px);
+  resize: vertical;
+  font: 14px/1.65 var(--vp-font-family-mono);
+  padding: 14px 16px;
+  display: block;
+  white-space: pre;
+  tab-size: 2;
+}
+.bench .panes textarea:focus {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+.bench .issue {
+  color: var(--vp-c-danger-1);
+  white-space: pre-wrap;
+}
+.bench .comparison {
+  height: 60vh;
+  min-height: 360px;
+}
+@media (max-width: 740px) {
+  .bench .panes {
+    grid-template-columns: 1fr;
+  }
+  .bench .space {
+    display: none;
+  }
+  .bench .panes textarea {
+    height: 280px;
+  }
+}

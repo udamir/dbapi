@@ -1,5 +1,9 @@
 # DBAPI
 
+[CLI and integration guide](docs/guide.md) · [Structural schema](dbapi.schema.json) · [Interactive portal](docs/index.md)
+
+Use Node 24+ with `npm ci --legacy-peer-deps`, then `npm test` and `npm run docs:dev`. Run `node bin/dbapi.cjs --help` for conversion and validation commands. The CLI and live catalog profiles are release candidates. Review limitations and trust requirements in the guide.
+
 [Compose approved declarations and generate operation migrations](poc/operations/README.md) · [Six provider examples](poc/operations/examples/) · [Generated JavaScript](poc/operations/generated/)
 
 [Discovery and generation repair plan](analytics/schema-gaps/v05/discovery/README.md)

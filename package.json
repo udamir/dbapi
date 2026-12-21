@@ -12,12 +12,20 @@
     "test:liquibase": "sh poc/liquibase/verify.sh",
     "test:operations": "node poc/operations/test.cjs",
     "build:operations": "node poc/operations/examples.cjs && node poc/operations/test.cjs --build",
-    "test": "node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression05.cjs && node analytics/schema-gaps/v05/check.cjs && node tools/verify.cjs && node analytics/type-design/verify-vendor.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
+    "test": "npm run test:cli && node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression05.cjs && node analytics/schema-gaps/v05/check.cjs && node tools/verify.cjs && node analytics/type-design/verify-vendor.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
     "build:examples": "node tools/build.cjs",
     "test:analytics": "node analytics/verify.cjs && node analytics/verify-complete.cjs && node analytics/review.cjs && node analytics/migrations/rebuild.cjs --verify && node analytics/portability/verify.cjs && node analytics/option-b/verify.cjs && node analytics/field-semantics/probe.cjs && node analytics/redesign/verify.cjs",
     "viewer": "node viewer/build.mjs",
     "test:viewer": "node viewer/test.mjs",
-    "test:browser": "node viewer/browser.cjs"
+    "test:browser": "node viewer/browser.cjs",
+    "dbapi": "node bin/dbapi.cjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "test:cli": "node --test test/*.test.cjs",
+    "test:portal": "node test/portal.cjs",
+    "build:schema": "node tools/schema.cjs",
+    "test:live": "node test/live.cjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.3.14",
@@ -27,9 +35,15 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "api-diff-viewer": "file:vendor/api-diff-viewer-1.3.0.tgz",
     "api-doc-viewer": "0.4.0",
-    "api-smart-diff": "2.0.2",
+    "api-smart-diff": "file:vendor/api-smart-diff-2.1.0.tgz",
     "esbuild": "0.25.12",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "vitepress": "2.0.0-alpha.21",
+    "vue": "3.5.46"
+  },
+  "bin": {
+    "dbapi": "bin/dbapi.cjs"
   }
 }
