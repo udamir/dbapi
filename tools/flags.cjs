@@ -16,6 +16,7 @@ function compact(doc){
     for(const field of Object.values(fields||{})){
       omit(field,'required','nullable')
       for(const c of Object.values(field.constraints||{}))omit(c,'deferrable')
+      for(const fk of field.foreignKeys||[])omit(fk,'deferrable')
       properties(field.properties)
     }
   }

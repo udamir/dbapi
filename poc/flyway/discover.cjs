@@ -74,12 +74,6 @@ async function discover(engine,query,version,namespace='sales'){
        c.validation.state=meta.validated?'validated':'unvalidated'
        if(c.deferrable)c.initially=meta.deferred?'deferred':'immediate'
        if(c.kind==='primaryKey')table.keys[key].validation.via=['#/tables/'+escape(name)+'/constraints/'+escape(key)]
-       if(c.kind==='foreignKey'){
-         const modes={a:'NO ACTION',r:'RESTRICT',c:'CASCADE',n:'SET NULL',d:'SET DEFAULT'}
-         c.onUpdate=modes[meta.update_action]
-         c.onDelete=modes[meta.delete_action]
-         c.match=({s:'simple',f:'full',p:'partial'})[meta.match_type]
-       }
        delete c.options
      }else c.validation.enforcement='newWritesOnly'
    }

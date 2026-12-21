@@ -97,7 +97,8 @@ Declare `shape: closed` for fixed properties or `shape: open` when further field
 | `nullable`, `required` | Allow null and require presence respectively. Both default to false. A non-null column with a default can still be omitted from an insert. |
 | `default` | Exactly one of `{literal: value}`, `{expression: text}`, `{sequence: pointer}`. An absent default differs from `{literal: null}`. Optional `name` preserves a named default constraint. |
 | `generation` | Identity or computed value. Excludes an independent default. See below. |
-| `onUpdate` | Expression descriptor for a value updated automatically by the engine. A foreign key uses a separate action field of the same name on its constraint. |
+| `foreignKeys` | Optional nonempty array of [foreign key mappings](#foreign-keys) on a direct property. |
+| `onUpdate` | Expression descriptor for a value updated automatically by the engine. A foreign key uses a separate action field of the same name on its entry. |
 | `items`, `properties`, `document` | Nested descriptors or `document.schema` pointing to an embedded JSON Schema. Specify `document.validation` independently. |
 | `serialization` | API representation including `encoding`, `format` and precision policy. A storage type alone never determines the wire representation. |
 | `storage`, `extension` | Persisted codec, compression, generated storage, encryption key reference, masking or physical storage attributes. |
@@ -158,7 +159,6 @@ Shared `nullable` and `required` flags describe accepted values and presence. Ex
 | Kind | Definition |
 |---|---|
 | `primaryKey`, `unique` | Ordered nonempty `fields`. Optional `nullsNotDistinct`, `include` and `backingIndex`. A primary key requires non-null fields unless the provider explicitly supports nullable keys. In SQLite, an ordinary rowid table may use `nullable: true` on a non-INTEGER primary key. Exclude STRICT and WITHOUT ROWID tables. Keep vendor-only clauses on their owning declaration. |
-| `foreignKey` | Ordered local `fields`, `references.table`, matching ordered `references.fields`, `match` (`simple`, `full`, `partial`), `onDelete`, `onUpdate`. Actions are `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL`, `SET DEFAULT`. Use `deleteFields` for a supported subset. |
 | `check` | Required `expression`. Optional `fields` names the participating properties by pointer. A table-level constant expression needs no fields. |
 | `exclusion` | Ordered `terms` with an operator per term, method and optional `where`. |
 | `notNull` | One field pointer when a named or separately managed constraint needs its own identity. The property must agree. |
@@ -166,13 +166,49 @@ Shared `nullable` and `required` flags describe accepted values and presence. Ex
 
 A constraint may declare `validation`, `deferrable` and `initially`. Only a deferrable constraint may specify `initially: immediate` or `deferred`. A backing index created by the constraint uses a nested `backingIndex` descriptor. A previously independent index uses `backingIndex.index` pointing to that declaration. Do not emit both forms.
 
+#### Foreign keys
+
+Declare foreign keys exclusively on the participating properties in `foreignKeys`. Each entry pairs its containing property with one target property. Its required `references` string is a global JSON Pointer, optionally prefixed by a relative document path. Infer the target entity from that pointer. For instance, `#/tables/Orders/properties/customer_id/foreignKeys/0` addresses the first mapping on `customer_id`. These mappings remain on the property after composition.
+
+```yaml
+properties:
+  customer_id:
+    type: bigint
+    foreignKeys:
+      - references: "#/tables/Customers/properties/id"
+```
+
+- A single entry without a name or group defines an independent key. Multiple independent keys can use the same property. Supply `name` for a known physical constraint name. Leave it absent for unnamed SQL.
+- For a composite key, repeat the physical `name` on every member. For an unnamed composite, repeat a local `group` identifier instead. This identifier does not become a SQL name. Group within one source entity only. Every pair must point into the same target entity in the same document. Each source and target property may occur only once within the key.
+- Use the source entity's `propertyOrder` or, when absent, declaration order. If the key uses a different order, specify `fieldOrder` once on its first member as an ordered list of the participating source property pointers. Reorder pairs together. This preserves the order of a referenced composite key without a per-column ordinal.
+- Put shared metadata on the first member in key order. Optional `match` is `simple`, `full` or `partial`. Optional `onDelete` and `onUpdate` accept `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL` or `SET DEFAULT`. For supported `SET NULL` and `SET DEFAULT` delete actions, `deleteFields` limits the action to the listed source property pointers. Declare validation, deferral and stable identity once.
+
+The following mappings describe one composite constraint. Deleting a customer clears only `customer_id`.
+
+```yaml
+properties:
+  tenant_id:
+    type: bigint
+    foreignKeys:
+      - name: orders_customer_fk
+        references: "#/tables/Customers/properties/tenant_id"
+        onDelete: SET NULL
+        deleteFields: ["#/tables/Orders/properties/customer_id"]
+  customer_id:
+    type: bigint
+    nullable: true
+    foreignKeys:
+      - name: orders_customer_fk
+        references: "#/tables/Customers/properties/id"
+```
+
 #### Single-property shorthand
 
 A direct property of a table, foreign table, collection, node type or edge type may own a named `constraints` map when the provider supports that rule. The owner-level form remains valid. The two forms may coexist. This shorthand changes only authoring. The canonical DBAPI 0.1.0 document and its pointer paths are unchanged.
 
-- Use `primaryKey`, `unique`, `foreignKey`, `notNull` or `check` for exactly one local property. Omit local `fields`. A foreign key still declares its referenced table and exactly one referenced field via global pointers. Keep names, IDs, backing indexes, timing, validation and actions.
+- Use `primaryKey`, `unique`, `notNull` or `check` for exactly one local property. Omit local `fields`. Keep names, IDs, backing indexes, timing, validation and actions.
 - A nested check asserts that the expression depends on just that local property. Keep uncertain, constant and cross-property checks at the owner. Never guess dependencies by scanning SQL text. A provider that detects a contradiction must reject it.
-- Keep composite rules, exclusion terms, rules with `include` or `deleteFields`, opaque validators and domain rules at the owner. Never split one composite rule into separate property rules. Neither `required` nor a lookup key implies an enforcement rule.
+- Keep composite primary and unique keys, exclusion terms, rules with `include`, opaque validators and domain rules at the owner. Foreign keys always follow the property mapping rules above. Neither `required` nor a lookup key implies an enforcement rule.
 - After includes, move each nested entry to the owner's `constraints` map under its original declaration key. Supply a one-element `fields` array pointing to the declaring property. Remove the nested map. Reject repeated constraint keys anywhere within that owner, conflicting stable IDs, explicit local fields, invalid target arity and contradictory nullability.
 - Resolve pointers, validate, compare and generate from this expanded document. Always publish the owner path, for example `#/tables/Orders/constraints/orders_pk`. A raw shorthand path is not a public reference. External documents expand separately. A placement-only change has no migration effect. For an unchanged check, adding previously omitted dependency metadata alone does not change the predicate.
 
@@ -363,12 +399,9 @@ tables:
             validation: {mode: native, state: validated}
       customer_id:
         type: bigint
-        constraints:
-          customer_fk:
-            kind: foreignKey
-            references:
-              table: "#/tables/Customers"
-              fields: ["#/tables/Customers/properties/id"]
+        foreignKeys:
+          - name: customer_fk
+            references: "#/tables/Customers/properties/id"
             match: simple
             onDelete: CASCADE
             onUpdate: NO ACTION

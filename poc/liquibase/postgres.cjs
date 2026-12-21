@@ -26,7 +26,8 @@ module.exports = async function catalog(sql) {
         ORDER BY typname,enumsortorder`),
       constraints: await rows(`SELECT c.relname AS owner,k.conname AS name,k.contype AS kind,
         pg_get_constraintdef(k.oid) AS definition, pg_get_expr(k.conbin,k.conrelid) AS expression,
-        k.convalidated AS validated,k.condeferrable AS deferrable_flag,
+        k.condeferred AS deferred, k.confmatchtype AS match_type,
+        k.confdeltype AS delete_action,k.confupdtype AS update_action,k.convalidated AS validated,k.condeferrable AS deferrable_flag,
         (SELECT json_agg(a.attname ORDER BY n) FROM unnest(k.conkey) WITH ORDINALITY AS x(i,n)
           JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum=i) AS fields,
         (SELECT json_agg(a.attname ORDER BY n) FROM unnest(k.confdelsetcols) WITH ORDINALITY AS x(i,n)

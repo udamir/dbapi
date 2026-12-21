@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const {execFileSync} = require('node:child_process')
 const YAML = require('yaml')
 const {escape,resolve} = require('../../tools/references.cjs')
+const {attachForeignKey}=require('../../tools/foreign-keys.mjs')
 const {compact} = require('../../tools/flags.cjs')
 const {createHash} = require('node:crypto')
 const ptr = (...path) => '#/'+path.map(escape).join('/')
@@ -89,18 +90,26 @@ function convert(provider,catalog,namespace='sales') {
   }
   for (const k of catalog.constraints||[]) {
     const owner=doc.tables[k.owner], fields=(k.fields||[]).map(n=>field(k.owner,n))
-    const kind=({p:'primaryKey',u:'unique',f:'foreignKey',c:'check'})[k.kind]
+    if (k.kind==='f') {
+      if (!k.target) throw Error('Foreign key outside '+namespace+': '+k.definition)
+      const modes={a:'NO ACTION',r:'RESTRICT',c:'CASCADE',n:'SET NULL',d:'SET DEFAULT'}
+      const options={
+        name:k.name,
+        validation:{mode:'native',state:k.validated?'validated':'unvalidated'},
+        onDelete:modes[k.delete_action],
+        onUpdate:modes[k.update_action],
+        match:({s:'simple',f:'full',p:'partial'})[k.match_type]
+      }
+      if(k.deferrable_flag)Object.assign(options,{deferrable:true,initially:k.deferred?'deferred':'immediate'})
+      if(k.delete_fields)options.deleteFields=k.delete_fields.map(n=>field(k.owner,n))
+      attachForeignKey(owner,fields,k.targets.map(n=>field(k.target,n)),options)
+      continue
+    }
+    const kind=({p:'primaryKey',u:'unique',c:'check'})[k.kind]
     if (!kind) {gap('CONSTRAINT',ptr('tables',k.owner),k.definition); continue}
     const c={kind,fields,validation:native(),deferrable:k.deferrable_flag,options:{validated:k.validated}}
     if (k.expression) c.expression=k.expression
     if (k.covered) c.include=k.covered.map(n=>field(k.owner,n))
-    if (k.delete_fields) c.deleteFields=k.delete_fields.map(n=>field(k.owner,n))
-    if (k.kind==='f') {
-      if (!k.target) throw Error('Foreign key outside '+namespace+': '+k.definition)
-      c.references={table:ptr('tables',k.target),fields:k.targets.map(n=>field(k.target,n))}
-      for (const [,action,mode] of k.definition.matchAll(/ON (DELETE|UPDATE) (CASCADE|RESTRICT|NO ACTION|SET NULL|SET DEFAULT)/g))
-        c[action==='DELETE'?'onDelete':'onUpdate']=mode
-    }
     if (k.kind==='p') put(owner,'keys',k.name,{purpose:'identity',fields:[...fields],unique:true,validation:native()})
     put(owner,'constraints',k.name,c)
   }

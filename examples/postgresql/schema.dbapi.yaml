@@ -44,12 +44,9 @@ tables:
             validation: {mode: native, state: validated}
       customer_id:
         type: bigint
-        constraints:
-          customer_fk:
-            kind: foreignKey
-            references:
-              table: "#/tables/Customers"
-              fields: ["#/tables/Customers/properties/id"]
+        foreignKeys:
+          - name: customer_fk
+            references: "#/tables/Customers/properties/id"
             match: simple
             onDelete: CASCADE
             onUpdate: NO ACTION

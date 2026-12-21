@@ -18,9 +18,9 @@ function bindings(doc,lookup){
     found.push({where,owner,path,validator,ref:p,scope:v.scope})
    }
   }
-  for(const g of ['properties','constraints','keys','indexes'])for(const [k,item] of Object.entries(o[g]||{})){
+  for(const g of ['properties','constraints','foreignKeys','keys','indexes'])for(const [k,item] of Object.entries(o[g]||{})){
    const pointer=path+'/'+g+'/'+escape(k)
-   visit(item,pointer,g==='constraints'?path:pointer)
+   visit(item,pointer,g==='constraints'||g==='foreignKeys'?path:pointer)
   }
  }
  for(const g of ['tables','foreignTables','collections','keyPatterns','views','materializedViews','nodeTypes','edgeTypes','types','domains'])

@@ -28,17 +28,26 @@ t.properties.note.required=true
 const note=projectDbApi(doc).$defs['tables.id-sales-orders'].properties['@id.order-comment']
 assert(note.dbColumnDetails.some(d=>d.label==='Default'&&d.value==='false'))
 assert(note.dbColumnDetails.some(d=>d.label==='Nullable'&&d.value==='true'))
-t.constraints.customer_fk.references.table='#/tables/Missing'
+t.properties.customer_id.foreignKeys[0].references='#/tables/Missing/properties/id'
 assert.throws(()=>projectDbApi(doc),/Unresolved/)
 assert.throws(()=>projectDbApi({dbapi:'unsupported'}),/0[.]1[.]0/)
 import {createRequire} from 'node:module'
 const YAML=createRequire(import.meta.url)('yaml')
 const authored=YAML.parse(docs.postgresql[0].yaml)
-assert(authored.tables.Orders.properties.customer_id.constraints.customer_fk)
+assert.equal(authored.tables.Orders.properties.customer_id.foreignKeys[0].name,'customer_fk')
 assert.deepEqual(projectDbApi(authored),projectDbApi(docs.postgresql[0].doc.raw))
 assert(!JSON.stringify(orders.dbRules).includes('customer_fk'))
 assert(orders.properties.customer_5Fid.dbColumnDetails.some(d=>d.label==='Delete'&&d.value==='CASCADE'))
 assert(orders.properties.payload.dbColumnDetails.some(d=>d.label==='Check payload_object'))
+const composite=projectDbApi({dbapi:'0.1.0',database:{type:'postgresql'},tables:{
+  Customers:{properties:{tenant:{type:'int'},id:{type:'int'}}},
+  Orders:{properties:{
+    tenant:{type:'int',foreignKeys:[{name:'fk',references:'#/tables/Customers/properties/tenant'}]},
+    buyer:{type:'int',foreignKeys:[{name:'fk',references:'#/tables/Customers/properties/id'}]}
+  }}
+}}).$defs['tables.key-Orders']
+assert.deepEqual(composite.properties.tenant.dbColumnLinks,['Customers.tenant'])
+assert.deepEqual(composite.properties.buyer.dbColumnLinks,['Customers.id'])
 const attached=structuredClone(authored)
 attached.extensions={securityLabels:{PrivateTotal:{
  target:'#/tables/Orders/properties/total',language:'sql',

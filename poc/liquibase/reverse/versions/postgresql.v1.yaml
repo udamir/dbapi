@@ -59,6 +59,15 @@ tables:
           mode: always
       customer_id:
         type: bigint
+        foreignKeys:
+          - name: orders_customer_id_fkey
+            references: "#/tables/customers/properties/id"
+            validation:
+              mode: native
+              state: validated
+            onDelete: CASCADE
+            onUpdate: NO ACTION
+            match: simple
       status:
         type: "#/enums/status"
         default:
@@ -80,19 +89,15 @@ tables:
           mode: stored
           expression: (total * 0.2)
     actions: []
-    constraints:
-      orders_customer_id_fkey:
-        kind: foreignKey
+    keys:
+      orders_pkey:
+        purpose: identity
         fields:
-          - "#/tables/orders/properties/customer_id"
+          - "#/tables/orders/properties/id"
+        unique: true
         validation:
           mode: native
-          state: validated
-        references:
-          table: "#/tables/customers"
-          fields:
-            - "#/tables/customers/properties/id"
-        onDelete: CASCADE
+    constraints:
       orders_pkey:
         kind: primaryKey
         fields:
@@ -116,11 +121,3 @@ tables:
           mode: native
           state: validated
         expression: (jsonb_typeof(payload) = 'object'::text)
-    keys:
-      orders_pkey:
-        purpose: identity
-        fields:
-          - "#/tables/orders/properties/id"
-        unique: true
-        validation:
-          mode: native

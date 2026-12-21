@@ -18,6 +18,8 @@ The validator returns a nonzero exit status on any invalid file. With `--json`, 
 
 The CLI composes relative files within the entry directory, normalizes property constraints and checks global references, duplicate identities, boolean flags, order, foreign keys, native fragments and operation bindings. Network includes and YAML aliases are disabled. The structural schema leaves entity details extensible. Passing validation does not certify every vendor clause, expression, permission or database invariant. Unknown declaration fields can still require provider review.
 
+Foreign keys stay on properties. Each `foreignKeys` entry contains a single `references` pointer to the target property. The converter reads the table from the pointer. See [foreign keys](./spec#foreign-keys) for shared names and composite keys.
+
 ## Static SQL
 
 The browser and CLI share the same conversion code. Try editing the type of `total` in the YAML pane and converting it back.
@@ -37,9 +39,9 @@ SQL imports omit `info` when no release metadata is supplied. The database block
 | Input | Static profile |
 |---|---|
 | Both dialects | CREATE TABLE, simple ADD COLUMN, CREATE VIEW, quoted identifiers, native types and DEFAULT expressions |
-| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, column and parenthesized expression indexes with method, operator class, ordering and predicate |
+| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, foreign keys with explicit target columns, column and parenthesized expression indexes with method, operator class, ordering and predicate |
 | ClickHouse | CREATE DATABASE, Nullable types and structured ordering and partition expressions. Only the engine and settings use SQL fragments in `storage.extension` and `extension` respectively |
-| Outside the subset | Use catalog replay for supported identity, generated columns, foreign keys, checks, enum types, materialized views and ALTER sequences |
+| Outside the subset | Use catalog replay for supported identity, generated columns, checks, enum types, materialized views and ALTER sequences |
 
 Static conversion targets schema equivalence. Comments, whitespace, original quoting and inline constraint spelling can change. It is a subset parser and cannot establish SQL validity or safely sanitize SQL. Inspect types and expressions, run the result against a disposable engine and compare the resulting catalog before deployment. Review view dependencies and creation order separately. Treat generated SQL as executable content.
 

@@ -53,15 +53,32 @@ async function run(){
   assert.match((await rows("select column_default d from information_schema.columns where table_schema='sales' and column_name='remark'"))[0].d,/O''Brien/)
   await db.exec(`DROP SCHEMA sales CASCADE; CREATE SCHEMA sales;
     CREATE TABLE sales.customers(tenant int,id int,x int,CONSTRAINT customer_pk PRIMARY KEY(tenant,id) INCLUDE(x));
-    CREATE TABLE sales.orders(tenant int NOT NULL,customer_id int,CONSTRAINT fk FOREIGN KEY(tenant,customer_id) REFERENCES sales.customers ON DELETE SET NULL(customer_id))`)
+    CREATE TABLE sales.orders(customer_id int,tenant int NOT NULL,CONSTRAINT fk FOREIGN KEY(tenant,customer_id) REFERENCES sales.customers ON DELETE SET NULL(customer_id))`)
   const before=await discover('postgresql',rows,1)
-  assert.deepEqual(before.doc.tables.orders.constraints.fk.deleteFields,['#/tables/orders/properties/customer_id'])
+  const order=before.doc.tables.orders
+  assert.equal(order.constraints,undefined)
+  const [fk]=order.properties.tenant.foreignKeys
+  assert.equal(fk.references,'#/tables/customers/properties/tenant')
+  assert.equal(order.properties.customer_id.foreignKeys[0].references,'#/tables/customers/properties/id')
+  assert.deepEqual(fk.fieldOrder,['#/tables/orders/properties/tenant','#/tables/orders/properties/customer_id'])
+  const changed=test(before.doc,d=>d.tables.orders.properties.tenant.foreignKeys[0].onUpdate='CASCADE')
+  assert.throws(()=>generate(changed,before.doc),/Foreign key alteration/)
+  assert.equal(plan(before.doc,changed).changelog,null)
+  assert.deepEqual(fk.deleteFields,['#/tables/orders/properties/customer_id'])
   assert.deepEqual(before.doc.tables.customers.constraints.customer_pk.include,['#/tables/customers/properties/x'])
   await db.exec('DROP SCHEMA sales CASCADE')
   await db.exec(fresh(before.doc))
   assert.deepEqual((await discover('postgresql',rows,1)).doc,before.doc)
-  await db.exec('INSERT INTO sales.customers VALUES(2,7,9);INSERT INTO sales.orders VALUES(2,7);DELETE FROM sales.customers')
+  await db.exec('INSERT INTO sales.customers VALUES(2,7,9);INSERT INTO sales.orders VALUES(7,2);DELETE FROM sales.customers')
   assert.deepEqual(await rows('select * from sales.orders'),[{tenant:2,customer_id:null}])
+  await db.exec(`DROP SCHEMA sales CASCADE; CREATE SCHEMA sales;
+    CREATE TABLE sales."customer/list" ("id~key" int PRIMARY KEY);
+    CREATE TABLE sales.orders ("customer/id" int REFERENCES sales."customer/list"("id~key"))`)
+  const escaped=await discover('postgresql',rows,1)
+  assert.equal(escaped.doc.tables.orders.properties['customer/id'].foreignKeys[0].references,'#/tables/customer~1list/properties/id~0key')
+  await db.exec('DROP SCHEMA sales CASCADE')
+  await db.exec(fresh(escaped.doc))
+  assert.deepEqual((await discover('postgresql',rows,1)).doc,escaped.doc)
   console.log('0.1 checks passed including selective deletion, key coverage and catalog replay')
  }finally{await db.close()}
 }

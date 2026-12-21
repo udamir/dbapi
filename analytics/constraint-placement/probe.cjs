@@ -4,7 +4,7 @@ const {escape,resolve,normalizeConstraints}=require('../../tools/references.cjs'
 const {generate}=require('../../poc/flyway/generate.cjs')
 process.chdir(path.join(__dirname,'../..'))
 const read=f=>fs.readFileSync(f,'utf8')
-const kinds=['primaryKey','foreignKey','unique','notNull','check']
+const kinds=['primaryKey','unique','notNull','check']
 const base=k=>'#/tables/'+escape(k)
 const prop=(k,n)=>base(k)+'/properties/'+escape(n)
 const pathOf=(owner,n)=>owner+'/constraints/'+escape(n)
@@ -38,6 +38,10 @@ function run(file){
  }
  const moved=new Map()
  for(const [k,t] of Object.entries(d.tables||{})){
+  for(const fk of require('../../tools/foreign-keys.mjs').foreignKeys(t,base(k))){
+   rows.total++;rows.direct++
+   for(const p of fk.targets)resolve(d,p)
+  }
   for(const [n,c] of Object.entries(t.constraints||{})){
    rows.total++
    const f=local(k,t,c)

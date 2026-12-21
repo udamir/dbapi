@@ -1,7 +1,8 @@
 // Expand DBAPI 0.1.0 authoring syntax after includes, before resolving pointers.
 const assert=require('node:assert/strict')
 const {checkLocal,sqliteKey}=require('./profile.cjs')
-const kinds=new Set(['primaryKey','unique','foreignKey','notNull','check'])
+const {foreignKeys}=require('./foreign-keys.mjs')
+const kinds=new Set(['primaryKey','unique','notNull','check'])
 const owners=['tables','foreignTables','collections','nodeTypes','edgeTypes']
 const map=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const escape=key=>encodeURIComponent(key.replaceAll('~','~0').replaceAll('/','~1'))
@@ -19,7 +20,12 @@ function normalizeConstraints(doc){
    const root='#/'+group+'/'+escape(key)
    record(owner)
    if(Object.hasOwn(owner,'constraints'))assert(map(owner.constraints),root+' expected constraint map')
-   for(const c of Object.values(owner.constraints||{}))record(c)
+   assert(!Object.hasOwn(owner,'foreignKey')&&!Object.hasOwn(owner,'foreignKeys'),root+' put foreignKeys on properties')
+   for(const c of Object.values(owner.constraints||{})){
+     assert(c.kind!=='foreignKey',root+' put foreignKeys on properties')
+     record(c)
+   }
+   for(const fk of foreignKeys(owner,root))record(fk)
    for(const [name,field] of Object.entries(owner.properties||{})){
      record(field)
      if(!Object.hasOwn(field,'constraints'))continue
@@ -38,11 +44,6 @@ function normalizeConstraints(doc){
          assert(!Object.hasOwn(c,k),'Use owner constraints for '+k+' at '+where)
        if(doc.database?.type==='postgresql'&&c.kind==='check')checkLocal(c.expression,field.name||name)
        if(c.kind==='notNull'||(c.kind==='primaryKey'&&!sqliteKey(doc,owner,field)))assert(!field.nullable,'Nullable property at '+where)
-       if(c.kind==='foreignKey'){
-         const ref=c.references
-         assert(typeof ref?.table==='string'&&ref.table.includes('#/')&&Array.isArray(ref.fields)&&ref.fields.length===1&&
-           typeof ref.fields[0]==='string'&&ref.fields[0].includes('#/'),'Expected one global FK target at '+where)
-       }
        if(c.kind==='check')assert(typeof c.expression==='string'&&c.expression.trim(),'Expected check expression at '+where)
        if(c.initially!==undefined)assert(c.deferrable===true,'Expected deferrable constraint at '+where)
        Object.defineProperty(target,label,{enumerable:true,writable:true,configurable:true,

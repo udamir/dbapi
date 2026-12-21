@@ -8,7 +8,7 @@ Grouped extensions are addressed by their collection and declaration key. Native
 
 [Open the offline viewer](index.html) · Desktop screenshots · [PostgreSQL](postgresql.png) · [ClickHouse](clickhouse.png) · [Operation](split-orders.png) · [Comparison](review.png)
 
-The viewer expands single-property constraints into the owner map before resolving links or comparing revisions. YAML shows the composed authoring form, retaining nested constraints. A move between equivalent forms has no effect on comparison. Single-field primary keys, foreign keys, checks, unique and not-null constraints appear under their fields. Composite rules, covering constraints and checks without explicit dependencies stay with the owner.
+The viewer expands single-property constraints into the owner map before resolving links or comparing revisions. YAML shows the composed authoring form, retaining nested constraints. A move between equivalent forms has no effect on comparison. Single-field primary keys, foreign keys, checks, unique and not-null constraints appear under their fields. Composite foreign keys link each participating property to its target. Composite primary and unique keys, covering constraints and checks without explicit dependencies stay with the owner.
 
 The viewer preserves vendor type strings and resolves enum, domain and named type pointers. Schemaless fields with no type show “undeclared”. Embedded JSON Schemas retain their own syntax.
 

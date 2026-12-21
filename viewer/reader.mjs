@@ -2,6 +2,7 @@
 import {fileURLToPath} from 'node:url'
 import {join,basename} from 'node:path'
 import {readdirSync,existsSync} from 'node:fs'
+import {foreignKeys} from '../tools/foreign-keys.mjs'
 import types from '../tools/vendor-types.cjs'
 import refs from '../tools/references.cjs'
 import native from '../tools/native.cjs'
@@ -141,19 +142,11 @@ export function projectDbApi(document,lookup){
     }
     const localRules=new Map()
     const direct=new Set(Object.values(r.properties??{}))
-    const localKinds=['primaryKey','unique','foreignKey','notNull','check']
+    const localKinds=['primaryKey','unique','notNull','check']
     for(const [name,c] of entries(r.constraints).sort(([a],[b])=>a.localeCompare(b))){
       const fields=c.fields?.map(display)??[]
       if(c.kind==='primaryKey')for(const p of c.fields)pk.add(lookup(p))
-      if(c.kind==='foreignKey'){
-        if(c.fields.length!==c.references.fields.length)throw Error('Invalid FK '+name)
-        c.fields.forEach((p,i)=>{
-          const field=lookup(p)
-          if(!fk.has(field))fk.set(field,[])
-          fk.get(field).push({c,target:c.references.table,field:display(c.references.fields[i])})
-        })
-      }
-      const main=c.kind==='foreignKey'?fields.map((f,i)=>f+' → '+display(c.references.table)+'.'+display(c.references.fields[i])):c.expression??(fields.length?fields:name)
+      const main=c.expression??(fields.length?fields:name)
       const extra=omit(c,['kind','fields','references','expression','onDelete','onUpdate'])
       const owner=fields.length===1?lookup(c.fields[0]):undefined
       const single=direct.has(owner)&&localKinds.includes(c.kind)&&
@@ -169,6 +162,22 @@ export function projectDbApi(document,lookup){
       }else{
         const settings=omit(c,['kind','fields','references','expression'])
         rules.push(fact(words(c.kind)+' '+name,[...[main].flat(),...attributes(settings)]))
+      }
+    }
+    if(['tables','collections','foreignTables','nodeTypes','edgeTypes'].includes(g)){
+      for(const c of foreignKeys(r,'#/'+g+'/'+refs.escape(k))){
+        typeTarget(c.target)
+        c.fields.forEach((p,i)=>{
+          const field=lookup(p)
+          if(!fk.has(field))fk.set(field,[])
+          fk.get(field).push({target:c.target,field:display(c.targets[i])})
+          const details=localRules.get(field)??[]
+          const extra=omit(c,['fields','targets','target','name','group','onDelete','onUpdate'])
+          const attrs=[c.name??c.group,...attributes(extra)].filter(Boolean)
+          if(attrs.length)details.push(fact('Foreign Key',attrs))
+          for(const action of ['onDelete','onUpdate'])if(c[action])details.push(fact(action.slice(2),c[action]))
+          localRules.set(field,details)
+        })
       }
     }
     for(const [name,index] of entries(r.indexes)){
@@ -232,7 +241,7 @@ export function projectDbApi(document,lookup){
         value.required=entries(f.properties).filter(([,v])=>v.required).map(([k])=>k)
       }
       if(f.items)value.items=field(f.items,'item')
-      more(details,omit(f,['name','type','required','nullable','default','generation','serialization','properties','items','description','schema','document']))
+      more(details,omit(f,['name','type','required','nullable','default','generation','serialization','properties','items','description','schema','document','foreignKeys']))
       if(f.document?.validation)details.push(fact('Document validation',compactValue(f.document.validation)))
       more(details,omit(f.document,['schema','validation']),'Document · ')
       more(details,omit(f.serialization,['format']),'Serialization · ')

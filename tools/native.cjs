@@ -59,7 +59,9 @@ function inspect(doc,{include,visit,lookup}={}){
       const [root]=parts
       const start=root==='extensions'?3:root==='database'?1:2
       assert(!['info','components','dbapi'].includes(root)&&parts.length>=start&&(parts.length-start)%2===0&&parts.every(Boolean),address+' expected declaration target')
-      for(let i=start;i<parts.length;i+=2)assert(maps.has(parts[i]),address+' invalid target member')
+      for(let i=start;i<parts.length;i+=2)assert(maps.has(parts[i])||
+        parts[i]==='foreignKeys'&&parts[i-2]==='properties'&&/^(0|[1-9]\d*)$/.test(parts[i+1]),
+        address+' invalid target member')
       if(kind==='columnMasks')assert(root==='tables'&&parts[2]==='properties'&&parts.length===4,address+' expected column')
       if(['projections','rules','statistics'].includes(kind))assert(['tables','views','materializedViews','foreignTables'].includes(root)&&parts.length===2,address+' expected relation')
       if(kind==='securityLabels'&&['postgresql','supabase','timescaledb'].includes(doc.database?.type))assert(['tables','views','materializedViews','foreignTables','domains','types','enums','functions','procedures','aggregates','sequences','namespaces','roles','database','tablespaces','publications','subscriptions','eventTriggers','languages','largeObjects'].includes(root)&&(parts.length===start||parts.length===4&&parts[2]==='properties'),address+' unsupported label target')

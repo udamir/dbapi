@@ -531,6 +531,8 @@
             "$ref": "#/$defs/index"
           }
         },
+        "foreignKey": false,
+        "foreignKeys": false,
         "shape": {
           "enum": [
             "closed",
@@ -619,9 +621,113 @@
         },
         "nullable": {
           "type": "boolean"
+        },
+        "foreignKey": false,
+        "foreignKeys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/foreignKey"
+          }
         }
       },
       "required": []
+    },
+    "foreignKey": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "references": {
+          "type": "string",
+          "pattern": "^[^#\\s]*#/(tables|foreignTables|collections|nodeTypes|edgeTypes)/[^/#\\s]+/properties/[^/#\\s]+$"
+        },
+        "fieldOrder": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^#\\s]*#/"
+          },
+          "uniqueItems": true,
+          "minItems": 2
+        },
+        "deleteFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^#\\s]*#/"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "match": {
+          "enum": [
+            "simple",
+            "full",
+            "partial"
+          ]
+        },
+        "onDelete": {
+          "$ref": "#/$defs/action"
+        },
+        "onUpdate": {
+          "$ref": "#/$defs/action"
+        },
+        "deferrable": {
+          "type": "boolean"
+        },
+        "initially": {
+          "enum": [
+            "deferred",
+            "immediate"
+          ]
+        },
+        "validation": {
+          "type": "object"
+        },
+        "extension": {
+          "$ref": "#/$defs/expression"
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^#\\s]*#/"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "enum": [
+        "CASCADE",
+        "RESTRICT",
+        "NO ACTION",
+        "SET NULL",
+        "SET DEFAULT"
+      ]
     },
     "constraint": {
       "type": "object",
@@ -651,7 +757,10 @@
         },
         "kind": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "not": {
+            "const": "foreignKey"
+          }
         },
         "fields": {
           "type": "array",

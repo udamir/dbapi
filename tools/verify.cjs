@@ -110,11 +110,10 @@ function checkSchema(d,lookup){
      assert(!e.options?.orderBy && !e.options?.rowSecurity)
      for(const c of Object.values(e.constraints||{})){
        if(c.kind==='primaryKey')for(const p of c.fields)assert(!lookup(p).nullable)
-       if(c.references){
-         const parent=lookup(c.references.table)
-         assert.equal(c.fields.length,c.references.fields.length)
-         for(const ref of c.references.fields)assert(Object.values(parent.properties).includes(lookup(ref)))
-       }
+     }
+     for(const c of require('./foreign-keys.mjs').foreignKeys(e,'#/'+group+'/'+escape(key))){
+       const parent=lookup(c.target)
+       for(const ref of c.targets)assert(Object.values(parent.properties).includes(lookup(ref)))
      }
    }
  }

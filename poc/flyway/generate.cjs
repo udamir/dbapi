@@ -4,6 +4,8 @@ const assert=require('node:assert/strict')
 const {isDeepStrictEqual:same}=require('node:util')
 const fs=require('node:fs'),path=require('node:path')
 const omit=(obj,...keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)))
+const {foreignKeys}=require('../../tools/foreign-keys.mjs')
+const pointerKey=ref=>decodeURIComponent(ref.split('/').pop()).replaceAll('~1','/').replaceAll('~0','~')
 const {identifier}=require('../../tools/identifiers.mjs')
 function expr(x){
   assert(typeof x==='string' && x.trim() && !/;|--|\/\*/.test(x),'Expected one trusted native expression')
@@ -34,13 +36,13 @@ function generate(d,previous,reviewed=[]){
  const table=k=>prefix+'.'+ident(d.tables[k]?.name||k)
  const lines=[],views=[],reviews=[]
  const field=(k,ref)=>{
-   const key=ref.split('/').pop()
-   assert.equal(ref,'#/tables/'+escape(k)+'/properties/'+key)
+   const key=pointerKey(ref)
+   assert.equal(ref,'#/tables/'+escape(k)+'/properties/'+escape(key))
    assert(resolve(d,ref))
    return ident(resolve(d,ref).name||key)
  }
  function column(n,p){
-   supported(p,'id name document type generation default nullable')
+   supported(p,'id name document type generation default nullable foreignKeys')
    assert(typeof p.type==='string' && p.type.trim(),'Missing native type')
    let native=p.type
    if(native.includes('#/')){
@@ -68,27 +70,28 @@ function generate(d,previous,reviewed=[]){
    return sql
  }
  function constraint(k,n,c){
-   supported(c,'name id kind validation fields include expression references match onUpdate onDelete deleteFields initially deferrable')
+   supported(c,'name id kind validation fields include expression targets target match onUpdate onDelete deleteFields initially deferrable group')
    if(c.kind!=='primaryKey')assert(!c.include)
    if(c.kind!=='foreignKey')assert(!c.deleteFields)
-   const lead='CONSTRAINT '+ident(c.name||n)+' '
-   assert(c.validation.mode==='native' && [undefined,'validated'].includes(c.validation.state)&&[undefined,'enabled',...pg?[]:['newWritesOnly']].includes(c.validation.enforcement),'Unsupported validation state')
+   const lead=c.name||n?'CONSTRAINT '+ident(c.name||n)+' ':''
+   if(c.kind!=='foreignKey'||c.validation)assert(c.validation.mode==='native' && [undefined,'validated'].includes(c.validation.state)&&[undefined,'enabled',...pg?[]:['newWritesOnly']].includes(c.validation.enforcement),'Unsupported validation state')
    if(c.kind==='check')return lead+'CHECK ('+expr(c.expression)+')'
    assert(pg)
    assert(c.fields.length)
    const local=' ('+c.fields.map(p=>field(k,p)).join(', ')+')'
-   const timing=c.deferrable?' DEFERRABLE INITIALLY '+expr(c.initially):''
+   const timing=c.deferrable?' DEFERRABLE INITIALLY '+expr(c.initially||'immediate'):''
    if(c.kind==='primaryKey')return lead+'PRIMARY KEY'+local+(c.include?' INCLUDE ('+c.include.map(p=>field(k,p)).join(', ')+')':'')+timing
    assert.equal(c.kind,'foreignKey')
-   assert(c.references.fields.length===c.fields.length,'Foreign key arity mismatch')
-   const target=c.references.table.split('/').pop()
-   assert.equal(resolve(d,c.references.table),d.tables[target])
+   assert(c.targets.length===c.fields.length,'Foreign key arity mismatch')
+   const target=pointerKey(c.target)
+   assert.equal(c.target,'#/tables/'+escape(target),'External FK targets require separate catalog replay')
+   assert.equal(resolve(d,c.target),d.tables[target])
    let selective=''
    if(c.deleteFields){
     assert(['SET NULL','SET DEFAULT'].includes(c.onDelete)&&c.deleteFields.length&&c.deleteFields.every(p=>c.fields.includes(p)))
     selective=' ('+c.deleteFields.map(p=>field(k,p)).join(', ')+')'
    }
-   return lead+'FOREIGN KEY'+local+' REFERENCES '+table(target)+' ('+c.references.fields.map(p=>field(target,p)).join(', ')+') MATCH '+expr(c.match)+' ON UPDATE '+expr(c.onUpdate)+' ON DELETE '+expr(c.onDelete)+selective+timing
+   return lead+'FOREIGN KEY'+local+' REFERENCES '+table(target)+' ('+c.targets.map(p=>field(target,p)).join(', ')+') MATCH '+expr(c.match||'simple')+' ON UPDATE '+expr(c.onUpdate||'NO ACTION')+' ON DELETE '+expr(c.onDelete||'NO ACTION')+selective+timing
  }
  function index(k,n,i){
    supported(i,'method unique keys where include nullsNotDistinct')
@@ -149,14 +152,19 @@ function generate(d,previous,reviewed=[]){
    if(pg&&t.owner)assert.equal(t.owner.principal,'postgres')
    assert(Array.isArray(t.propertyOrder),'Missing propertyOrder for '+k)
    assert.deepEqual(t.propertyOrder.slice().sort(),Object.keys(t.properties).map(n=>'#/tables/'+escape(k)+'/properties/'+escape(n)).sort())
-   const order=t.propertyOrder.map(p=>p.split('/').pop())
+   const order=t.propertyOrder.map(pointerKey)
    const a=previous?.tables[k]
+   const root='#/tables/'+escape(k)
+   const relations=foreignKeys(t,root)
+   if(!pg)assert(!relations.length,'ClickHouse does not support enforced foreign keys')
+   if(a)assert.deepEqual(relations,foreignKeys(a,root),'Foreign key alteration outside delta profile')
    if(!a){
      const members=order.map(n=>column(n,t.properties[n]))
      for(const [n,c] of Object.entries(t.constraints||{})){
-       const sql=constraint(k,n,c)
-       if(c.kind==='foreignKey')fks.push('ALTER TABLE '+table(k)+' ADD '+sql)
-       else members.push(sql)
+       members.push(constraint(k,n,c))
+     }
+     for(const fk of relations){
+       fks.push('ALTER TABLE '+table(k)+' ADD '+constraint(k,null,{...fk,kind:'foreignKey'}))
      }
      if(!pg)for(const [n,i] of Object.entries(t.indexes||{})){
        assert.equal(i.purpose,'skipping')
@@ -186,7 +194,7 @@ function generate(d,previous,reviewed=[]){
        lines.push('ALTER TABLE '+table(k)+' RENAME COLUMN '+ident(a.properties[n].name||n)+' TO '+ident(t.properties[hits[0]].name||hits[0]))
        reviews.push({kind:stable?'confirmed rename':'reviewed rename',table:k,from:n,to:hits[0],basis:stable?'stable ID':'unique identical definition'})
      }
-     const expected=a.propertyOrder.map(p=>p.split('/').pop()).map(n=>renamed.get(n)||n)
+     const expected=a.propertyOrder.map(pointerKey).map(n=>renamed.get(n)||n)
      for(const n of order)if(!expected.includes(n)){
        const p=t.properties[n]
        assert(p.nullable||p.default,'Missing backfill policy')
