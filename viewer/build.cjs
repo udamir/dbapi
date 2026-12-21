@@ -1,4 +1,4 @@
-// Compatibility entry for callers of the previous build wrapper.
+// Build the offline viewer.
 import('./build.mjs').catch(error=>{
   console.error(error)
   process.exitCode=1

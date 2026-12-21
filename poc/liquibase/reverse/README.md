@@ -49,7 +49,7 @@ The generator takes DBAPI documents only, plus reviewed rename pairs and approve
 | Unsupported DDL | Blocks table creation or removal, type changes, modified constraints, enum changes, existing index edits and view replacement | Add dependency ordering and per-engine transition rules with preflight checks. |
 | Ambiguous or destructive changes | Duplicate IDs, ambiguous shape matches and unapproved drops block output | Bind approvals to baseline and target digests before deployment. Review name reuse and physical collisions. |
 | Native escape hatches | CH totals needs the target native DDL. CH table CREATE text can also change alongside column edits. | Model target storage and refresh semantics. Compare native settings during replay. Never assume every simultaneous native change was emitted. |
-| Schema blind spots | The forward extractor does not enumerate every role, routine, policy, trigger, partition or distributed object | Inventory scope independently and gate publication on unclassified objects. See [forward gaps](../GAPS.md). |
+| Schema blind spots | The forward extractor does not enumerate every role, routine, policy, trigger, partition or distributed object | Inventory scope independently and gate publication on unclassified objects. |
 | API-only changes | Actions and unsupported collections are blocked. Input metadata, view output declarations and type annotations may have no SQL translation. | Review the API contract separately. Report unresolved differences even when SQL succeeds. |
 | Execution | Offline Liquibase renders SQL. Embedded PGlite and chDB execute the batches. | Verify real JDBC updates, locks, failure recovery, online index creation, replication and transaction boundaries on target versions. |
 

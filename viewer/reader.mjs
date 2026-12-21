@@ -1,5 +1,4 @@
-// DBAPI 0.1.0 and 0.4.0 -> api-doc-viewer definitions. Only the build reads files.
-import {legacyGallery} from './legacy/gallery.mjs'
+// DBAPI 0.1.0 -> api-doc-viewer definitions. Only the build reads files.
 import {fileURLToPath} from 'node:url'
 import {join,basename} from 'node:path'
 import {readdirSync,existsSync} from 'node:fs'
@@ -22,7 +21,7 @@ const fact=(label,value)=>Array.isArray(value)&&value.length?{label,tuple:JSON.s
 function more(rows,obj,prefix=''){
   for(const [k,v] of entries(obj)){
     const title=prefix+words(k)
-    if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length&&k!=='extension'&&k!=='native')more(rows,v,title+' · ')
+    if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length&&k!=='extension')more(rows,v,title+' · ')
     else if(!Array.isArray(v)||v.length)rows.push(fact(title,v))
   }
 }
@@ -33,19 +32,19 @@ function order(map,list,lookup){
   if(keys.includes(undefined)||new Set(keys).size!==keys.length||keys.length!==names.size)throw Error('Invalid declaration order '+list)
   return keys.map(k=>[k,map[k]])
 }
-export function project04(document,lookup){
+export function projectDbApi(document,lookup){
   document=flags.compact(refs.normalizeConstraints(document))
   // Match local targets against the same normalized object graph as the fields.
   const external=lookup
   let origin=''
   lookup=p=>p.startsWith('#')&&!origin?refs.resolve(document,p):external?external(p.startsWith('#')?origin+p:p):refs.resolve(document,p)
-  if(!['0.4.0','0.1.0'].includes(document.dbapi)||!document.info?.version||!document.database?.type)throw Error('Expected DBAPI 0.4.0 or 0.1.0 with info and database')
+  if(document.dbapi!=='0.1.0'||!document.info?.version||!document.database?.type)throw Error('Expected DBAPI 0.1.0 with info and database')
   const defs=Object.create(null),targets=new Map(),names=new Map(),all=[]
   for(const [g,map] of entries(omit(document,['dbapi','info','database','coverage','components','extensions'])).concat([['schemas',document.components?.schemas]])){
     for(const [k,obj] of entries(map)){
       const id=g+'.'+(g!=='schemas'&&obj.id?'id-'+token(obj.id):'key-'+token(k))
       if(Object.hasOwn(defs,id))throw Error('Duplicate identity '+id)
-      const kind=words(g==='objects'?obj.kind:singular(g)).toUpperCase()
+      const kind=words(singular(g)).toUpperCase()
       const meta={dbKind:kind,dbTitle:g==='schemas'?k:label(obj,k)}
       defs[id]=meta
       if(typeof obj==='object')targets.set(obj,id)
@@ -332,7 +331,7 @@ export function profiles(files=[],generateExample){
       orders.indexes.recent_paid.include.push('#/tables/Orders/properties/currency')
     }
     const raw=flags.compact(refs.normalizeConstraints(document))
-    const projection=project04(raw,lookup)
+    const projection=projectDbApi(raw,lookup)
     if(generateExample)for(const entity of Object.values(projection.$defs)){
       if(!entity.dbRules)continue
       const example={}
@@ -386,5 +385,5 @@ export function profiles(files=[],generateExample){
     const row=read(join(writers,file)),name=row.doc.raw.database.type
     groups[name+'-writers']=[{...row,family:'Operation migrations',label:(labels[name]??words(name))+' · Writers'}]
   }
-  return {...groups,...legacyGallery()}
+  return groups
 }

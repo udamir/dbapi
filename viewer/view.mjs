@@ -5,7 +5,7 @@ const data=JSON.parse(el('events').textContent)
 const picker=el('provider')
 const profile=new URLSearchParams(location.search).get('db')
 const rows=Object.hasOwn(data,profile)?data[profile]:data.postgresql??Object.values(data)[0]
-el('format').textContent=rows[0].legacy?'DBAPI · legacy':'DBAPI '+rows[0].doc.raw.dbapi
+el('format').textContent='DBAPI '+rows[0].doc.raw.dbapi
 {
   const families=new Map()
   for(const [id,list] of Object.entries(data)){
@@ -54,7 +54,6 @@ function refresh(){
   const base=viewer.state().history?.from
   el('revision').textContent='v'+target.doc.version
   const coverage=target.doc.raw?.coverage
-  el('coverage').hidden=!!target.legacy
   el('coverage').textContent=coverage?.status??'unknown'
   el('coverage').title='Inventory coverage'
   el('coverage').onclick=()=>show('Inventory coverage',JSON.stringify(coverage??{status:'unknown'},null,2),'coverage.json')
@@ -86,9 +85,9 @@ el('review').onclick=()=>{
   const target=selected(),id=viewer.state().history?.from
   const base=id?row(id):rows[rows.indexOf(target)-1]
   const {diffs,errors}=compare(base.doc.raw,target.doc.raw)
-  const changes=diffs.filter(d=>d.path.join('.')!==(target.legacy?'version':'info.version')).map(d=>
+  const changes=diffs.filter(d=>d.path.join('.')!=='info.version').map(d=>
     d.path.join(' › ')+'   '+(JSON.stringify(d.before)??'∅')+' → '+(JSON.stringify(d.after)??'∅'))
-  if(!target.legacy){
+  {
     const c=target.doc.raw.coverage,b=base.doc.raw.coverage
     const safe=c?.status==='complete'&&b?.status==='complete'&&c.scope===b.scope&&c.visibility===b.visibility
     changes.unshift(safe?'Complete only within '+c.scope+'. Review inferred renames.':'Incomplete or different scope. Absence does not establish removal.','')

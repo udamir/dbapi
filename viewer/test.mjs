@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import {profiles,project04} from './reader.mjs'
+import {profiles,projectDbApi} from './reader.mjs'
 const docs=profiles()
-assert.equal(Object.values(docs).filter(rows=>rows[0].legacy&&rows.length===2).length,80)
+assert(Object.values(docs).flat().every(row=>row.doc.raw.dbapi==='0.1.0'))
 assert.equal(Object.keys(docs).filter(id=>id.endsWith('-orders')).length,14)
 for(const [id,rows] of Object.entries(docs)){
   for(const {doc,entry} of rows){
@@ -25,17 +25,17 @@ const doc=structuredClone(docs.postgresql[0].doc.raw)
 const t=doc.tables.Orders
 t.properties.note.default={literal:false}
 t.properties.note.required=true
-const note=project04(doc).$defs['tables.id-sales-orders'].properties['@id.order-comment']
+const note=projectDbApi(doc).$defs['tables.id-sales-orders'].properties['@id.order-comment']
 assert(note.dbColumnDetails.some(d=>d.label==='Default'&&d.value==='false'))
 assert(note.dbColumnDetails.some(d=>d.label==='Nullable'&&d.value==='true'))
 t.constraints.customer_fk.references.table='#/tables/Missing'
-assert.throws(()=>project04(doc),/Unresolved/)
-assert.throws(()=>project04({dbapi:'0.2.0-option-d'}),/0.4.0/)
+assert.throws(()=>projectDbApi(doc),/Unresolved/)
+assert.throws(()=>projectDbApi({dbapi:'unsupported'}),/0[.]1[.]0/)
 import {createRequire} from 'node:module'
 const YAML=createRequire(import.meta.url)('yaml')
 const authored=YAML.parse(docs.postgresql[0].yaml)
 assert(authored.tables.Orders.properties.customer_id.constraints.customer_fk)
-assert.deepEqual(project04(authored),project04(docs.postgresql[0].doc.raw))
+assert.deepEqual(projectDbApi(authored),projectDbApi(docs.postgresql[0].doc.raw))
 assert(!JSON.stringify(orders.dbRules).includes('customer_fk'))
 assert(orders.properties.customer_5Fid.dbColumnDetails.some(d=>d.label==='Delete'&&d.value==='CASCADE'))
 assert(orders.properties.payload.dbColumnDetails.some(d=>d.label==='Check payload_object'))
@@ -44,7 +44,7 @@ attached.extensions={securityLabels:{PrivateTotal:{
  target:'#/tables/Orders/properties/total',language:'sql',
  value:"SECURITY LABEL ON COLUMN sales.orders.total IS 'private'"
 }}}
-const label=Object.values(project04(attached).$defs).find(d=>d.dbTitle==='PrivateTotal')
+const label=Object.values(projectDbApi(attached).$defs).find(d=>d.dbTitle==='PrivateTotal')
 assert(label.dbRules.some(r=>r.label==='Target'&&r.value==='#/tables/Orders/properties/total'))
 assert(label.dbRules.some(r=>r.value==='#/extensions/securityLabels/PrivateTotal'))
 const mixed=structuredClone(authored)
@@ -56,23 +56,23 @@ table.constraints={
   covering:{kind:'unique',fields:[prefix+'total'],include:[prefix+'state']},
   uncertain:{kind:'check',expression:'1=1'}
 }
-const result=project04(mixed).$defs['tables.id-sales-orders']
+const result=projectDbApi(mixed).$defs['tables.id-sales-orders']
 for(const name of ['positive','amount_nn','amount_uniq']){
   assert(JSON.stringify(result.properties.total.dbColumnDetails).includes(name))
   assert(!JSON.stringify(result.dbRules).includes(name))
 }
 for(const name of ['composite','covering','uncertain'])assert(JSON.stringify(result.dbRules).includes(name))
 table.constraints.positive={kind:'check',expression:'1=1'}
-assert.throws(()=>project04(mixed),/Duplicate/)
+assert.throws(()=>projectDbApi(mixed),/Duplicate/)
 const ext=structuredClone(authored)
 ext.tables.Orders.properties.total.type='./types.yaml#/domains/Money'
 const money={name:'money_value',type:'numeric(19,4)'}
-const projected=project04(ext,p=>{assert.equal(p,'./types.yaml#/domains/Money');return money})
+const projected=projectDbApi(ext,p=>{assert.equal(p,'./types.yaml#/domains/Money');return money})
 const external=projected.$defs['tables.id-sales-orders'].properties.total
 assert.equal(external.dbColumnType,'money_value')
 assert.equal(projected.$defs[external.$ref.slice(8)].dbKind,'DOMAIN')
 ext.tables.Orders.properties.total.nativeType='numeric'
-assert.throws(()=>project04(ext),/Legacy type/)
+assert.throws(()=>projectDbApi(ext),/Use type/)
 for(const provider of ['postgresql','clickhouse'])for(const kind of ['flyway','liquibase','catalog']){
  const items=docs[provider+'-'+kind]
  assert.equal(items.length,kind==='catalog'?1:2)

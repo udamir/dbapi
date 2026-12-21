@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {sidebar} from './sidebar.mjs'
 const read=p=>readFileSync(p,'utf8')
-// api-doc-viewer 0.4.0 has no public field token hook. Extend the
+// The pinned api-doc-viewer has no public field token hook. Extend the
 // bundled type phrase and native child captions, keeping its reference traversal and side selection.
 export const columnTokens={name:'dbapi-columns',setup(build){
   build.onLoad({filter:/api-doc-viewer\/dist\/api-doc-viewer\.js$/},({path})=>{

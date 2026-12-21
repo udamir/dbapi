@@ -1,4 +1,4 @@
-// Local-file implementation of the DBAPI Option D composition profile.
+// Local-file implementation of the DBAPI composition profile.
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),Y=require('yaml')
 const {pathToFileURL,fileURLToPath}=require('node:url')

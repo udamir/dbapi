@@ -12,31 +12,7 @@ const assert=require('node:assert/strict')
  await page.goto(base)
  assert.equal(await page.locator('#host strong').textContent(),'DBAPI 0.1.0')
  const data=JSON.parse(await page.locator('#events').textContent())
- const legacy=Object.entries(data).filter(([,rows])=>rows[0].legacy)
- async function checkLegacy(){
-   const p=await b.newPage({viewport:{width:1481,height:1032}})
-   p.setDefaultTimeout(5000)
-   p.on('pageerror',e=>errors.push(e.message))
-   while(legacy.length){
-     const [id,rows]=legacy.shift()
-     const {entry,doc}=rows.at(-1)
-     await p.goto(base+'?db='+id)
-     await p.locator('.lb-rop').filter({hasText:doc.projection.$defs[entry].dbTitle}).first().waitFor()
-     assert.equal(await p.locator('#provider').inputValue(),id)
-     if(rows.length===2){
-       await p.locator('#compare').click()
-       await p.waitForURL(/history=/)
-       await p.locator('#review').click()
-       const review=await p.locator('#body').innerText()
-       assert(review.includes('→'),id+' '+review)
-     }
-     assert.equal(await p.locator('#error').textContent(),'')
-   }
-   await p.close()
- }
- await Promise.all([checkLegacy(),checkLegacy(),checkLegacy()])
  for(const [id,rows] of Object.entries(data)){
-   if(rows[0].legacy)continue
    const defs=rows.at(-1).doc.projection.$defs
    const ids=Object.keys(defs).filter(key=>/^(tables|materializedViews|operations|keyPatterns|collections|enums|extensions)\./.test(key))
    for(const key of ids){

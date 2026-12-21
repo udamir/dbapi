@@ -1,5 +1,0 @@
-database:
-  type: redis
-  version: "7.2"
-  name: "0"
-  defaultNamespace: "0"

@@ -1,6 +1,6 @@
 # Liquibase to DBAPI • PostgreSQL and ClickHouse
 
-[Reverse conversion and round-trip tests](reverse/README.md) · [Findings and proposed fixes](GAPS.md) · [DBAPI specification](../../SPEC.md) · [Migration research](../../analytics/migrations/README.md)
+[Reverse conversion and round-trip tests](reverse/README.md) · [DBAPI specification](../../SPEC.md)
 
 This PoC converts a [shared changelog](migrations/root.yaml) into two **physical schema snapshots** under DBAPI `0.1.0`. It targets the final state of the `sales` namespace on an empty database with the `prod` context. It deliberately publishes no application operations. Each report marks the result incomplete.
 

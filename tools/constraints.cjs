@@ -1,4 +1,4 @@
-// Expand DBAPI 0.4.0 and 0.1.0 authoring syntax after includes, before resolving pointers.
+// Expand DBAPI 0.1.0 authoring syntax after includes, before resolving pointers.
 const assert=require('node:assert/strict')
 const {checkLocal,sqliteKey}=require('./profile.cjs')
 const kinds=new Set(['primaryKey','unique','foreignKey','notNull','check'])
@@ -7,7 +7,7 @@ const map=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const escape=key=>encodeURIComponent(key.replaceAll('~','~0').replaceAll('/','~1'))
 
 function normalizeConstraints(doc){
- if(!['0.4.0','0.1.0'].includes(doc?.dbapi))return doc
+ if(doc?.dbapi!=='0.1.0')return doc
  const ids=new Set()
  let result
  function record(obj){
@@ -36,8 +36,8 @@ function normalizeConstraints(doc){
        record(c)
        for(const k of ['fields','terms','include','deleteFields'])
          assert(!Object.hasOwn(c,k),'Use owner constraints for '+k+' at '+where)
-       if(doc.dbapi==='0.1.0'&&doc.database?.type==='postgresql'&&c.kind==='check')checkLocal(c.expression,field.name||name)
-       if(c.kind==='notNull'||(c.kind==='primaryKey'&&!(doc.dbapi==='0.1.0'&&sqliteKey(doc,owner,field))))assert(!field.nullable,'Nullable property at '+where)
+       if(doc.database?.type==='postgresql'&&c.kind==='check')checkLocal(c.expression,field.name||name)
+       if(c.kind==='notNull'||(c.kind==='primaryKey'&&!sqliteKey(doc,owner,field)))assert(!field.nullable,'Nullable property at '+where)
        if(c.kind==='foreignKey'){
          const ref=c.references
          assert(typeof ref?.table==='string'&&ref.table.includes('#/')&&Array.isArray(ref.fields)&&ref.fields.length===1&&

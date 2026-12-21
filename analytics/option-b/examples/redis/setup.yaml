@@ -1,4 +1,0 @@
-requires:
-  - "empty isolated key prefix orders:"
-  - database 0
-commands: []

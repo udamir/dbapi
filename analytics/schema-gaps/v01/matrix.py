@@ -20,7 +20,7 @@ for name in ['Representation','Discovery','Generation']:
     tab=b[name]
     assert tab['A137']=='extensions.securityLabels.* [target collations.*]'
     assert all(tab[c+'137']=='NA' for c in ['E','S','AO'])
-old=json.loads((base.parent/'remediation/register.json').read_text())
+register=json.loads((base/'pairs.json').read_text())
 stages=['Representation','Discovery','Generation']
 r=b[stages[0]]
 cols=[chr(i) for i in range(69,91)]+['A'+chr(i) for i in range(65,80)]
@@ -33,13 +33,8 @@ for i in range(3,481):
         if 'Not fit' in scores:ratings[r['A'+str(i)],r[c+'1']]=scores
 g=b['Gaps']
 assert ratings=={(g['A'+str(i)],g['B'+str(i)]):[g[c+str(i)] for c in 'CDE'] for i in range(2,553)}
-alias={'objects [channel]':'extensions.channels.*','objects [large object]':'extensions.largeObjects.*'}
-pairs=[]
-for a in old['pairs']:
-    p=alias.get(a['field'],a['field'])
-    current=ratings.pop((p,a['db']))
-    pairs.append(dict(path=p,provider=a['db'],oldPath=a['field'],rule=a['rule'],severity=a['severity'],current=current,previous=[a[s.lower()] for s in stages]))
+for a in register['pairs']:
+    assert ratings.pop((a['path'],a['provider']))==a['current']
 assert not ratings
-report=dict(stages=stages,counts=[sum(a['current'][i]=='Not fit' for a in pairs) for i in range(3)],changed=sum(a['current']!=a['previous'] for a in pairs),renamed=sum(a['path']!=a['oldPath'] for a in pairs),pairs=pairs)
-print({k:v for k,v in report.items() if k!='pairs'})
-(base/'pairs.json').write_text(json.dumps(report,indent=2)+'\n')
+assert register['counts']==[sum(a['current'][i]=='Not fit' for a in register['pairs']) for i in range(3)]
+print('Verified all DBAPI 0.1.0 matrix gaps:',register['counts'])

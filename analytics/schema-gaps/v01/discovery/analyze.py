@@ -7,7 +7,7 @@ here=Path(__file__).resolve().parent
 book=here.parents[3]/'compatibility/DBAPI-0.1.0-three-measures.xlsx'
 rows=json.loads((here.parent/'pairs.json').read_text())['pairs']
 rules={}
-for line in (here.parents[1]/'remediation/work-rules.txt').read_text().splitlines():
+for line in (here.parent/'work-rules.txt').read_text().splitlines():
     k,sev,route,title,paths,why,fix,test=line.split('|')
     rules[k]=dict(title=title,severity=sev,test=test)
 def read(z,name):

@@ -30,16 +30,7 @@ assert.match(results.C39,/owner constraint/)
 assert.match(results['map as target'],/declaration target/)
 for(const k of ['C04','C05','valid target','postgresql Flyway','clickhouse Flyway'])assert.equal(results[k],'accepted')
 results.C25='6 literal round trips passed'
-const old=require('../remediation/register.json')
-const kinds={4:'searchIndexes',9:'synonyms',10:'columnMasks',11:'tableMacros',12:'aliases',15:'apiExposures',17:'dynamicTables',20:'functionLibraries',23:'rulesets',27:'designDocuments',33:'aliases'}
-const paths={1:'tables.*',2:'materializedViews.*',5:'tables.*',6:'tables.*.properties.*',7:'tables.*',8:'tables.*',13:'tables.*.indexes.*',14:'tables.*',19:'views.*',22:'collections.*.indexes.*',24:'collections.*',25:'collections.*',26:'collections.*.indexes.*',30:'nodeTypes.*.constraints.*',31:'types.*.properties.*',32:'collections.*',34:'collections.*',35:'collections.*',37:'materializedViews.*',42:'tables.*.constraints.*',48:'collections.*.indexes.*',49:'tables.*',51:'tables.*',52:'tables.*.constraints.*'}
-const notes={3:'Keep the key array ordered',4:'Standalone index accepts multiple dependencies',5:'Nullable TEXT rowid key accepted. STRICT and WITHOUT ROWID remain guarded',7:'Shared temporal mode available',8:'Period and history links validated structurally',10:'Target the property and capture activation separately',12:'Verify external class availability',15:'Service configuration must be supplied',16:'Check informational mode and enforcement',18:'Use identity mode',21:'Require an external contract for non-key fields',23:'Keep the whole inherited ruleset',25:'Literal test passed, API behavior untested',28:'Check partition and clustering order',29:'Keep qualifier sets open',33:'Test read filter and write routing separately',36:'Require observed property order',38:'Physical key name and included fields survived replay',39:'Parser rejects a cross-column check on one property',40:'Pending state rejected before SQL generation',41:'Named column and quoted literal default reproduced',42:'Only customer_id cleared. Tenant 2 preserved',43:'Unknown and false cannot share the same meaning',44:'Exercise policies with separate roles',45:'LowCardinality nullable wrapper accepted',46:'Unknown settings language rejected',47:'Historical population needs independent evidence',49:'Retain untyped SQLite DDL',50:'Keep index predicate'}
-const cases=old.cases.sort((a,b)=>a.id.localeCompare(b.id)).map(a=>{
- const i=+a.id.slice(1)
- const status=a.category==='Control'?'Control':i===47?'Outside schema':[4,5,38,39,40,41,42,45,46].includes(i)?'Regression tested':[7,8].includes(i)?'Temporal':kinds[i]?'Root entity':paths[i]?'Inline DSL':[21,29,36,43].includes(i)?'Evidence':'Tooling'
- return {id:a.id,db:a.db,title:a.title,severity:a.severity,status,path:i===5?'tables.*.properties.*.constraints.*':i===42?'tables.*.constraints.*.deleteFields':[7,8].includes(i)?'tables.*.temporal':kinds[i]?'extensions.'+kinds[i]+'.*':paths[i]?paths[i]+'.extension':a.field.replace(' / objects',' / extensions'),review:notes[i]||a.why,acceptance:a.verify,source:a.url}
-})
-assert.equal(new Set(cases.map(a=>a.db)).size,37)
-console.log(results,Object.fromEntries(Object.entries(Object.groupBy(cases,a=>a.status)).map(([k,v])=>[k,v.length])))
-fs.writeFileSync(__dirname+'/cases.json',JSON.stringify({results,cases},null,2)+'\n')
-fs.writeFileSync(__dirname+'/cases.md','# DBAPI 0.1.0 case review\n\n[Audit](README.md) · [Test criteria and sources](cases.json)\n\nPaths show suggested placement or the original audit subject. Group names are provider examples. Regression tested refers to bounded local checks in check.cjs and tools/regression01.cjs. Control retains its original classification.\n\n| ID | Provider | Risk | Case | Status | Path or subject | Finding |\n|---|---|---|---|---|---|---|\n'+cases.map(a=>[a.id,a.db,a.severity,a.title,a.status,'`'+a.path+'`',a.review].map(v=>String(v).replaceAll('|','&#124;')).join(' | ')).join('\n')+'\n')
+const audit=require('./cases.json')
+assert.deepEqual(results,audit.results)
+assert.equal(new Set(audit.cases.map(c=>c.db)).size,37)
+console.log('Verified DBAPI coverage cases',audit.cases.length)

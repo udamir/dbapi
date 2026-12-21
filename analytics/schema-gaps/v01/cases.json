@@ -433,7 +433,7 @@
     {
       "id": "C39",
       "db": "PostgreSQL 17",
-      "title": "Option D can under-report dependencies",
+      "title": "Single-property checks can under-report dependencies",
       "severity": "High",
       "status": "Regression tested",
       "path": "properties.a.constraints.valid",

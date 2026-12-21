@@ -44,7 +44,7 @@ C35 | Milvus | Moderate | Dynamic fields in a reserved JSON container | Inline D
 C36 | InfluxDB 3 Core | Moderate | First write determines physical order | Evidence | `tables.*.propertyOrder` | Require observed property order
 C37 | TimescaleDB | High | Real-time continuous aggregates | Inline DSL | `materializedViews.*.extension` | Queries may omit recent data despite identical refresh schedules.
 C38 | PostgreSQL 17 | High | Primary-key name and covering columns discarded | Regression tested | `constraints.*.name / include` | Physical key name and included fields survived replay
-C39 | PostgreSQL 17 | High | Option D can under-report dependencies | Regression tested | `properties.a.constraints.valid` | Parser rejects a cross-column check on one property
+C39 | PostgreSQL 17 | High | Single-property checks can under-report dependencies | Regression tested | `properties.a.constraints.valid` | Parser rejects a cross-column check on one property
 C40 | PostgreSQL 17 | High | Pending validation upgraded silently | Regression tested | `constraints.*.validation.state` | Pending state rejected before SQL generation
 C41 | PostgreSQL 17 | Moderate | Valid field name or literal rejected | Regression tested | `properties.*.name / default` | Named column and quoted literal default reproduced
 C42 | PostgreSQL 17 | Critical | Composite FK with selective SET NULL | Regression tested | `tables.*.constraints.*.deleteFields` | Only customer_id cleared. Tenant 2 preserved

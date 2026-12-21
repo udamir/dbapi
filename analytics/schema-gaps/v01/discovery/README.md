@@ -1,10 +1,10 @@
 # DBAPI 0.1.0 discovery and generation gaps
 
-**Implementation update.** [The combined discovery and operation generator](../../../../poc/operations/README.md) now supports explicit validation scope. The original measurements below remain the database-only baseline. The workbook adds Combined and Migration routes to expose conditional coverage. The 99.01% discovery scenario requires 536 supplied and verified inputs across providers. With nine additional independently verified writer facts, the ceiling is 99.11% across 545 inputs. The 100% generation scenario requires accepting operation-level behavior on all nine paths.
+[Operation generation](../../../../poc/operations/README.md) supports explicit validation scope.
 
 [Provider and path breakdown](impact.md) · [551 decisions and acceptance tests](analysis.json) · [Controlled experiment](experiment.json) · [External validation example](validator.yaml) · [Specification](../../../../SPEC.md) · [Matrix](../../../../compatibility/DBAPI-0.1.0-three-measures.xlsx)
 
-**Recommendation.** Keep one DBAPI schema. Build the final document from a database inventory and explicitly approved declarations. Spend the first implementation effort on matching and validating those sources. The two remaining generation problems require separate treatment for external validation and sparse writes. Adding another generic type, a presence flag or a vendor family would leave both problems unsolved.
+Combine observed database metadata with reviewed declarations. Keep unresolved requirements visible in discovery diagnostics.
 
 ## What the numbers mean
 
@@ -18,17 +18,6 @@ The current workbook has 551 discovery failures across 40 paths and 37 providers
 Every failed path in this baseline is individually scored. Other paths share topics. For each provider, divide failures by applicable topics, multiply by that provider’s project weight and sum. PostgreSQL has 60% weight. Raw pair counts and weighted percentages answer different questions. One operation can trigger several failures, and two registry rows can describe one missing dependency. Avoid treating the pair count as an estimate of engineering effort.
 
 **PostgreSQL 17** contributes 7.445 percentage points of discovery shortfall. Its 17 gaps include 15 authoring or contract items and two runtime topics. **ClickHouse** has 15, all in the authoring or contract group. Neither has a scored generation failure. The [migration tests](../README.md#migration-evidence) establish compatibility for bounded sales fixtures. Unmodeled SQL and historical backfills remain outside that guarantee.
-
-## Options and impact
-
-| Approach | What it recovers | Main risk | Decision |
-|---|---|---|---|
-| A. Database catalog and migration replay alone | Persisted objects, types, declarations and actual constraints visible to the reader | Loses author decisions, runtime registrations and API contracts | Keep as the physical baseline |
-| B. Compose with approved DBAPI and application artifacts | Identity, operations, schemas, keys, bindings and validation links where supported by evidence | Stale contracts can be attached to a changed entity | **Implement first** with conflict checks |
-| C. Add provider adapters and independent behavior tests to B | External implementations, write policies, sparse semantics and historical checks | Requires provider access and separate writer tests | Add for the affected providers |
-| D. Copy an opaque snapshot of everything into vendor DSL | Can retain original supplied definitions | Cannot infer missing intent or prove enforcement. Makes review noisy. | Reserve for an actual vendor definition |
-
-**Sensitivity, not a rescore.** Keeping the original weights and denominators, if every W01–W08 failure could be supplied and verified, 431 pairs would be covered and a combined-input measure would reach 95.25%. Including W09–W11 brings that ceiling to 489 pairs and 97.49%. That is 15.09 percentage points of the current 17.60-point shortfall. These estimates assume complete inputs and successful verification. They do not improve the 82.40% catalog-only score. No baseline fit cells were changed.
 
 ## Repair plan
 
@@ -88,17 +77,10 @@ The first 11 rules account for 489 pairs. The remaining 62 concern implementatio
 
 **Rating policy.** Keep Not fit when the requirement is database-wide enforcement that cannot be emitted. If only API validation is required, generation may qualify for Fit via extension after a deployed validator and all writers have been checked. If the requirement concerns mutation behavior alone, assess the existing command DSL separately. Mark a DDL clause NA only if that specific requirement truly does not apply. Do not change a failed requirement to NA to increase the score.
 
-## Minimal specification and tooling changes
-
-- **Use existing syntax first.** Keep `extension` on a declaration for local DSL and `extensions.<kind>.<key>` at the root for named entities. Reuse `coverage`, `dependsOn`, `document.schema`, `validation.mode`, `via`, `actions`, `reads` and `writes`. No new root collection is needed.
-- **Clarify one reusable distinction.** Define the validation guarantee per API or per database. DBAPI 0.1.0 now provides optional `validation.scope: operation | database`. Without explicit scope, never infer universal enforcement from an external validator. Require a global `via` pointer and verify target type, placement, version and deployment. The existing structural checks alone cannot prove these guarantees.
-- **Strengthen tooling.** Add separate diagnostics for missing evidence, unsupported semantics and actual contradictions. The current [reader](../../../../tools/native.cjs) checks the extension envelope and certain targets. Add a check that a validator referenced through `via` is attached to the expected owner. A validator shared by several owners can remain independent with explicit references. For partial facts, issue a pointer-level report even if the global coverage status is partial.
-- **Keep three measurements.** Within discovery, label every source as catalog, supplied or unknown. Within generation, record the target as DDL, service configuration or operation. Report combined-input scenarios separately from catalog-only results and retain the original denominator for comparisons.
-
 ## Reproducible checks and limits
 
 [Experiment code](experiment.cjs) removed selected metadata, operation and contract fields from 13 normalized Orders examples. Reattaching the approved fields reproduced 13 documents exactly and restored 26 operations. The test checked 110 reference occurrences, mapping runtime parameter uses to their declarations. Removing one property from each inventory blocked all 13 merges. Removing saveOrder from each approved contract left every simulated physical projection identical. This demonstrates that more than one API can describe the same inventory. It is a synthetic split with a strict equality guard. It does not test live introspection, identity reconciliation across revisions or provider authorization.
 
 The [DynamoDB example](validator.yaml) is a partial DBAPI declaration. Its root validator targets the collection and is referenced through `via`. Ajv accepted one valid input and rejected missing, null and negative totals. It tested the decoded JSON contract only. No DynamoDB deployment or direct-write restriction was exercised.
 
-From this directory, run `python3 analyze.py` and `node experiment.cjs` with the DBAPI dependencies installed. The analysis checks provider weights, all 37 denominators per measure, failure sets, workbook totals and the prior pair register. [Machine-readable results](analysis.json) include the workbook digest, provider contributions and a test for every pair. The calculation reads the database-only sheets.
+Run `npm run test:analytics` from the repository root to verify the workbook and reproduce the discovery checks.

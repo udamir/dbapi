@@ -1,6 +1,6 @@
 # Database declaration inventory
 
-[Design and decisions](README.md) · [PostgreSQL JSONB](postgres.md) · [Structured data](inventory.json)
+[DBAPI specification](../SPEC.md) · [PostgreSQL JSONB](../examples/postgresql/schema.dbapi.yaml) · [Structured data](inventory.json)
 
 The baseline is every named option in the [2026 Stack Overflow database question](https://survey.stackoverflow.co/2026/technology/data/databases), excluding “Other”. Added Couchbase, CouchDB, HBase, OpenSearch, Qdrant, Milvus and TimescaleDB to cover distinct declaration patterns. This measures developer exposure. It does not rank production installations.
 

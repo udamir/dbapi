@@ -1,4 +1,4 @@
-// Plan a delta between two trusted, resolved Option D catalog exports.
+// Plan a delta between two trusted, resolved DBAPI catalog exports.
 // No SQL history, database connection or fixture data participates in planning.
 const fs = require('node:fs')
 const Y = require('yaml')

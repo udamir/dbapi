@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const {load,normalizeConstraints:expand,resolve}=require('./references.cjs')
 const fixture={
- dbapi:'0.4.0',tables:{'A/B':{properties:{
+ dbapi:'0.1.0',tables:{'A/B':{properties:{
   'a ~':{type:'text',constraints:{
    Named:{id:'unique-a',kind:'unique',name:'uq_a',deferrable:true,initially:'deferred',backingIndex:{name:'uq_idx'}},
    NN:{kind:'notNull'},Check:{kind:'check',expression:'length(a)>0'}},
@@ -40,8 +40,8 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dbapi-constraints-'))
 try{
  const write=(file,data)=>fs.writeFileSync(path.join(dir,file),JSON.stringify(data))
  write('table.json',fixture.tables['A/B'])
- write('entry.json',{dbapi:'0.4.0',tables:{'A/B':{include:'table.json'}}})
- write('client.json',{dbapi:'0.4.0'})
+ write('entry.json',{dbapi:'0.1.0',tables:{'A/B':{include:'table.json'}}})
+ write('client.json',{dbapi:'0.1.0'})
  const entry=load(path.join(dir,'entry.json'))
  assert.deepEqual(entry.lookup('#/tables/A~1B/constraints/Named'),t.constraints.Named)
  const client=load(path.join(dir,'client.json'))

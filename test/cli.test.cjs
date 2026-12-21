@@ -14,6 +14,17 @@ const dir = (t) => {
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 };
+test("all shipped declarations use the package format version", () => {
+  const { version } = require("../package.json");
+  const { parse } = require("yaml");
+  assert.equal(require("../dbapi.schema.json").properties.dbapi.const, version);
+  const files = fs.globSync(["examples/**/*.yaml", "poc/**/*.yaml", "analytics/**/*.yaml"]);
+  for (const file of files) {
+    const source = fs.readFileSync(file, "utf8");
+    if (/^dbapi:/m.test(source)) assert.equal(parse(source).dbapi, version, file);
+  }
+  assert.throws(() => validateDocument({ ...fromSql("CREATE TABLE t(id int)"), dbapi: "unsupported" }));
+});
 test("validate complete examples including split files and migration fixtures", () => {
   const files = fs.globSync(["examples/**/*dbapi.yaml", "poc/**/*dbapi.yaml"]);
   assert(files.length > 20);

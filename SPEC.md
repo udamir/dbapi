@@ -29,7 +29,7 @@ The example is complete for a small logical contract. A declaration intended for
 
 | Field | Cardinality | Meaning |
 |---|---|---|
-| `dbapi` | Required | Format version string, exactly `0.1.0` for this specification |
+| `dbapi` | Required | The format version is independent of the API revision. Use the string `0.1.0` for this specification |
 | `info` | Required | String `title` and string `version` identify the API revision. Optional `description`. |
 | `database` | Required | String `type`, `version` and `name` identify the dialect, engine version and physical database. Optional `defaultNamespace`, `catalog`, `encoding`, `collation`, `owner`, `comment`, `extension`. |
 | `coverage` | Optional | Declare the inventory boundary, completeness and visibility context. Omission means unknown. |
@@ -167,7 +167,7 @@ Shared `nullable` and `required` flags describe accepted values and presence. Ex
 
 A constraint may declare `validation`, `deferrable` and `initially`. Only a deferrable constraint may specify `initially: immediate` or `deferred`. A backing index created by the constraint uses a nested `backingIndex` descriptor. A previously independent index uses `backingIndex.index` pointing to that declaration. Do not emit both forms.
 
-#### Single-property shorthand (Option D)
+#### Single-property shorthand
 
 A direct property of a table, foreign table, collection, node type or edge type may own a named `constraints` map when the provider supports that rule. The owner-level form remains valid. The two forms may coexist. This shorthand changes only authoring. The canonical DBAPI 0.1.0 document and its pointer paths are unchanged.
 
@@ -267,17 +267,11 @@ extensions:
 
 A standalone index over multiple key patterns belongs under `extensions.searchIndexes` and lists each pattern in `dependsOn`. It has no single owner. A target must resolve to an individual declaration of an allowed kind. Collection maps, scalar values, DSL payloads and self-references are invalid targets. PostgreSQL security labels cannot target collations.
 
-An attached entity requires a `target` global pointer to its owning declaration. A standalone entity omits it. Resolve the target before generation and include it as an implicit dependency. Use `dependsOn` for other dependencies. A security label on a column can target `#/tables/Orders/properties/amount`. If two targets share a label name, use distinct keys within the group. When upgrading an earlier draft, rename inline `native` to `extension`, lift named entities to the root, set their targets and rewrite references. Preserve vendor payloads verbatim.
+An attached entity requires a `target` global pointer to its owning declaration. A standalone entity omits it. Resolve the target before generation and include it as an implicit dependency. Use `dependsOn` for other dependencies. A security label on a column can target `#/tables/Orders/properties/amount`. If two targets share a label name, use distinct keys within the group. Preserve vendor payloads verbatim.
 
 An extension embeds the same required `language` and `value` directly. Its value describes one complete resource. Optional common metadata is `id`, `name`, `namespace`, `catalog`, `description`, `comment`, `owner`, `dependsOn`, `actions` and `target`. The group supplies kind. Do not repeat `kind`, `handler`, `version`, `extension` or `Definition`. Allow the same key in distinct kinds. Extension keys identify declarations and never override the physical name in the DSL. Verify name and dependencies before generation.
 
 References use the full grouped path, such as `#/extensions/synonyms/OrderLookup`, `#/extensions/rules/Guard` or `./metrics.yaml#/extensions/timescaledb.hypertables/Events`. Escape each pointer token normally. Moving a declaration changes the pointer even with a stable ID. A grouped member may be supplied by a sole include directive before composition.
-
-### Upgrading from 0.4.0
-
-1. Preserve language and translate text or structured value to value. For bytes retain base64 and qualify the grammar. Record origin, encoding context and any source-only information before dropping wrappers. Refuse lossless conversion if the new grammar cannot recover intent or placement.
-2. Convert local options through a verified vendor grammar. Preserve the existing structured facts. Never copy arbitrary option bags into a fabricated DSL. Combine multiple fragments only when the vendor accepts the resulting expression.
-3. Map each objects entry through its provider kind registry, flatten its complete native body and rewrite all dependent pointers, including references in other documents. Do not guess pluralization or silently merge collisions. Verify before assigning 0.1.0. Historical 0.4.0 workbooks and PoCs keep their original syntax.
 
 ## Coverage and temporal tables
 
@@ -541,23 +535,6 @@ A reader must state what it can validate. A syntax-valid document may be incompl
 4. Infer dependencies from structured fields and understood expressions. Merge explicit pointers. Report unresolved dependencies, unsupported clauses and partial mappings at the nearest global declaration pointer. An unrecognized value must never disappear silently.
 5. Describe generated sequences, backing indexes and private storage under their owner. Ignore generated names only when the provider can prove ownership and the name has no independent public identity. Preserve other physical differences.
 6. Treat absence as removal only when both documents cover the same complete scope. A partial export gives no authority to remove unobserved objects. Differences in permissions, comments and settings remain reviewable even if column shapes match.
-
-### Upgrading from 0.3.0
-
-Replace a physical `nativeType` with `type`. For a `typeRef`, emit its pointer as `type` when the resolved physical declaration matches. Reject conflicting declarations. Preserve unrepresentable modifiers in the exact native expression and retain the dependency. Redirect pointers to removed fields. Never reinterpret an old logical `type` as a vendor spelling. Preserve application constraints in the corresponding contract and report missing physical information. Readers must reject legacy `nativeType` and `typeRef` fields in 0.1.0 descriptors.
-
-### Reading earlier Option D documents
-
-The format version is separate from the API revision. An implementation upgrading `0.2.0-option-d` must resolve the original semantics before assigning `0.1.0`.
-
-| Earlier representation | Current representation |
-|---|---|
-| `options.identity: always` | `generation: {kind: identity, mode: always}` plus any known sequence configuration. Do not invent missing sequence settings. |
-| `options.generation` and `options.expression` | `generation.kind: computed`, expression and stored or virtual mode. Preserve native distinctions. |
-| Enum labels in `options.order` | Resolve each label to an enum member and emit ordered global pointers in `order`. |
-| Constraint `options.validated` | Map a known boolean to `validation.state` of `validated` or `unvalidated`. An unknown state remains unresolved. |
-| `options.orderBy`, `partitionBy`, `primaryKey` | Use `layout` terms and `partitioning` when their meaning is established. Keep expressions opaque when necessary. |
-| `options.createSQL` or `options.definition` | Use `extension` with a verified grammar and unambiguous placement. A partial index expression cannot stand in for its full definition. |
 
 ## Operations
 
