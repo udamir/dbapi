@@ -81,7 +81,7 @@ for(const name of fs.readdirSync(path.join(db,'examples'))){
  for(const p of Object.values(entity.properties)){delete p.document;delete p.serialization}
  const result=compose(inventory,approved)
  assert.deepEqual(result.document,approved)
- assert.equal(result.document.coverage.status,'partial')
+ assert(!Object.hasOwn(result.document,'coverage'))
  assert.throws(()=>compose(inventory,alter(approved,x=>x.operations.findOrder.reads=['#/tables/Absent'])),/Unresolved/)
  opCount+=Object.keys(result.document.operations).length;restored++
  delete entity.properties[Object.keys(entity.properties)[0]]
@@ -117,7 +117,7 @@ console.log({validation,sparse,restored,opCount})
  const bad=alter(a,d=>d.operations.findOrder.command.statement='SELECT order_id FROM sales.unknown WHERE order_id = $1')
  assert.throws(()=>compose(bad,bad),/undeclared read target/)
  assert.throws(()=>compose(a,alter(a,d=>d.database.name='other')),/identity/)
- assert.throws(()=>compose(a,alter(a,d=>d.coverage.visibility='other')),/visibility/)
+
  const disabled=alter(a,d=>d.tables.Orders.actions=[])
  assert.throws(()=>compose(disabled,alter(a,d=>d.tables.Orders.actions=['delete'])),/Review/)
 }
@@ -130,7 +130,7 @@ for(const provider of ['postgresql','clickhouse']){
  })
  assert.deepEqual(compose(observed,approved).document,approved)
 }
-console.log('Verified supplied declarations, SQL references, visibility and both Flyway inventory joins')
+console.log('Verified supplied declarations, SQL references and both Flyway inventory joins')
 let inputs=0
 for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
  const approved=read('poc/operations/examples/'+f)

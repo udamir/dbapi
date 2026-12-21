@@ -38,9 +38,9 @@ export function projectDbApi(document,lookup){
   const external=lookup
   let origin=''
   lookup=p=>p.startsWith('#')&&!origin?refs.resolve(document,p):external?external(p.startsWith('#')?origin+p:p):refs.resolve(document,p)
-  if(document.dbapi!=='0.1.0'||!document.info?.version||!document.database?.type)throw Error('Expected DBAPI 0.1.0 with info and database')
+  if(document.dbapi!=='0.1.0'||!document.database?.type)throw Error('Expected DBAPI 0.1.0 with database')
   const defs=Object.create(null),targets=new Map(),names=new Map(),all=[]
-  for(const [g,map] of entries(omit(document,['dbapi','info','database','coverage','components','extensions'])).concat([['schemas',document.components?.schemas]])){
+  for(const [g,map] of entries(omit(document,['dbapi','info','database','components','extensions'])).concat([['schemas',document.components?.schemas]])){
     for(const [k,obj] of entries(map)){
       const id=g+'.'+(g!=='schemas'&&obj.id?'id-'+token(obj.id):'key-'+token(k))
       if(Object.hasOwn(defs,id))throw Error('Duplicate identity '+id)
@@ -299,8 +299,8 @@ export function projectDbApi(document,lookup){
   }
   const databaseRules=[]
   more(databaseRules,document.database)
-  defs['@database']={dbTitle:document.database.name,dbKind:'DATABASE',type:'object',properties:{},dbRules:databaseRules}
-  return {title:document.info.title,description:[document.database.type,document.database.version,document.info.description].filter(Boolean).join(' · '),type:'object',$defs:defs}
+  defs['@database']={dbTitle:document.database.name??document.database.type,dbKind:'DATABASE',type:'object',properties:{},dbRules:databaseRules}
+  return {title:document.info?.title??document.database.name??document.database.type,description:[document.database.type,document.database.version,document.info?.description].filter(Boolean).join(' · '),type:'object',$defs:defs}
 }
 
 // Illustrative examples only. Keep the exact provider spelling on the field.
@@ -346,10 +346,10 @@ export function profiles(files=[],generateExample){
       }
       if(Object.keys(example).length)entity.examples=[example]
     }
-    const version=document.info.version
+    const version=document.info?.version??basename(file)
     const first=Object.keys(projection.$defs).find(key=>/^(tables|keyPatterns|collections)\./.test(key))
     const entry=projection.$defs['tables.id-sales-orders']?'tables.id-sales-orders':first
-    return {entry,doc:{version,projection,raw},yaml:YAML.stringify(document),source:basename(file),comment:document.info.title,author:'DBAPI'}
+    return {entry,doc:{version,projection,raw},yaml:YAML.stringify(document),source:basename(file),comment:document.info?.title??document.database.name??document.database.type,author:'DBAPI'}
   }
   if(files.length){
     groups.custom=files.map(file=>({...read(file),family:'Local documents',label:'Local history'}))

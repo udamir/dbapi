@@ -7,6 +7,11 @@ const literal=new Set(['literal','schema','components','command','examples','set
 function expression(x,path,extension=false){
  assert(map(x)&&Object.hasOwn(x,'value')&&typeof x.language==='string'&&x.language.trim(),path+' requires language and value')
  for(const k of Object.keys(x))assert(['language','value'].includes(k)||(extension&&meta.has(k)),path+' unexpected '+k)
+ if(!extension&&/sql$/i.test(x.language)){
+   assert(typeof x.value==='string',path+' requires SQL text')
+   const start=x.value.replace(/^(?:\s+|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)+/,'')
+   assert(!/^(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|ATTACH|DETACH)\s/i.test(start),path+' expects vendor clauses only, not standalone DDL')
+ }
  if(x.language.endsWith('+base64'))assert(typeof x.value==='string'&&Buffer.from(x.value,'base64').toString('base64')===x.value,path+' invalid base64')
 }
 function inspect(doc,{include,visit,lookup}={}){
@@ -53,7 +58,7 @@ function inspect(doc,{include,visit,lookup}={}){
       const parts=decodeURIComponent(obj.target.split('#/').pop()).split('/')
       const [root]=parts
       const start=root==='extensions'?3:root==='database'?1:2
-      assert(!['info','coverage','components','dbapi'].includes(root)&&parts.length>=start&&(parts.length-start)%2===0&&parts.every(Boolean),address+' expected declaration target')
+      assert(!['info','components','dbapi'].includes(root)&&parts.length>=start&&(parts.length-start)%2===0&&parts.every(Boolean),address+' expected declaration target')
       for(let i=start;i<parts.length;i+=2)assert(maps.has(parts[i]),address+' invalid target member')
       if(kind==='columnMasks')assert(root==='tables'&&parts[2]==='properties'&&parts.length===4,address+' expected column')
       if(['projections','rules','statistics'].includes(kind))assert(['tables','views','materializedViews','foreignTables'].includes(root)&&parts.length===2,address+' expected relation')
@@ -81,7 +86,7 @@ function inspect(doc,{include,visit,lookup}={}){
  for(const [group,v] of Object.entries(doc)){
   if(group==='extensions')walk({extensions:v},'#')
   else if(group==='database')walk(v,'#/database')
-  else if(!['info','components','coverage','dbapi'].includes(group)&&map(v))members(v,'#/'+group)
+  else if(!['info','components','dbapi'].includes(group)&&map(v))members(v,'#/'+group)
  }
 }
 module.exports={inspect}

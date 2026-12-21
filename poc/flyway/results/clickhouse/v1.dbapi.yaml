@@ -36,6 +36,27 @@ tables:
           mode: stored
           expression: total * 0.2
     actions: []
+    extension:
+      language: sql
+      value: SETTINGS index_granularity = 4096
+    storage:
+      extension:
+        language: sql
+        value: ENGINE = MergeTree
+    partitioning:
+      method: expression
+      expression: toYYYYMM(created)
+    layout:
+      orderBy:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+      primaryKey:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+    lifecycle:
+      expiry:
+        expression: created + toIntervalDay(365)
+        action: delete
     keys:
       sorting:
         purpose: layout
@@ -69,31 +90,6 @@ tables:
       - "#/tables/orders/properties/memo"
       - "#/tables/orders/properties/tags"
       - "#/tables/orders/properties/tax"
-    layout:
-      orderBy:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
-      primaryKey:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
-    partitioning:
-      method: expression
-      expression: toYYYYMM(created)
-    lifecycle:
-      expiry:
-        expression: created + toIntervalDay(365)
-        action: delete
-    storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 4096
 namespaces:
   sales:
     name: sales
-coverage:
-  status: partial
-  scope: sales
-  visibility: catalogReader

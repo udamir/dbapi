@@ -40,6 +40,27 @@ tables:
         default:
           expression: "'{}'"
     actions: []
+    extension:
+      language: sql
+      value: SETTINGS index_granularity = 4096
+    storage:
+      extension:
+        language: sql
+        value: ENGINE = MergeTree
+    partitioning:
+      method: expression
+      expression: toYYYYMM(created)
+    layout:
+      orderBy:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+      primaryKey:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+    lifecycle:
+      expiry:
+        expression: created + toIntervalDay(365)
+        action: delete
     keys:
       sorting:
         purpose: layout
@@ -74,27 +95,6 @@ tables:
       - "#/tables/orders/properties/tags"
       - "#/tables/orders/properties/tax"
       - "#/tables/orders/properties/payload"
-    layout:
-      orderBy:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
-      primaryKey:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
-    partitioning:
-      method: expression
-      expression: toYYYYMM(created)
-    lifecycle:
-      expiry:
-        expression: created + toIntervalDay(365)
-        action: delete
-    storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 4096
 views:
   paid:
     name: paid
@@ -122,22 +122,24 @@ materializedViews:
         type: Decimal(38, 2)
     actions: []
     query: SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id
+    extension:
+      language: sql
+      value: SETTINGS index_granularity = 8192
+    materialization:
+      refresh: onInsert
+      storage:
+        mode: owned
+        layout:
+          orderBy:
+            - field: "#/materializedViews/totals/properties/customer_id"
+        extension:
+          language: sql
+          value: ENGINE = SummingMergeTree
     dependsOn:
       - "#/tables/orders"
     propertyOrder:
       - "#/materializedViews/totals/properties/customer_id"
       - "#/materializedViews/totals/properties/amount"
-    materialization:
-      refresh: onInsert
-      storage:
-        mode: owned
-        extension:
-          language: sql
-          value: ENGINE = SummingMergeTree ORDER BY customer_id SETTINGS index_granularity = 8192
 namespaces:
   sales:
     name: sales
-coverage:
-  status: partial
-  scope: sales
-  visibility: catalogReader

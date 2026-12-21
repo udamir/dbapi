@@ -40,6 +40,27 @@ tables:
         default:
           expression: "'{}'"
     actions: []
+    extension:
+      language: sql
+      value: SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
+    storage:
+      extension:
+        language: sql
+        value: ENGINE = MergeTree
+    partitioning:
+      method: expression
+      expression: toYYYYMM(created)
+    layout:
+      orderBy:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+      primaryKey:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+    lifecycle:
+      expiry:
+        expression: created + toIntervalDay(365)
+        action: delete
     keys:
       sorting:
         purpose: layout
@@ -63,16 +84,6 @@ tables:
           language: sql
           value: GRANULARITY 4
         purpose: skipping
-    storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
-    partitioning:
-      method: expression
-      expression: toYYYYMM(created)
-    extension:
-      language: sql
-      value: CREATE TABLE sales.orders (`id` UInt64, `created` DateTime('UTC'), `customer_id` UInt64, `state` LowCardinality(String) DEFAULT 'draft', `total` Decimal(12, 2), `note` Nullable(String), `tags` Array(String), `tax` Decimal(12, 2) MATERIALIZED total * 0.2, `payload` String DEFAULT '{}', INDEX by_customer customer_id TYPE minmax GRANULARITY 4, CONSTRAINT positive CHECK total >= 0) ENGINE = MergeTree PARTITION BY toYYYYMM(created) ORDER BY (customer_id, id) TTL created + toIntervalDay(365) SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
 views:
   paid:
     name: paid
@@ -97,12 +108,18 @@ materializedViews:
         type: Decimal(38, 2)
     actions: []
     query: SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id
-    dependsOn:
-      - "#/tables/orders"
     extension:
       language: sql
-      value: CREATE MATERIALIZED VIEW sales.totals (`customer_id` UInt64, `amount` Decimal(38, 2)) ENGINE = SummingMergeTree ORDER BY customer_id SETTINGS index_granularity = 8192, auto_statistics_types = '', default_compression_codec = 'LZ4' AS SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id
-coverage:
-  status: complete
-  scope: sales.orders.properties
-  visibility: fixtureOwner
+      value: SETTINGS index_granularity = 8192, auto_statistics_types = '', default_compression_codec = 'LZ4'
+    materialization:
+      refresh: onInsert
+      storage:
+        mode: owned
+        layout:
+          orderBy:
+            - field: "#/materializedViews/totals/properties/customer_id"
+        extension:
+          language: sql
+          value: ENGINE = SummingMergeTree
+    dependsOn:
+      - "#/tables/orders"

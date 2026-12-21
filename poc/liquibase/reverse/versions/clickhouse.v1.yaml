@@ -38,6 +38,27 @@ tables:
           mode: stored
           expression: total * 0.2
     actions: []
+    extension:
+      language: sql
+      value: SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
+    storage:
+      extension:
+        language: sql
+        value: ENGINE = MergeTree
+    partitioning:
+      method: expression
+      expression: toYYYYMM(created)
+    layout:
+      orderBy:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+      primaryKey:
+        - field: "#/tables/orders/properties/customer_id"
+        - field: "#/tables/orders/properties/id"
+    lifecycle:
+      expiry:
+        expression: created + toIntervalDay(365)
+        action: delete
     keys:
       sorting:
         purpose: layout
@@ -61,17 +82,3 @@ tables:
           language: sql
           value: GRANULARITY 4
         purpose: skipping
-    storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
-    partitioning:
-      method: expression
-      expression: toYYYYMM(created)
-    extension:
-      language: sql
-      value: CREATE TABLE sales.orders (`id` UInt64, `created` DateTime('UTC'), `customer_id` UInt64, `state` LowCardinality(String) DEFAULT 'draft', `total` Decimal(12, 2), `memo` Nullable(String), `obsolete` UInt8, `tags` Array(String), `tax` Decimal(12, 2) MATERIALIZED total * 0.2, INDEX by_customer customer_id TYPE minmax GRANULARITY 4, CONSTRAINT positive CHECK total >= 0) ENGINE = MergeTree PARTITION BY toYYYYMM(created) ORDER BY (customer_id, id) TTL created + toIntervalDay(365) SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
-coverage:
-  status: complete
-  scope: sales.orders.properties
-  visibility: fixtureOwner

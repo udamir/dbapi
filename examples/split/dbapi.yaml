@@ -82,7 +82,3 @@ operations:
     include: ./operations/saveOrder.yaml
   findOrder:
     include: ./operations/findOrder.yaml
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

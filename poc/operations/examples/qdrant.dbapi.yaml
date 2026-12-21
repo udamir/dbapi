@@ -6,10 +6,6 @@ database:
   type: qdrant
   version: "1"
   name: app
-coverage:
-  status: partial
-  scope: operations
-  visibility: application
 collections:
   Orders:
     name: orders

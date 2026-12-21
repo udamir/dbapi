@@ -30,9 +30,8 @@ The example is complete for a small logical contract. A declaration intended for
 | Field | Cardinality | Meaning |
 |---|---|---|
 | `dbapi` | Required | The format version is independent of the API revision. Use the string `0.1.0` for this specification |
-| `info` | Required | String `title` and string `version` identify the API revision. Optional `description`. |
-| `database` | Required | String `type`, `version` and `name` identify the dialect, engine version and physical database. Optional `defaultNamespace`, `catalog`, `encoding`, `collation`, `owner`, `comment`, `extension`. |
-| `coverage` | Optional | Declare the inventory boundary, completeness and visibility context. Omission means unknown. |
+| `info` | Optional | Supply `title` and `version` together for an identified API revision. Omit this block when importing SQL without release metadata. Optional `description`. |
+| `database` | Required | Require `type` for the dialect. Supply `version` and `name` only when the engine version and physical database name are known. Optional `defaultNamespace`, `catalog`, `encoding`, `collation`, `owner`, `comment`, `extension`. |
 | Entity collections | Optional | Maps of declaration keys to declarations. Use only the collections in scope. |
 | `extensions` | Optional | Maps of plural kind to declaration maps. The database supplies the default vendor. |
 | `components.schemas` | Optional | Named JSON Schemas. Declare the schema dialect with `$schema` when needed. |
@@ -53,7 +52,7 @@ These rules apply recursively to named entities and members. A member can be add
 | `owner` | Role pointer. An external principal without a declaration may be represented by an explicit `{principal: "name"}` value. |
 | `dependsOn` | Array of global pointers to prerequisites, including nested members. Combine with dependencies inferred from other fields. |
 | `actions` | Explicitly enabled application actions such as `read` or `create`. Omitted or empty enables none. These do not grant database privileges. |
-| `extension` | Optional exact definition or fragment under the [native preservation rules](#native-definitions). |
+| `extension` | Optional vendor-specific fragment under the [native preservation rules](#native-definitions). |
 
 All references in DBAPI fields are global URI JSON Pointers, including references inside ordered lists. Use `"#/tables/Orders/properties/id"` within the document or `"./types.yaml#/enums/Status"` across files. Quote fragments in YAML. Identifiers inside SQL, vendor payloads and JSON Schema follow their own languages. The [reference rules](#reference-format) also apply to runtime bindings.
 
@@ -158,7 +157,7 @@ Shared `nullable` and `required` flags describe accepted values and presence. Ex
 
 | Kind | Definition |
 |---|---|
-| `primaryKey`, `unique` | Ordered nonempty `fields`. Optional `nullsNotDistinct`, `include` and `backingIndex`. A primary key requires non-null fields unless the provider explicitly supports nullable keys. In SQLite, an ordinary rowid table may use `nullable: true` on a non-INTEGER primary key. Exclude STRICT and WITHOUT ROWID tables. Keep unusual cases in exact table SQL. |
+| `primaryKey`, `unique` | Ordered nonempty `fields`. Optional `nullsNotDistinct`, `include` and `backingIndex`. A primary key requires non-null fields unless the provider explicitly supports nullable keys. In SQLite, an ordinary rowid table may use `nullable: true` on a non-INTEGER primary key. Exclude STRICT and WITHOUT ROWID tables. Keep vendor-only clauses on their owning declaration. |
 | `foreignKey` | Ordered local `fields`, `references.table`, matching ordered `references.fields`, `match` (`simple`, `full`, `partial`), `onDelete`, `onUpdate`. Actions are `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL`, `SET DEFAULT`. Use `deleteFields` for a supported subset. |
 | `check` | Required `expression`. Optional `fields` names the participating properties by pointer. A table-level constant expression needs no fields. |
 | `exclusion` | Ordered `terms` with an operator per term, method and optional `where`. |
@@ -213,8 +212,8 @@ An index may declare `method`, `purpose`, `unique`, `nullsNotDistinct`, `include
 
 | Entity | Contract |
 |---|---|
-| View | Require `query` or a complete native definition. Preserve `properties`, `propertyOrder`, `dependsOn`, `security` (`invoker` or `definer`), `checkOption`, `extension` and any owned triggers, rules or indexes. Do not strengthen inferred result nullability without evidence. |
-| Materialized view | Add `materialization.refresh` (`manual`, `onInsert`, `scheduled` or `onCommit`), optional `schedule` and `storage.mode` (`owned` or `external`). Use `storage.target` for a separately declared target table. Owned storage has its own layout, indexes and options. Preserve persistent population policy if supported. Never infer historical coverage from a populated view. |
+| View | Require `query`. Preserve `properties`, `propertyOrder`, `dependsOn`, `security` (`invoker` or `definer`), `checkOption`, `extension` and any owned triggers, rules or indexes. Do not strengthen inferred result nullability without evidence. |
+| Materialized view | Add `materialization.refresh` (`manual`, `onInsert`, `scheduled` or `onCommit`), optional `schedule` and `storage.mode` (`owned` or `external`). Use `storage.target` for a separately declared target table. Owned storage has its own layout, indexes and options. Preserve persistent population policy if supported. Never infer historical data from a populated view. |
 | Function or procedure | Declare `language`, named `parameters`, `parameterOrder`, `body` or external implementation, `security`, `volatility`, `nullInput`, `parallel`, `settings` and applicable options. Each argument has a type descriptor, `mode` (`in`, `out`, `inout`, `variadic`) and optional default. Preserve unnamed argument positions with declaration keys. A function declares `returns` with a scalar descriptor or named output properties and `cardinality`. Distinguish overloads by physical namespace, name and ordered input signature. |
 | Aggregate | Preserve ordered input descriptors, `stateType`, `initial`, `accumulate`, optional `combine`, `finalize` and return descriptor. Function-valued fields are pointers. |
 | Trigger | Under its owning table or view specify `timing`, `events`, `level`, optional `fields`, `when`, `arguments`, `state` and `function` pointer or `body`. Preserve ordering and transition-row aliases in `extension`. |
@@ -239,7 +238,21 @@ properties:
         TTL created_at + INTERVAL 30 DAY
 ```
 
-The provider profile defines the grammar for the database type, version, owner position and language. Multiple clauses for one position use one valid vendor expression. Never concatenate clauses across grammar positions. If disjoint clauses cannot be represented locally, use a complete native definition at the nearest enclosing entity and verify any common projections against it. A provider must distinguish complete definitions from fragments unambiguously by context and syntax. Block generation on ambiguity, conflict or unknown grammar. Emit each fact once.
+The provider profile defines the grammar for the database type, version, owner position and language. Multiple clauses for one position use one valid vendor expression. Never concatenate clauses across grammar positions. Inline `extension` MUST contain only vendor-specific clauses that have no equivalent structured field. Never copy a standalone DDL statement, its owner definition, or a structured fact into this payload. If a necessary clause cannot be represented, report the missing clause in diagnostics and block exact generation. Only a separate vendor resource under root `extensions` can carry its own complete definition.
+
+For example, PostgreSQL `buyer_idx` keeps the predicate in `where` and the operator class on the key. The generator constructs the index statement from these fields.
+
+```yaml
+indexes:
+  buyer_idx:
+    method: btree
+    keys:
+      - expression: "(payload #>> '{buyer,id}'::text[])"
+        extension: { language: sql, value: text_ops }
+    where: "(status = 'paid'::sales.status)"
+```
+
+For a ClickHouse materialized view, declare the SELECT in `query`, the ordering in `materialization.storage.layout.orderBy`, the engine in `materialization.storage.extension` and vendor settings in the view's `extension`.
 
 - A text language such as SQL uses a string. A document language such as JSON accepts its actual native value, including maps, ordered lists, false, null and empty strings where legal. Check presence of the value key independently of truthiness.
 - Preserve exact source text when decoding would lose precision, duplicates or order. For binary payloads use a registered language ending in `+base64` with a canonical base64 string as value. The prefix identifies the underlying grammar, for example `bson+base64`.
@@ -273,13 +286,7 @@ An extension embeds the same required `language` and `value` directly. Its value
 
 References use the full grouped path, such as `#/extensions/synonyms/OrderLookup`, `#/extensions/rules/Guard` or `./metrics.yaml#/extensions/timescaledb.hypertables/Events`. Escape each pointer token normally. Moving a declaration changes the pointer even with a stable ID. A grouped member may be supplied by a sole include directive before composition.
 
-## Coverage and temporal tables
-
-`coverage.status` is `complete`, `partial` or `unknown`. `scope` identifies the inventoried objects. `visibility` identifies the comparable catalog visibility context without credentials. A claim of completeness applies only inside that scope. Block removals unless both snapshots cover the affected path completely under equivalent visibility and database identity. Require separate authorization for destructive changes. An application contract or observed document sample cannot establish database enforcement. Report unknown facts outside the declaration and withhold verification.
-
-```yaml
-coverage: {status: partial, scope: sales, visibility: catalogReader}
-```
+## Temporal tables
 
 A table with `temporal.mode: systemVersioned` keeps database-managed row history. Optional `period` gives the distinct local start and end properties in order. Optional `history` points to a separate table. Both imply dependencies. Preserve vendor period syntax, generated columns and retention in the relevant inline expressions. History rows require independent evidence.
 
@@ -299,7 +306,7 @@ tables:
 
 ### Discovery from approved declarations
 
-Discovery may compose an inventory with another reviewed DBAPI revision. Match stable identity and unchanged keys inside the same physical scope. Require explicit reconciliation for a move, an inferred rename, a changed type, changed authorization or conflicting evidence. Preserve inventory visibility and all known physical facts. The exporter supplies the format version. API release metadata, operations, parameter slots, schemas, wire codecs and explicit action allowlists belong to the approved revision. Resolve global pointers after expansion and verify declared dependencies against parsed commands where possible. Never infer authorization from a grant, a query log or an observed key.
+Discovery may compose an inventory with another reviewed DBAPI revision. Match stable identity and unchanged keys inside the same physical scope. Require explicit reconciliation for a move, an inferred rename, a changed type, changed authorization or conflicting evidence. Preserve known physical facts. Verify inventory boundaries independently before planning removals. The exporter supplies the format version. API release metadata, operations, parameter slots, schemas, wire codecs and explicit action allowlists belong to the approved revision. Resolve global pointers after expansion and verify declared dependencies against parsed commands where possible. Never infer authorization from a grant, a query log or an observed key.
 
 Require independent evidence for external implementations, registration, key templates, expiry and dynamic properties. Keep open schemas open. Unknown information stays unresolved in inspection diagnostics. A missing fact in a partial export has no removal authority. Do not treat live listeners, row contents or historical population as DDL. Keep the same DBAPI document structure for every source and revision. See the combined discovery and operation migration examples in `poc/operations/README.md`.
 
@@ -311,7 +318,6 @@ These are self-contained DBAPI documents. They show how to declare a bounded set
 
 ```yaml
 dbapi: 0.1.0
-coverage: {status: partial, scope: sales, visibility: catalogReader}
 info: {title: Sales, version: "2.1.0"}
 database: {type: postgresql, version: "17", name: trading, defaultNamespace: sales}
 namespaces:
@@ -444,7 +450,6 @@ The check proves only that the JSONB value is an object. The index can extract a
 
 ```yaml
 dbapi: 0.1.0
-coverage: {status: partial, scope: sales, visibility: catalogReader}
 info: {title: Event totals, version: "1.3.0"}
 database: {type: clickhouse, version: "26.11", name: sales, defaultNamespace: sales}
 tables:
@@ -514,7 +519,7 @@ materializedViews:
         extension: {language: sql, value: ENGINE = SummingMergeTree}
 ```
 
-This example assumes the engine already has a storage policy named `hot_cold` with a `cold` volume. The primary key is a physical layout attribute. The declaration makes no uniqueness, historical coverage or automatic expiration guarantee for the separate aggregate storage.
+This example assumes the engine already has a storage policy named `hot_cold` with a `cold` volume. The primary key is a physical layout attribute. The declaration makes no uniqueness, historical data or automatic expiration guarantee for the separate aggregate storage.
 
 ## Conformance
 
@@ -524,7 +529,7 @@ A reader must state what it can validate. A syntax-valid document may be incompl
 |---|---|
 | Structural | Recognized format version, required header, unique keys, well-typed fields, valid alternatives and explicit value order where required. |
 | Referential | All declared references resolve to the right kinds and scopes. Reject duplicate stable IDs, wrong owners, mismatched foreign-key arity and inconsistent ordering lists. Distinguish legal mutual references from cycles in composition or partition ancestry. |
-| Physical | For every in-scope member, the native type, ordered layout, effective defaults, validation, ownership and engine settings relevant to recreation are represented by common fields, pinned provider defaults or complete native definitions. Unknown values block a physical completeness claim. |
+| Physical | For every in-scope member, the native type, ordered layout, effective defaults, validation, ownership and engine settings relevant to recreation are represented by common fields, pinned provider defaults or vendor-specific clauses and resources. Unknown values block a physical completeness claim. |
 | Verified | Compare an independent inventory of the intended scope with the reproduced catalog, including owned objects and opaque definitions. Verify declared behavioral guarantees where applicable. Round-tripping through the same incomplete reader is insufficient evidence. |
 
 ### Comparison and preservation

@@ -1,9 +1,5 @@
 const assert=require('node:assert/strict')
 const {parse}=require('pgsql-ast-parser')
-const equal=require('node:util').isDeepStrictEqual
-function comparable(a,b){
- return !!(a.coverage?.status==='complete'&&a.coverage.scope&&a.coverage.visibility&&equal(a.coverage,b.coverage)&&equal(a.database,b.database))
-}
 function checkLocal(expression,field){
  const seen=new Set()
  function visit(v){
@@ -18,12 +14,9 @@ function checkLocal(expression,field){
 function sqliteKey(doc,table,field){
  if(doc.database?.type!=='sqlite'||/^integer$/i.test(field.type||''))return false
  // Unknown table options cannot establish the rowid exception.
- const ext=table.extension
- return !ext||(ext.language==='sql'&&typeof ext.value==='string'&&/^CREATE\s+TABLE\b[^;]+\)\s*;?\s*$/i.test(ext.value)&&!/(STRICT|WITHOUT\s+ROWID)/i.test(ext.value))
+ return !table.extension
 }
 function validate(doc,lookup){
- const c=doc.coverage
- if(c!==undefined)assert(c&&['complete','partial','unknown'].includes(c.status)&&['scope','visibility'].every(k=>typeof c[k]==='string'&&c[k].trim()),'Invalid coverage')
  for(const [k,t] of Object.entries(doc.tables||{})){
   if(t.temporal===undefined)continue
   const {mode,period,history}=t.temporal
@@ -36,4 +29,4 @@ function validate(doc,lookup){
   if(history!==undefined)assert(typeof history==='string'&&/^[^#]*#\/tables\/[^/]+$/.test(history)&&lookup(history)!==t,'Invalid history table')
  }
 }
-module.exports={comparable,checkLocal,sqliteKey,validate}
+module.exports={checkLocal,sqliteKey,validate}

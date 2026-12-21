@@ -6,10 +6,6 @@ database:
   type: influxdb3
   version: "3"
   name: app
-coverage:
-  status: partial
-  scope: operations
-  visibility: application
 tables:
   Samples:
     name: samples

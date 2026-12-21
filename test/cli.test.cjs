@@ -85,3 +85,50 @@ test("Flyway versions sort numerically and duplicates fail closed", (t) => {
   write("V2_0__another", "CREATE TABLE u (id bigint)");
   assert.throws(() => flywaySql(folder), /Duplicate/);
 });
+test("ClickHouse table layout stays editable separately from vendor clauses", () => {
+  const doc = fromSql("CREATE TABLE t (id UInt64, ts DateTime) ENGINE = MergeTree PARTITION BY toYYYYMM(ts) ORDER BY id TTL ts + INTERVAL 1 DAY SETTINGS index_granularity = 4096", "clickhouse");
+  const t = doc.tables.t;
+  assert.equal(t.storage.extension.value, "ENGINE = MergeTree");
+  assert.equal(t.extension.value, "SETTINGS index_granularity = 4096");
+  assert.equal(t.layout.orderBy[0].field, "#/tables/t/properties/id");
+  assert.deepEqual(fromSql(toSql(doc), "clickhouse"), doc);
+  t.layout.orderBy[0].field = "#/tables/t/properties/ts";
+  assert.match(toSql(doc), /ORDER BY ts/);
+});
+test("PostgreSQL index extensions contain only the operator class", () => {
+  const doc = fromSql(`CREATE TABLE orders (payload jsonb, status text);
+    CREATE INDEX buyer_idx ON orders USING btree (((payload #>> '{buyer,id}'::text[])) text_ops)
+    WHERE status = 'paid'`);
+  const idx = doc.tables.orders.indexes.buyer_idx;
+  assert.equal(idx.extension, undefined);
+  assert.deepEqual(idx.keys[0].extension, { language: "sql", value: "text_ops" });
+  assert.deepEqual(fromSql(toSql(doc)), doc);
+  idx.where = "status = 'draft'";
+  assert.match(toSql(doc), /text_ops\) WHERE status = 'draft';/);
+});
+test("SQL imports omit unknown metadata and report scope separately", () => {
+  const result = cli("from-sql", "postgresql", "docs/samples/postgresql.sql", "--json");
+  assert.equal(result.status, 0, result.stderr);
+  const doc = JSON.parse(result.stdout);
+  assert.deepEqual(doc.database, { type: "postgresql" });
+  assert(!("info" in doc) && !("coverage" in doc));
+  assert.deepEqual(JSON.parse(result.stderr).coverage, {
+    status: "partial", scope: "input DDL", visibility: "static",
+  });
+  assert.throws(() => validateDocument({ ...doc, coverage: { status: "partial" } }));
+  const info = { title: "Orders", version: "2.0" };
+  const named = fromSql("CREATE TABLE t(id int)", "postgresql", { name: "sales", version: "17", info });
+  assert.deepEqual(validateDocument(named).database, { type: "postgresql", name: "sales", version: "17" });
+  assert.deepEqual(named.info, info);
+});
+test("SQL quotes only identifiers that need protection", () => {
+  const pg = fromSql('CREATE TABLE "shop"."orders" ("id" int, "MixedCase" text, "select" text, "a""b" text, "two words" text)');
+  const sql = toSql(pg);
+  assert.match(sql, /CREATE TABLE shop.orders \(\s+id int/);
+  assert.match(sql, /"MixedCase" text/);
+  assert.match(sql, /"select" text/);
+  assert.deepEqual(fromSql(sql), pg);
+  const ch = fromSql('CREATE TABLE events ("EventID" UInt64, "two words" String) ENGINE = MergeTree ORDER BY EventID', "clickhouse");
+  assert.match(toSql(ch), /EventID UInt64,\s+"two words" String/);
+  assert.deepEqual(fromSql(toSql(ch), "clickhouse"), ch);
+});

@@ -28,7 +28,7 @@ The before and after documents use the same DBAPI format, `0.1.0`. Their applica
 | Both create paid | Query text and table dependencies | PG paid total was 30. CH returned both paid rows. |
 | CH drop obsolete | Explicit fixture-only approval for `#/tables/orders/properties/obsolete` | Without this approval the generator refuses to emit a changelog. |
 | CH add payload | Native String and default expression | Old row reads `{}`. This is a string, with no proved JSON contract. |
-| CH totals | Materialized view CREATE from the target extension | SummingMergeTree definition matched. Historical rows required separate treatment. |
+| CH totals | Query and storage layout with engine and settings clauses | SummingMergeTree definition matched. Historical rows required separate treatment. |
 
 The generator takes DBAPI documents only, plus reviewed rename pairs and approved drop pointers. It builds provider-specific SQL inside Liquibase YAML changesets. It does not read the original migrations. The fixture builder and verifier use the original SQL separately to obtain the starting database and the reference outcome.
 
@@ -48,7 +48,7 @@ The generator takes DBAPI documents only, plus reviewed rename pairs and approve
 | Data transformations | No inferred casts, business defaults, data cleanup or backfills | Explicit transition instructions keyed by source and destination pointers. Include verification queries and retry rules. |
 | Unsupported DDL | Blocks table creation or removal, type changes, modified constraints, enum changes, existing index edits and view replacement | Add dependency ordering and per-engine transition rules with preflight checks. |
 | Ambiguous or destructive changes | Duplicate IDs, ambiguous shape matches and unapproved drops block output | Bind approvals to baseline and target digests before deployment. Review name reuse and physical collisions. |
-| Native escape hatches | CH totals needs the target native DDL. CH table CREATE text can also change alongside column edits. | Model target storage and refresh semantics. Compare native settings during replay. Never assume every simultaneous native change was emitted. |
+| ClickHouse storage | The totals view uses structured ordering and query fields with engine and settings fragments. | Replay against a fresh target and verify any required historical backfill separately. |
 | Schema blind spots | The forward extractor does not enumerate every role, routine, policy, trigger, partition or distributed object | Inventory scope independently and gate publication on unclassified objects. |
 | API-only changes | Actions and unsupported collections are blocked. Input metadata, view output declarations and type annotations may have no SQL translation. | Review the API contract separately. Report unresolved differences even when SQL succeeds. |
 | Execution | Offline Liquibase renders SQL. Embedded PGlite and chDB execute the batches. | Verify real JDBC updates, locks, failure recovery, online index creation, replication and transaction boundaries on target versions. |
@@ -76,7 +76,7 @@ cd poc/liquibase/reverse
 node generate.cjs versions/postgresql.v1.yaml versions/postgresql.v2.yaml \
   '#/tables/orders/properties/memo->#/tables/orders/properties/note' > pg.delta.yaml 2> pg.review.json
 node generate.cjs versions/clickhouse.v1.yaml versions/clickhouse.v2.yaml \
-  '#/tables/orders/properties/memo->#/tables/orders/properties/note' '#/tables/orders/properties/obsolete' > ch.delta.yaml 2> ch.review.json
+  '#/tables/orders/properties/memo->#/tables/orders/properties/note' '--verified-scope=#/tables/orders/properties' '#/tables/orders/properties/obsolete' > ch.delta.yaml 2> ch.review.json
 ```
 
 Use only trusted, resolved, single-namespace catalog exports from this profile. Native expressions and DDL are executable input. Exit 2 indicates a blocked plan with no changelog on stdout. Invalid inputs can also raise errors. Check the process status before using redirected files. The approved pointer above applies only to the disposable fixture. For a new pair, replay independently against a copy of the exact baseline and compare it with the intended target before deployment.
@@ -86,6 +86,6 @@ Use only trusted, resolved, single-namespace catalog exports from this profile. 
 
 Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
 
-A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal also needs matching complete coverage of the column set and an approved pointer. Isolated reverse fixtures declare completeness only for sales.orders.properties. Normal discovery stays partial. Never promote partial coverage to complete without independently checking the inventory.
+A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal requires a verified inventory of both revisions and separate approval for the specific column. Pass `--verified-scope=#/tables/orders/properties` only after independently verifying both lists for the same database and visibility context.
 
 The ClickHouse materialized view accumulates new inserts. Its creation does not reconstruct historical rows. Verify population independently. The detailed ClickHouse schema in examples requires a configured hot_cold storage policy with a cold volume. The portable migration fixture uses the local default storage environment.

@@ -93,7 +93,7 @@ async function check(db){
   const ids=Y.parse(read('migrations/'+db+'.yaml')).databaseChangeLog.map(x=>x.changeSet.id)
   assert.deepEqual([...upgrade.matchAll(/^-- Changeset .*?::(.*?)::dbapi$/gm)].map(m=>m[1]),ids)
   const expected=await catalog(db,target), actual=await catalog(db,base+upgrade)
-  const project=c=>({...convert(db,c).doc,coverage:v2.coverage})
+  const project=c=>convert(db,c).doc
   const reconstructed=project(actual)
   const report={changesets:ids.length,
     rawDifferencePaths:diff(expected,actual).map(x=>x.path),

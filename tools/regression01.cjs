@@ -28,9 +28,12 @@ assert.match(generate(test(ch,d=>d.tables.Events.properties.comment.type='LowCar
 assert.throws(()=>generate(test(ch,d=>d.tables.Events.properties.comment.type='Array(Nullable(String))')))
 const versions=['v1','v2'].map(v=>read('poc/liquibase/reverse/versions/clickhouse.'+v+'.yaml'))
 const approvals=['#/tables/orders/properties/obsolete','#/tables/orders/properties/memo->#/tables/orders/properties/note']
-assert(plan(...versions,approvals).changelog)
-for(const status of ['partial','unknown'])assert.equal(plan(...versions.map(d=>test(d,x=>x.coverage.status=status)),approvals).changelog,null)
-assert.equal(plan(...versions,[approvals[0]]).changelog,null)
+const verified=['#/tables/orders/properties']
+assert(plan(...versions,approvals,verified).changelog)
+assert.equal(plan(...versions,approvals).changelog,null)
+assert.equal(plan(...versions,approvals,['#/tables/other/properties']).changelog,null)
+assert.equal(plan(...versions,[approvals[0]],verified).changelog,null)
+assert.equal(plan(...versions,[approvals[1]],verified).changelog,null)
 async function run(){
  const db=new PGlite()
  try{

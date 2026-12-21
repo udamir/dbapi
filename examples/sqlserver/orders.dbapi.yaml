@@ -115,7 +115,3 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: rows
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

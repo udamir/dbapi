@@ -145,7 +145,3 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: cursor.firstBatch
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

@@ -4,10 +4,7 @@ const assert=require('node:assert/strict')
 const {isDeepStrictEqual:same}=require('node:util')
 const fs=require('node:fs'),path=require('node:path')
 const omit=(obj,...keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)))
-function ident(n){
-  assert.match(n,/^[a-z_][a-z0-9_]*$/,'Unsupported identifier')
-  return '"'+n+'"'
-}
+const {identifier}=require('../../tools/identifiers.mjs')
 function expr(x){
   assert(typeof x==='string' && x.trim() && !/;|--|\/\*/.test(x),'Expected one trusted native expression')
   return x
@@ -29,11 +26,11 @@ function generate(d,previous,reviewed=[]){
  if(previous)assert.equal(previous.dbapi,d.dbapi)
  assert(['clickhouse','postgresql'].includes(d.database.type))
  const namespace=d.database.defaultNamespace
- ident(namespace)
- const prefix=namespace==='sales'?'sales':ident(namespace)
- supported(d,'dbapi coverage components info database namespaces enums tables views materializedViews')
- if(d.namespaces)assert.deepEqual(d.namespaces,{[namespace]:{name:namespace}})
  const pg=d.database.type==='postgresql'
+ const ident=name=>identifier(name,pg)
+ const prefix=ident(namespace)
+ supported(d,'dbapi components info database namespaces enums tables views materializedViews')
+ if(d.namespaces)assert.deepEqual(d.namespaces,{[namespace]:{name:namespace}})
  const table=k=>prefix+'.'+ident(d.tables[k]?.name||k)
  const lines=[],views=[],reviews=[]
  const field=(k,ref)=>{
@@ -49,8 +46,7 @@ function generate(d,previous,reviewed=[]){
    if(native.includes('#/')){
      assert(pg && /^#\/enums\/[A-Za-z_][a-z0-9_]*$/.test(native),'Expected local enum pointer in catalog profile')
      const target=resolve(d,native)
-     ident(target.name)
-     native=prefix+'.'+target.name
+     native=prefix+'.'+ident(target.name)
    }
    let sql=ident(p.name||n)+' '+expr(native)
    assert(!(p.generation&&p.default))
@@ -210,10 +206,8 @@ function generate(d,previous,reviewed=[]){
    const query=expr(v.query.trim().replace(/;$/,''))
    if(group==='views' && !previous?.views?.[k])views.push('CREATE OR REPLACE VIEW '+table(v.name||k)+' AS '+query)
    else if(group==='materializedViews'&&!previous?.[group]?.[k]){
-     assert(!pg&&v.materialization.refresh==='onInsert'&&v.materialization.storage.mode==='owned')
-     const store=v.materialization.storage
-     let engine=clause(store.extension,/^ENGINE = SummingMergeTree( |$)/)
-     if(store.layout)engine+=' ORDER BY '+store.layout.orderBy.map(t=>ident(resolve(d,t.field).name||t.field.split('/').pop())).join(', ')
+     assert(!pg)
+     const engine=require('../../tools/clickhouse.cjs').renderStorage(v,k,ident,expr)
      lines.push('CREATE MATERIALIZED VIEW '+table(v.name||k)+' '+engine+' AS '+query)
      reviews.push({kind:'historical coverage',view:k,message:'No old rows are populated by this DDL.'})
    }

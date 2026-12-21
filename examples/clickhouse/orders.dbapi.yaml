@@ -120,7 +120,3 @@ operations:
       cardinality: many
       schema: "#/components/schemas/Order"
       decode: rows
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

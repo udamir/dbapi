@@ -53,10 +53,6 @@ function refresh(){
   const target=selected(),index=rows.indexOf(target)
   const base=viewer.state().history?.from
   el('revision').textContent='v'+target.doc.version
-  const coverage=target.doc.raw?.coverage
-  el('coverage').textContent=coverage?.status??'unknown'
-  el('coverage').title='Inventory coverage'
-  el('coverage').onclick=()=>show('Inventory coverage',JSON.stringify(coverage??{status:'unknown'},null,2),'coverage.json')
   el('compare').disabled=!index
   el('review').disabled=!index&&!base
 }
@@ -87,11 +83,7 @@ el('review').onclick=()=>{
   const {diffs,errors}=compare(base.doc.raw,target.doc.raw)
   const changes=diffs.filter(d=>d.path.join('.')!=='info.version').map(d=>
     d.path.join(' › ')+'   '+(JSON.stringify(d.before)??'∅')+' → '+(JSON.stringify(d.after)??'∅'))
-  {
-    const c=target.doc.raw.coverage,b=base.doc.raw.coverage
-    const safe=c?.status==='complete'&&b?.status==='complete'&&c.scope===b.scope&&c.visibility===b.visibility
-    changes.unshift(safe?'Complete only within '+c.scope+'. Review inferred renames.':'Incomplete or different scope. Absence does not establish removal.','')
-  }
+  changes.unshift('Verify missing objects independently before removal.','')
   show('DBAPI review · '+base.doc.version+' → '+target.doc.version,errors?.length?JSON.stringify(errors):changes.join('\n')||'No structural changes','review.txt')
 }
 refresh()

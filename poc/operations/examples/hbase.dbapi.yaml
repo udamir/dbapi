@@ -6,10 +6,6 @@ database:
   type: hbase
   version: "2.5"
   name: app
-coverage:
-  status: partial
-  scope: operations
-  visibility: application
 tables:
   Measurements:
     name: measurements

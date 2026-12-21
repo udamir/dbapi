@@ -30,7 +30,8 @@ const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
         (await yaml.inputValue()).replace("customer_id:", "customer_id:\n        name: client_id"),
       );
       await page.getByText("DBAPI → SQL", { exact: true }).click();
-      assert.match(await sql.inputValue(), /"client_id"/);
+      assert.match(await sql.inputValue(), /\sclient_id\s/);
+      assert.doesNotMatch(await sql.inputValue(), /"client_id"/);
       await sql.fill("DROP TABLE orders;");
       await page.getByText("SQL → DBAPI", { exact: true }).click();
       await page.locator(".issue").waitFor();

@@ -47,24 +47,21 @@ function convert(provider,catalog,namespace='sales') {
     }
     if (pg && ['p','f'].includes(o.kind)) gap('TABLE_KIND',path,'Partition or foreign table configuration needs additional extraction.')
     if (!pg) {
-      entity.options={engine:o.engine,createSQL:o.create_table_query}
-      if (o.partition_key) entity.options.partitionBy=o.partition_key
-      if (o.primary_key) entity.options.primaryKey=o.primary_key
+      require('../../tools/clickhouse.cjs').storage(entity,o,group)
       if (o.sorting_key) {
         const names=o.sorting_key.split(/,\s*/)
         if (names.every(n=>/^[a-zA-Z_]\w*$/.test(n))) {
           const fields=names.map(n=>field(o.name,n))
-          entity.options.orderBy=[...fields]
           put(entity,'keys','sorting',{purpose:'layout',fields,validation:{mode:'none'}})
-        } else entity.options.orderByExpression=o.sorting_key
+        }
       }
       if (!group) {
-        gap('ENGINE',path,'Native DDL preserves TTL, settings and implicit defaults. Layout does not establish uniqueness.')
-        // Only accept one terminal, simple comparison. Keep other checks in native DDL.
+        gap('ENGINE',path,'Verify engine defaults. Layout does not establish uniqueness.')
+        // Only accept one terminal, simple comparison.
         const check=o.create_table_query.match(/, CONSTRAINT (\w+) CHECK (\w+ (?:>=|=|<=|>|<) -?\d+)\) ENGINE/)
         if (check) put(entity,'constraints',check[1],{kind:'check',expression:check[2],validation:native()})
         if ((o.create_table_query.match(/\bCONSTRAINT\b/g)||[]).length>Number(!!check))
-          gap('CHECK',path,'Unmapped CHECK remains in createSQL.')
+          gap('CHECK',path,'Unmapped CHECK omitted. Review catalog evidence.')
       }
     }
   }
@@ -94,7 +91,7 @@ function convert(provider,catalog,namespace='sales') {
     const owner=doc.tables[k.owner], fields=(k.fields||[]).map(n=>field(k.owner,n))
     const kind=({p:'primaryKey',u:'unique',f:'foreignKey',c:'check'})[k.kind]
     if (!kind) {gap('CONSTRAINT',ptr('tables',k.owner),k.definition); continue}
-    const c={kind,fields,validation:native(),deferrable:k.deferrable_flag,options:{definition:k.definition,validated:k.validated}}
+    const c={kind,fields,validation:native(),deferrable:k.deferrable_flag,options:{validated:k.validated}}
     if (k.expression) c.expression=k.expression
     if (k.covered) c.include=k.covered.map(n=>field(k.owner,n))
     if (k.delete_fields) c.deleteFields=k.delete_fields.map(n=>field(k.owner,n))
@@ -116,7 +113,7 @@ function convert(provider,catalog,namespace='sales') {
       continue
     }
     const keys=i.keys.map(k=>({...k.field?{field:field(i.owner,k.field)}:{expression:k.expression},options:{opclass:k.opclass}}))
-    const index={method:i.method,keys,unique:i.is_unique,options:{definition:i.definition}}
+    const index={method:i.method,keys,unique:i.is_unique}
     if(i.predicate) index.where=i.predicate
     if(i.predicate||i.keys.some(k=>!k.field)) gap('EXPRESSION',path,'Predicate and expression retained as SQL. JSON paths are not proven properties.')
     put(owner,'indexes',i.name,index)
@@ -135,7 +132,7 @@ async function run(db) {
   if(!changesets.length) throw Error('Empty changeset plan')
   const cat=db==='postgresql'?await require('./postgres.cjs')(sql):
     JSON.parse(execFileSync(process.env.PYTHON||'python3',['clickhouse.py'],{input:sql,encoding:'utf8'}))
-  const {doc,issues}=current(db,cat)
+  const {doc,issues,coverage}=current(db,cat)
   if (!doc.tables) throw Error('No tables in sales')
   const text=YAML.stringify(doc,{lineWidth:110})
   const roundtrip=YAML.parse(text)
@@ -146,7 +143,7 @@ async function run(db) {
   }
   visit(roundtrip)
   for(const i of issues) resolve(roundtrip,i.path)
-  const report={provider:db,version:cat.version,scope:'sales',complete:false,changesets,
+  const report={provider:db,version:cat.version,coverage,changesets,
     sqlSha256:createHash('sha256').update(sql).digest('hex'),pointers,issues}
   fs.writeFileSync(base+'.dbapi.yaml',text)
   fs.writeFileSync(base+'.report.json',JSON.stringify(report,null,2)+'\n')
@@ -159,6 +156,6 @@ if(require.main===module) {
 }
 function current(db,catalog){
  const {doc,issues}=convert(db,catalog)
- return {doc:require('../../tools/catalog01.cjs').publish(doc),issues:issues.filter(i=>i.code!=='ELEMENT')}
+ return {coverage:{status:'partial',scope:doc.database.defaultNamespace,visibility:'catalogReader'},doc:require('../../tools/catalog01.cjs').publish(doc),issues:issues.filter(i=>i.code!=='ELEMENT')}
 }
 module.exports={convert:current,projectCatalog:convert}

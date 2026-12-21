@@ -19,7 +19,7 @@ function convert(reverse) {
       sql.value = toSql(doc);
     } else yaml.value = stringify(fromSql(sql.value, dialect.value), { lineWidth: 0 });
     error.value = "";
-    status.value = reverse ? "SQL generated from DBAPI" : "DBAPI generated from SQL";
+    status.value = reverse ? "SQL generated from DBAPI" : "DBAPI generated from the supplied SQL only";
   } catch (e) {
     error.value = e.message;
   }

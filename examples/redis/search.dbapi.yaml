@@ -1,7 +1,6 @@
 dbapi: 0.1.0
 info: {title: Shared search across invoices and orders, version: "1.0"}
 database: {type: redis, version: "7.2", name: "0"}
-coverage: {status: partial, scope: billing, visibility: application}
 keyPatterns:
   Orders:
     address: {template: "order:{id}"}

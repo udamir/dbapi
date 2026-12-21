@@ -118,10 +118,6 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: lowercaseColumnNames
-coverage:
-  status: partial
-  scope: orders
-  visibility: application
 extensions:
   synonyms:
     OrderLookup:

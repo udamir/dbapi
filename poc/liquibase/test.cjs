@@ -19,7 +19,7 @@ function verify(provider,expected) {
   assert.equal(t.properties.note.nullable,true)
   assert(!t.properties.memo && !t.properties.obsolete)
   assert.deepEqual(d.views.paid.dependsOn,['#/tables/orders'])
-  assert(report.issues.length && report.complete===false)
+  assert(report.issues.length && report.coverage.status==='partial')
   return d
 }
 async function test(){
@@ -43,7 +43,14 @@ async function test(){
   assert.equal(c.keys.sorting.purpose,'layout')
   assert(!Object.hasOwn(c.keys.sorting,'unique'))
   assert.equal(c.partitioning.expression,'toYYYYMM(created)')
-  assert.match(c.extension.value,/TTL .*index_granularity = 4096/)
+  assert.equal(c.lifecycle.expiry.expression,'created + toIntervalDay(365)')
+  assert.match(c.extension.value,/^SETTINGS index_granularity = 4096/)
+  assert.equal(p.indexes.buyer_idx.extension,undefined)
+  assert.equal(p.indexes.buyer_idx.keys[0].extension.value,'text_ops')
+  const mv=ch.materializedViews.totals
+  assert.match(mv.extension.value,/^SETTINGS /)
+  assert.equal(mv.materialization.storage.extension.value,'ENGINE = SummingMergeTree')
+  assert.equal(mv.materialization.storage.layout.orderBy[0].field,'#/materializedViews/totals/properties/customer_id')
   assert.equal(c.indexes.by_customer.extension.value,'GRANULARITY 4')
   assert.equal(c.constraints.positive.expression,'total >= 0')
   assert.equal(c.properties.tax.generation.mode,'stored')

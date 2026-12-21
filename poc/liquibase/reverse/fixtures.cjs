@@ -22,12 +22,19 @@ async function build(){
     const v2=Y.parse(read('../generated/'+db+'.dbapi.yaml'))
     v1.info.version='0.9.0'
     // These isolated inputs enumerate every sales.orders column under one principal.
-    for(const d of [v1,v2])d.coverage={status:'complete',scope:'sales.orders.properties',visibility:'fixtureOwner'}
+    const verified=['#/tables/orders/properties']
     write('versions/'+db+'.v1.yaml',dump(v1))
     write('versions/'+db+'.v2.yaml',dump(v2))
     const approved=db==='clickhouse'?['#/tables/orders/properties/obsolete']:[]
-    const {changelog,...report}=plan(v1,v2,[...approved,'#/tables/orders/properties/memo->#/tables/orders/properties/note'])
+    const {changelog,...report}=plan(v1,v2,[...approved,'#/tables/orders/properties/memo->#/tables/orders/properties/note'],verified)
     assert.deepEqual(report.blockers,[])
+    const edited=structuredClone(v2)
+    if(db==='clickhouse')edited.materializedViews.totals.query+=' HAVING sum(total) > 10'
+    else edited.tables.orders.indexes.buyer_idx.where='total > 10'
+    const revised=plan(v1,edited,[...approved,'#/tables/orders/properties/memo->#/tables/orders/properties/note'],verified)
+    assert.deepEqual(revised.blockers,[])
+    const sql=revised.changes.find(x=>x.kind===(db==='clickhouse'?'materializedView':'index')).sql
+    assert.match(sql,db==='clickhouse'?/ HAVING sum\(total\) > 10$/:/ WHERE total > 10$/)
     write('generated/'+db+'.plan.json',report)
     write('migrations/'+db+'.yaml',dump(changelog))
     databaseChangeLog.push({include:{file:db+'.yaml',relativeToChangelogFile:true}})

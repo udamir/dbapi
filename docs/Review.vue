@@ -69,8 +69,7 @@ function jump(p) {
     <small>DBAPI 0.1.0 &nbsp; / &nbsp; Change review</small>
     <h1>Compare revisions</h1>
     <p>
-      Explore Flyway snapshots or paste two composed documents. Partial coverage means a missing
-      object needs review.
+      Explore Flyway snapshots or paste two composed documents. Review missing objects before treating them as deletions.
     </p>
     <details>
       <summary>Edit revisions</summary>

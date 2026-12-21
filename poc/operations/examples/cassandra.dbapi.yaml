@@ -6,10 +6,6 @@ database:
   type: cassandra
   version: "5"
   name: app
-coverage:
-  status: partial
-  scope: operations
-  visibility: application
 tables:
   Measurements:
     name: measurements

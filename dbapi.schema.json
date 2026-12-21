@@ -66,24 +66,7 @@
         }
       },
       "required": [
-        "type",
-        "name",
-        "version"
-      ]
-    },
-    "coverage": {
-      "type": "object",
-      "properties": {
-        "status": {
-          "enum": [
-            "unknown",
-            "partial",
-            "complete"
-          ]
-        }
-      },
-      "required": [
-        "status"
+        "type"
       ]
     },
     "components": {
@@ -439,7 +422,6 @@
   },
   "required": [
     "dbapi",
-    "info",
     "database"
   ],
   "additionalProperties": false,

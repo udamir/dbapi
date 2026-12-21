@@ -1,7 +1,6 @@
 dbapi: 0.1.0
 info: {title: Versioned orders, version: "1.0"}
 database: {type: sqlserver, version: "16", name: trading, defaultNamespace: dbo}
-coverage: {status: partial, scope: dbo, visibility: catalogReader}
 tables:
   Orders:
     name: orders
@@ -21,15 +20,6 @@ tables:
       mode: systemVersioned
       period: ["#/tables/Orders/properties/valid_from", "#/tables/Orders/properties/valid_to"]
       history: "#/tables/History"
-    extension:
-      language: sql
-      value: |-
-        CREATE TABLE dbo.orders (
-          id bigint CONSTRAINT orders_pk PRIMARY KEY,
-          valid_from datetime2 GENERATED ALWAYS AS ROW START NOT NULL,
-          valid_to datetime2 GENERATED ALWAYS AS ROW END NOT NULL,
-          PERIOD FOR SYSTEM_TIME (valid_from, valid_to)
-        ) WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.orders_history))
   History:
     name: orders_history
     properties:

@@ -121,7 +121,6 @@ function compose(inventory,approved,external,supplied=[]){
   if(!same(l,r))blocked.push(path)
  }
  assert(same(live.database,a.database),'#/database identity or version differs')
- if(live.coverage&&a.coverage)assert(same(live.coverage,a.coverage),'#/coverage scope or visibility differs')
  // No recovery of catalog facts by guessing. Independently verified declarations
  // may be supplied by explicit path in the approved DBAPI only.
  for(const ref of supplied){
@@ -135,7 +134,7 @@ function compose(inventory,approved,external,supplied=[]){
   const body=['aggregates','functions'].includes(g)&&keys.length===3&&owner&&['body','extension'].includes(h)
   const policy=keys.length===4&&h==='constraints'&&owner&&value.kind==='native'&&value.validation?.mode==='external'&&value.validation.scope==='operation'&&Object.keys(value).every(k=>['kind','validation'].includes(k))
   const sparse=g==='tables'&&h==='properties'&&keys.length===5&&keys[4]==='nullable'&&value===true&&
-   ['cassandra','hbase','influxdb3'].includes(live.database.type)&&live.coverage?.status==='partial'&&
+   ['cassandra','hbase','influxdb3'].includes(live.database.type)&&
    owner?.properties?.[keys[3]]&&!own(inventory.tables[k].properties[keys[3]],'nullable')&&
    Object.values(a.operations||{}).some(op=>op.writes?.includes('#/tables/'+escape(k))&&['cql','hbase-java','line-protocol'].includes(op.command?.language))
   const resource=g==='extensions'&&keys.length===3&&!['channels','largeObjects'].includes(k)
@@ -164,12 +163,11 @@ function compose(inventory,approved,external,supplied=[]){
  // A reviewed API release supplies the published title and version.
  if(a.info&&!same(a.info,live.info))restore(live,'info',a.info,'#')
  for(const k of new Set([...Object.keys(live),...Object.keys(a)]))
-  if(k!=='coverage'&&!same(live[k],a[k]))blocked.push('#/'+escape(k))
+  if(!same(live[k],a[k]))blocked.push('#/'+escape(k))
  assert(!blocked.length,'Review required at '+[...new Set(blocked)].join(', '))
  const lookup=p=>p.startsWith('#')?resolve(live,p):external?external(p):resolve(live,p)
  inspect(live,{lookup})
  const references=pointers(live,lookup)
- if(verify.length&&live.coverage?.status==='complete')live.coverage.status='partial'
  return {document:live,restored,references,verify}
 }
 module.exports={compose,pointers}

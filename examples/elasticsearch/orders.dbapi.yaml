@@ -116,7 +116,3 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: _sourceOr404
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

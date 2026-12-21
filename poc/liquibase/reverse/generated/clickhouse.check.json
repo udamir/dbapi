@@ -17,7 +17,7 @@
       },
       {
         "path": "#/tables/orders/properties/obsolete",
-        "reason": "Destructive drop requires a reviewed pointer"
+        "reason": "Verify both column inventories before removal"
       }
     ],
     "duplicate ID": [

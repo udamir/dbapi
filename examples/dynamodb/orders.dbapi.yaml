@@ -124,7 +124,3 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: Item.S
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

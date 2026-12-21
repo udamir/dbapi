@@ -6,10 +6,6 @@ database:
   type: cosmosdb
   version: NoSQL
   name: app
-coverage:
-  status: partial
-  scope: operations
-  visibility: application
 collections:
   Orders:
     name: orders

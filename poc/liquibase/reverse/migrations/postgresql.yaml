@@ -1,37 +1,37 @@
 databaseChangeLog:
   - changeSet:
-      id: rename-324e11f2f239b779
+      id: rename-f5566316eb65a5b6
       author: dbapi
       dbms: postgresql
       changes:
         - sql:
             splitStatements: false
-            sql: ALTER TABLE "sales"."orders" RENAME COLUMN "memo" TO "note"
+            sql: ALTER TABLE sales.orders RENAME COLUMN memo TO note
   - changeSet:
-      id: index-93b99f50dc493e56
+      id: index-35c505514fe400bf
       author: dbapi
       dbms: postgresql
       changes:
         - sql:
             splitStatements: false
-            sql: "CREATE INDEX \"buyer_idx\" ON \"sales\".\"orders\" USING \"btree\" (((payload #>> '{buyer,id}'::text[])) \"text_ops\") WHERE (status = 'paid'::sales.status)"
+            sql: "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[])) text_ops) WHERE (status = 'paid'::sales.status)"
   - changeSet:
-      id: index-47405ea8f8ccecbc
+      id: index-4a5097f6b4aaeecc
       author: dbapi
       dbms: postgresql
       changes:
         - sql:
             splitStatements: false
-            sql: CREATE INDEX "payload_idx" ON "sales"."orders" USING "gin" ("payload" "jsonb_path_ops")
+            sql: CREATE INDEX payload_idx ON sales.orders USING gin (payload jsonb_path_ops)
   - changeSet:
-      id: view-0988a1b48d02d833
+      id: view-a56a61a5b57ea55b
       author: dbapi
       dbms: postgresql
       changes:
         - sql:
             splitStatements: false
             sql: |-
-              CREATE VIEW "sales"."paid" AS SELECT id,
+              CREATE VIEW sales.paid AS SELECT id,
                   total
                  FROM sales.orders
                 WHERE status = 'paid'::sales.status

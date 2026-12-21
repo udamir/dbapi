@@ -15,6 +15,10 @@ assert.equal(resolve(doc,'#/extensions/securityLabels/A~1B/value'),null)
 const sql={language:'sql',value:'CODEC(Delta, ZSTD)\nTTL created_at + INTERVAL 30 DAY'}
 const check=x=>inspect({dbapi:'0.1.0',tables:{T:x}})
 check({extension:sql})
+for(const value of ['CREATE MATERIALIZED VIEW x AS SELECT 1','/* source */ CREATE INDEX i ON t(x)','-- comment\nALTER TABLE t ADD COLUMN x int']){
+ assert.throws(()=>check({indexes:{I:{extension:{language:'sql',value}}}}),/vendor clauses/)
+}
+inspect({dbapi:'0.1.0',extensions:{synonyms:{S:{language:'sql',value:'CREATE SYNONYM s FOR t'}}}})
 check({extension:{language:'bson+base64',value:'AA=='}})
 for(const native of [{},{language:'sql'},null,{...sql,mode:'fragment'},{...sql,text:'x'},{language:'bson+base64',value:'!'},[sql],{Definition:sql}])
  assert.throws(()=>check({extension:native}))

@@ -2,7 +2,7 @@
 
 The viewer has 31 profiles including six operation migration examples. Open Operation migrations to inspect validation scopes, validator links and provider-specific commands.
 
-The selector includes Flyway and Liquibase histories for PostgreSQL and ClickHouse, both Liquibase catalogs, SQL Server temporal tables and Redis search. Select the coverage button to see scope and visibility. Compare revisions to see when missing objects require investigation.
+The selector includes Flyway and Liquibase histories for PostgreSQL and ClickHouse, both Liquibase catalogs, SQL Server temporal tables and Redis search. Compare revisions to see when missing objects require investigation.
 
 Grouped extensions are addressed by their collection and declaration key. Native payloads are displayed without following embedded DSL strings as DBAPI links.
 
@@ -33,7 +33,7 @@ To build a separate local report, pass one or more files in chronological order.
 npm run viewer -- poc/flyway/results/postgresql/v1.dbapi.yaml poc/flyway/results/postgresql/head.dbapi.yaml
 ```
 
-Open [local/index.html](local/index.html). Each revision needs a distinct info.version. Only use snapshots of the same API with comparable scope. The next local build overwrites this separate report. The generated page embeds the supplied declarations, including command text and native settings. Keep sensitive catalogs private.
+Open [local/index.html](local/index.html). Use distinct info.version values or distinct file names when release metadata is absent. Only use snapshots of the same API with comparable scope. The next local build overwrites this separate report. The generated page embeds the supplied declarations, including command text and native settings. Keep sensitive catalogs private.
 
 ## Scope
 

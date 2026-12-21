@@ -48,9 +48,6 @@ tables:
         validation:
           mode: native
           state: validated
-        extension:
-          language: sql
-          value: PRIMARY KEY (id)
   orders:
     name: orders
     shape: closed
@@ -96,9 +93,6 @@ tables:
           fields:
             - "#/tables/customers/properties/id"
         onDelete: CASCADE
-        extension:
-          language: sql
-          value: FOREIGN KEY (customer_id) REFERENCES sales.customers(id) ON DELETE CASCADE
       orders_pkey:
         kind: primaryKey
         fields:
@@ -106,9 +100,6 @@ tables:
         validation:
           mode: native
           state: validated
-        extension:
-          language: sql
-          value: PRIMARY KEY (id)
       orders_total_check:
         kind: check
         fields:
@@ -117,9 +108,6 @@ tables:
           mode: native
           state: validated
         expression: (total >= (0)::numeric)
-        extension:
-          language: sql
-          value: CHECK ((total >= (0)::numeric))
       payload_object:
         kind: check
         fields:
@@ -128,9 +116,6 @@ tables:
           mode: native
           state: validated
         expression: (jsonb_typeof(payload) = 'object'::text)
-        extension:
-          language: sql
-          value: CHECK ((jsonb_typeof(payload) = 'object'::text))
     keys:
       orders_pkey:
         purpose: identity
@@ -148,9 +133,6 @@ tables:
               language: sql
               value: text_ops
         where: (status = 'paid'::sales.status)
-        extension:
-          language: sql
-          value: "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[]))) WHERE (status = 'paid'::sales.status)"
       payload_idx:
         method: gin
         keys:
@@ -158,9 +140,6 @@ tables:
             extension:
               language: sql
               value: jsonb_path_ops
-        extension:
-          language: sql
-          value: CREATE INDEX payload_idx ON sales.orders USING gin (payload jsonb_path_ops)
 views:
   paid:
     name: paid
@@ -180,7 +159,3 @@ views:
         WHERE status = 'paid'::sales.status;
     dependsOn:
       - "#/tables/orders"
-coverage:
-  status: complete
-  scope: sales.orders.properties
-  visibility: fixtureOwner

@@ -1,8 +1,11 @@
 {
   "provider": "postgresql",
   "version": "17.5",
-  "scope": "sales",
-  "complete": false,
+  "coverage": {
+    "status": "partial",
+    "scope": "sales",
+    "visibility": "catalogReader"
+  },
   "changesets": [
     "pg.yaml::pg-base::demo",
     "pg.yaml::pg-evolve::demo",

@@ -2,7 +2,6 @@
 const {projectCatalog:convert}=require('../liquibase/convert.cjs')
 const {escape,resolve}=require('../../tools/references.cjs')
 const assert=require('node:assert/strict')
-const sql=(text,clause)=>({mode:'fragment',language:'sql',origin:'catalog',clause,text})
 const chCatalog=async (query,namespace)=>({
  version:(await query('SELECT version() AS v'))[0].v,
  objects:await query(`SELECT name, engine, engine_full, sorting_key, primary_key, partition_key,
@@ -47,24 +46,6 @@ async function discover(engine,query,version,namespace='sales'){
      assert(['v','r'].includes(obj.kind)&&!obj.bounds,'Unmodeled relation')
      table.owner={principal:obj.owner}
      if(obj.description!==null)table.comment=obj.description
-   }else{
-     delete table.options
-     if(group==='materializedViews'){
-       const match=obj.create_table_query.match(/ ENGINE = (.+?) AS SELECT /s)
-       assert(match&&!/ REFRESH | POPULATE /.test(obj.create_table_query),'Only owned incremental views supported')
-       table.materialization={refresh:'onInsert',storage:{mode:'owned',native:sql(match[1],'engine')}}
-     }else if(group==='tables'){
-       const terms=s=>s.split(/,\s*/).map(n=>({field:field(name,n)}))
-       table.layout={orderBy:terms(obj.sorting_key),primaryKey:terms(obj.primary_key)}
-       if(obj.partition_key)table.partitioning={method:'expression',expression:obj.partition_key}
-       const ttl=obj.engine_full.match(/ TTL (.+?)(?: SETTINGS |$)/)?.[1]
-       if(ttl){
-         assert(/^\w+ \+ toIntervalDay\(\d+\)$/.test(ttl),'Unsupported TTL')
-         table.lifecycle={expiry:{expression:ttl,action:'delete'}}
-       }
-       table.options={engine:obj.engine}
-       if(obj.engine_full.includes(' SETTINGS '))table.native=sql(obj.engine_full.split(' SETTINGS ')[1],'settings')
-     }
    }
    for(const c of catalog.columns.filter(c=>c.owner===name)){
      const p=table.properties[c.name]
@@ -123,6 +104,6 @@ async function discover(engine,query,version,namespace='sales'){
    else if(v&&typeof v==='object')Object.values(v).forEach(visit)
  }
  visit(doc)
- return {doc:require('../../tools/catalog01.cjs').publish(doc),catalog,warnings}
+ return {coverage:{status:'partial',scope:namespace,visibility:'catalogReader'},doc:require('../../tools/catalog01.cjs').publish(doc),catalog,warnings}
 }
 module.exports={discover}

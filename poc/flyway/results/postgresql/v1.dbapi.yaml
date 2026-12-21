@@ -154,7 +154,3 @@ tables:
 namespaces:
   sales:
     name: sales
-coverage:
-  status: partial
-  scope: sales
-  visibility: catalogReader

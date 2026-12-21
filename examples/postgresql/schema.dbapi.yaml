@@ -1,5 +1,4 @@
 dbapi: 0.1.0
-coverage: {status: partial, scope: sales, visibility: catalogReader}
 info: {title: Sales, version: "2.1.0"}
 database: {type: postgresql, version: "17", name: trading, defaultNamespace: sales}
 namespaces:

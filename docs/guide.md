@@ -30,14 +30,16 @@ node bin/dbapi.cjs from-sql clickhouse docs/samples/clickhouse.sql -o events.yam
 node bin/dbapi.cjs to-sql events.yaml
 ```
 
-The output goes to stdout unless you pass `-o`. Existing files are protected. The static reader records partial coverage and uses `unknown` when engine version or database name is unavailable.
+The output goes to stdout unless you pass `-o`. Existing files are protected. The last line on stderr contains JSON diagnostics. Its `coverage` object records the scope and visibility of the import. Static conversion reads only the supplied SQL. Missing objects may still exist in the database.
+
+SQL imports omit `info` when no release metadata is supplied. The database block contains the dialect and any known name or version. Use `--name` and `--version` for known source details. Generated SQL leaves ordinary identifiers unquoted. PostgreSQL names such as `"OrderID"` and `"select"` retain quotes to preserve case and avoid keyword conflicts.
 
 | Input | Static profile |
 |---|---|
 | Both dialects | CREATE TABLE, simple ADD COLUMN, CREATE VIEW, quoted identifiers, native types and DEFAULT expressions |
-| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, simple column indexes |
-| ClickHouse | CREATE DATABASE, Nullable types and the engine clause including ordering, partitions and settings preserved together as SQL in storage.extension |
-| Outside the subset | Use catalog replay for supported identity, generated columns, foreign keys, checks, enum types, indexes with expressions, materialized views and ALTER sequences |
+| PostgreSQL | CREATE SCHEMA, column nullability, inline primary and unique keys, named primary and unique constraints, column and parenthesized expression indexes with method, operator class, ordering and predicate |
+| ClickHouse | CREATE DATABASE, Nullable types and structured ordering and partition expressions. Only the engine and settings use SQL fragments in `storage.extension` and `extension` respectively |
+| Outside the subset | Use catalog replay for supported identity, generated columns, foreign keys, checks, enum types, materialized views and ALTER sequences |
 
 Static conversion targets schema equivalence. Comments, whitespace, original quoting and inline constraint spelling can change. It is a subset parser and cannot establish SQL validity or safely sanitize SQL. Inspect types and expressions, run the result against a disposable engine and compare the resulting catalog before deployment. Review view dependencies and creation order separately. Treat generated SQL as executable content.
 
@@ -69,7 +71,7 @@ npm run test:live
 
 Select one lowercase namespace per run. Objects outside that scope are excluded. Use a separate application namespace from Flyway history. Review stderr for warnings and keep them with the change. The catalog generator is intended for a fresh target and the supported projection. It can reject valid DBAPI declarations outside its profile, including unusual identifiers, ownership, new storage engines, complex checks and independently managed validation.
 
-Replay captures the observable final schema. It cannot infer data backfills, rollbacks, JSONB contracts, application operations, stable IDs or historical materialized view contents. Review the [coverage rules](./spec#comparison-and-preservation) before comparing snapshots. The live test reimports generated SQL into a fresh server and checks equality of the projected documents excluding release metadata. This comparison cannot detect a feature omitted by both reads.
+Replay captures the observable final schema. It cannot infer data backfills, rollbacks, JSONB contracts, application operations, stable IDs or historical materialized view contents. Compare converter diagnostics before reviewing snapshots. The live test reimports generated SQL into a fresh server and checks equality of the projected documents excluding release metadata. This comparison cannot detect a feature omitted by both reads.
 
 ## Review and automation
 
@@ -87,7 +89,7 @@ if (result.errors?.length || result.diffs.some(d => d.type === 'breaking')) {
 
 Use the review page with composed YAML or JSON. The viewer reuses CodeMirror panes, filters, folding and change navigation. Select a declaration to jump to it, then follow reference candidates in the same document. Resolve external references in the host. A pointer string alone cannot show a change inside an external file. Compare the referenced documents too.
 
-A matched stable ID provides evidence for a rename within an owner. Inferred renames require review. Moving between owners can appear as separate differences. The engine classifies opaque expressions conservatively. A risky missing object under partial coverage never authorizes a DROP. Changes to required input, nullability and types warrant application tests. Version operations explicitly and test each enabled operation against its declared parameters, reads, writes and result schema.
+A matched stable ID provides evidence for a rename within an owner. Inferred renames require review. Moving between owners can appear as separate differences. The engine classifies opaque expressions conservatively. An absent object alone never authorizes a DROP. Changes to required input, nullability and types warrant application tests. Version operations explicitly and test each enabled operation against its declared parameters, reads, writes and result schema.
 
 ## Verification
 

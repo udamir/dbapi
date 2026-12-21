@@ -2,7 +2,7 @@
 
 See the [six writer profiles](../poc/operations/examples/) for scoped validation and sparse commands. These are ordinary DBAPI 0.1.0 examples.
 
-All active documents include inventory coverage. [Redis search](redis/search.dbapi.yaml) shows a root index spanning two key patterns. [SQL Server temporal orders](sqlserver/temporal.dbapi.yaml) links a period and history table. These two examples exercise structure. The workflow fixtures remain separate.
+[Redis search](redis/search.dbapi.yaml) shows a root index spanning two key patterns. [SQL Server temporal orders](sqlserver/temporal.dbapi.yaml) links a period and history table. These two examples exercise structure. The workflow fixtures remain separate.
 
 Each database field uses the provider’s exact type or a global pointer. The PostgreSQL example uses `type: "#/enums/State"` and `type: "numeric(12,2)"`. ClickHouse retains `type: Array(String)` as one declaration. The [compatibility matrix](../compatibility/DBAPI-0.1.0-three-measures.xlsx) scores these cases separately.
 

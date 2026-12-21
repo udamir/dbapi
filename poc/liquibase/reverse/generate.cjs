@@ -11,21 +11,19 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const omit=(o,keys)=>Object.fromEntries(Object.entries(o).filter(([k])=>!keys.includes(k)))
 const union=(a={},b={})=>[...new Set([...Object.keys(a),...Object.keys(b)])].sort()
 const sameShape=(a,b)=>eq(omit(a,['id','name']),omit(b,['id','name']))
-function ident(s) {
-  if(typeof s!=='string'||!s||s.includes('\0')) throw Error('Invalid identifier')
-  return '"'+s.replaceAll('"','""')+'"'
-}
+const {identifier}=require('../../../tools/identifiers.mjs')
 function expr(s) {
   // A deliberately narrow input profile, not a SQL sandbox.
   if(typeof s!=='string'||!s.trim()||/;|--|\/\*/.test(s)) throw Error('Expected single native expression')
   return s
 }
-function plan(before,after,approvals=[]) {
+function plan(before,after,approvals=[],verifiedScopes=[]) {
   const a=compact(before), b=compact(after), db=b.database.type, pg=db==='postgresql'
   if(!['postgresql','clickhouse'].includes(db)||a.dbapi!=='0.1.0'||a.dbapi!==b.dbapi||
      !eq(a.database,b.database)||!b.database.defaultNamespace) throw Error('Incompatible dialect, scope or DBAPI version')
   for(const x of [a,b])if(require('../../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length)throw Error('External validation requires a separate verified writer migration')
   const schema=b.database.defaultNamespace
+  const ident=name=>identifier(name,pg)
   const qualified=name=>ident(schema)+'.'+ident(name)
   const changes=[], blockers=[], notes=[]
   const block=(path,reason)=>blockers.push({path,reason})
@@ -39,11 +37,7 @@ function plan(before,after,approvals=[]) {
     if(!t||!u){block(path,'Table creation, removal or move needs a separate plan');continue}
     const table=qualified(u.name||key)
     if(t.namespace||u.namespace){block(path,'Namespace override outside this profile');continue}
-    const clean=x=>{
-      const y=omit(x,['properties','indexes'])
-      if(!pg&&y.extension?.language==='sql')delete y.extension
-      return y
-    }
+    const clean=x=>omit(x,['properties','indexes'])
     for(const k of union(clean(t),clean(u))) if(!eq(clean(t)[k],clean(u)[k]))
       block(path+'/'+escape(k),'Unsupported table change')
     const old=t.properties, next=u.properties
@@ -81,7 +75,7 @@ function plan(before,after,approvals=[]) {
     }
     for(const k of removed.filter(k=>!added.some(n=>match(old[k],next[n])))){
       const p=path+'/properties/'+escape(k)
-      if(!require('../../../tools/profile.cjs').comparable(a,b)||![schema,schema+'.'+(t.name||key)+'.properties'].includes(a.coverage.scope)){block(p,'Complete matching scope required');continue}
+      if(!verifiedScopes.includes(path+'/properties')){block(p,'Verify both column inventories before removal');continue}
       if(!approvals.includes(p)){block(p,'Destructive drop requires a reviewed pointer');continue}
       add(p,'drop',`ALTER TABLE ${table} DROP COLUMN ${ident(physical(k,old[k]))}`,{irreversible:true})
     }
@@ -95,16 +89,11 @@ function plan(before,after,approvals=[]) {
       const def=c.default?' DEFAULT '+expr(c.default.expression):''
       add(p,'add',`ALTER TABLE ${table} ADD COLUMN ${ident(physical(k,c))} ${expr(c.type)}${def}${pg&&!c.nullable?' NOT NULL':''}`)
     }
-    if(!pg && !eq(t.extension,u.extension)) {
-      if(!renamed&&!added.length&&!removed.length)block(path,'Unexplained native DDL change')
-      else note(path,'Native CREATE changed. Verify TTL, settings and column order by replay.')
-    }
     for(const n of union(t.indexes,u.indexes)){
       const i=u.indexes?.[n],p=path+'/indexes/'+escape(n)
       if(eq(t.indexes?.[n],i))continue
       if(!pg||t.indexes?.[n]||!i?.keys?.length){block(p,'Unsupported index operation');continue}
-      if(Object.keys(omit(i,['name','id','method','keys','unique','where','extension'])).length||
-         (i.extension&&i.extension.language!=='sql')||
+      if(Object.keys(omit(i,['name','id','method','keys','unique','where'])).length||
          i.keys.some(term=>Object.keys(omit(term,['field','expression','extension'])).length||
            !!term.field===!!term.expression||(term.extension&&term.extension.language!=='sql'))){
         block(p,'Unsupported index term or option');continue
@@ -128,30 +117,34 @@ function plan(before,after,approvals=[]) {
        v.dependsOn.some(p=>!p.startsWith('#/tables/')||!resolve(b,p))){
       block(path,'Only new views with table dependencies are supported');continue
     }
-    if(v.actions?.length || Object.keys(omit(v,['name','id','query','dependsOn','properties','actions','shape','extension'])).length ||
+    if(v.actions?.length || Object.keys(omit(v,['name','id','query','dependsOn','properties','actions','shape',...(group==='materializedViews'?['extension','materialization']:[])])).length ||
       (v.extension&&v.extension.language!=='sql')){
       block(path,'Unsupported view metadata or enabled actions');continue
     }
     if(group==='views')add(path,'view',`CREATE VIEW ${qualified(v.name||k)} AS ${expr(v.query.trim().replace(/;$/,''))}`)
-    else if(!pg && v.extension?.value?.startsWith('CREATE MATERIALIZED VIEW '+schema+'.'+(v.name||k)+' ') &&
-            v.extension.value.endsWith(' AS '+v.query)){
-      add(path,'materializedView',expr(v.extension.value),{nativeFallback:true})
+    else if(!pg){
+      try{
+        const storage=require('../../../tools/clickhouse.cjs').renderStorage(v,k,ident,expr)
+        add(path,'materializedView',`CREATE MATERIALIZED VIEW ${qualified(v.name||k)} ${storage} AS ${expr(v.query)}`)
+      }catch(e){block(path,e.message);continue}
       note(path,'No historical backfill inferred. Check pre-existing rows.')
-    }else block(path,'Missing or inconsistent materialized view DDL')
+    }else block(path,'Unsupported materialized view')
   }
   const databaseChangeLog=changes.map(({sql,kind,path})=>({changeSet:{
-    id:kind+'-'+hash([db,a.info.version,b.info.version,path,sql]).slice(0,16),author:'dbapi',dbms:db,
+    id:kind+'-'+hash([db,a.info?.version,b.info?.version,path,sql]).slice(0,16),author:'dbapi',dbms:db,
     ...(!pg?{runInTransaction:false}:{}),changes:[{sql:{splitStatements:false,sql}}]
   }}))
-  return {db,from:a.info.version,to:b.info.version,changes,blockers,notes,
+  return {db,from:a.info?.version,to:b.info?.version,changes,blockers,notes,
     changelog:blockers.length?null:{databaseChangeLog}}
 }
 module.exports={plan}
 if(require.main===module){
-  const [from,to,...drops]=process.argv.slice(2)
-  if(!from||!to)throw Error('Usage: node generate.cjs before.yaml after.yaml [approved-drop-pointer ...]')
+  const [from,to,...args]=process.argv.slice(2)
+  if(!from||!to)throw Error('Usage: node generate.cjs before.yaml after.yaml [--verified-scope=#/tables/key/properties] [approved-pointer ...]')
   const read=f=>Y.parse(fs.readFileSync(f,'utf8'))
-  const {changelog,...report}=plan(read(from),read(to),drops)
+  const flag='--verified-scope='
+  const scopes=args.filter(s=>s.startsWith(flag)).map(s=>s.slice(flag.length))
+  const {changelog,...report}=plan(read(from),read(to),args.filter(s=>!s.startsWith(flag)),scopes)
   console.error(JSON.stringify(report,null,2))
   if(changelog)process.stdout.write(Y.stringify(changelog,{lineWidth:0}))
   else process.exitCode=2

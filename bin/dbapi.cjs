@@ -90,8 +90,15 @@ async function main() {
       );
       doc = result.doc;
       assert(Object.keys(doc.tables || {}).length, "No tables in " + opts.namespace);
-      console.error(JSON.stringify({ scope: opts.namespace, warnings: result.warnings }));
-    } else doc = fromSql(sql, engine, opts);
+      delete doc.info;
+      if (opts.name) doc.database.name = opts.name;
+      else delete doc.database.name; // The disposable replay database is not the source.
+      console.error(JSON.stringify({ coverage: result.coverage, warnings: result.warnings }));
+    } else {
+      doc = fromSql(sql, engine, opts);
+      const coverage = { status: "partial", scope: "input DDL", visibility: "static" };
+      console.error(JSON.stringify({ coverage, warnings: [] }));
+    }
     validateDocument(doc);
     text = opts.json
       ? JSON.stringify(doc, null, 2)

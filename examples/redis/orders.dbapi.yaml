@@ -115,7 +115,3 @@ operations:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: hashTupleWithInputId
-coverage:
-  status: partial
-  scope: orders
-  visibility: application

@@ -19,7 +19,7 @@ const html=`<!DOCTYPE html>
 ${read('style.css')}</style></head>
 <body><header id="host"><strong id="format">DBAPI</strong>
 <select id="provider" aria-label="Database profile"></select>
-<span>Schema · <b id="revision"></b> <button id="coverage"></button></span>
+<span>Schema · <b id="revision"></b></span>
 <button id="latest">Latest</button><button id="compare">Compare previous</button>
 <button id="review">DB impact</button><button id="snapshot">YAML</button></header>
 <div id="error" role="alert"></div><main id="viewer"></main>
