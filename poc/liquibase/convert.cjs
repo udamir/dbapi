@@ -159,6 +159,6 @@ if(require.main===module) {
 }
 function current(db,catalog){
  const {doc,issues}=convert(db,catalog)
- return {doc:require('../../tools/catalog05.cjs').publish(doc),issues:issues.filter(i=>i.code!=='ELEMENT')}
+ return {doc:require('../../tools/catalog01.cjs').publish(doc),issues:issues.filter(i=>i.code!=='ELEMENT')}
 }
 module.exports={convert:current,projectCatalog:convert}

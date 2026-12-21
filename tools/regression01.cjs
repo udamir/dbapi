@@ -18,7 +18,7 @@ verify(read("examples/redis/search.dbapi.yaml"))
 assert.throws(()=>verify(test(temporal,d=>d.tables.Orders.temporal.period[0]=T+'customer_id')))
 assert.throws(()=>verify(test(temporal,d=>d.tables.Orders.temporal.history='#/tables/Orders')))
 assert.throws(()=>verify(test(pg,d=>d.extensions={securityLabels:{X:{language:'sql',value:'x',target:'#/tables/Orders/properties'}}})))
-const sqlite={dbapi:'0.5.0',database:{type:'sqlite'},tables:{T:{properties:{a:{type:'TEXT',nullable:true,constraints:{pk:{kind:'primaryKey'}}}}}}}
+const sqlite={dbapi:'0.1.0',database:{type:'sqlite'},tables:{T:{properties:{a:{type:'TEXT',nullable:true,constraints:{pk:{kind:'primaryKey'}}}}}}}
 normalizeConstraints(sqlite)
 for(const value of ['STRICT','WITHOUT ROWID'])assert.throws(()=>normalizeConstraints(test(sqlite,d=>d.tables.T.extension={language:'sql',value})))
 assert.throws(()=>normalizeConstraints(test(sqlite,d=>d.tables.T.properties.a.type='INTEGER')))
@@ -59,7 +59,7 @@ async function run(){
   assert.deepEqual((await discover('postgresql',rows,1)).doc,before.doc)
   await db.exec('INSERT INTO sales.customers VALUES(2,7,9);INSERT INTO sales.orders VALUES(2,7);DELETE FROM sales.customers')
   assert.deepEqual(await rows('select * from sales.orders'),[{tenant:2,customer_id:null}])
-  console.log('0.5 checks passed including selective deletion, key coverage and catalog replay')
+  console.log('0.1 checks passed including selective deletion, key coverage and catalog replay')
  }finally{await db.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

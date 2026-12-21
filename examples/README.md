@@ -1,16 +1,16 @@
-# DBAPI 0.5.0 examples
+# DBAPI 0.1.0 examples
 
-See the [six writer profiles](../poc/operations/examples/) for scoped validation and sparse commands. These are ordinary DBAPI 0.5.0 examples.
+See the [six writer profiles](../poc/operations/examples/) for scoped validation and sparse commands. These are ordinary DBAPI 0.1.0 examples.
 
 All active documents include inventory coverage. [Redis search](redis/search.dbapi.yaml) shows a root index spanning two key patterns. [SQL Server temporal orders](sqlserver/temporal.dbapi.yaml) links a period and history table. These two examples exercise structure. The workflow fixtures remain separate.
 
-Each database field uses the provider’s exact type or a global pointer. The PostgreSQL example uses `type: "#/enums/State"` and `type: "numeric(12,2)"`. ClickHouse retains `type: Array(String)` as one declaration. The [compatibility matrix](../compatibility/DBAPI-0.5.0-three-measures.xlsx) scores these cases separately.
+Each database field uses the provider’s exact type or a global pointer. The PostgreSQL example uses `type: "#/enums/State"` and `type: "numeric(12,2)"`. ClickHouse retains `type: Array(String)` as one declaration. The [compatibility matrix](../compatibility/DBAPI-0.1.0-three-measures.xlsx) scores these cases separately.
 
 ## Inline expressions and root extensions
 
 Use `extension` on a property for its vendor expression. Declare vendor entities under root `extensions` and link attached resources through `target`.
 
-See the [PostgreSQL index term](postgresql/orders.dbapi.yaml), [MongoDB validator](mongodb/orders.dbapi.yaml), [ClickHouse storage](clickhouse/schema.dbapi.yaml) and [Oracle synonym](oracle/orders.dbapi.yaml). The synonym is at `#/extensions/synonyms/OrderLookup`. Its dependency uses `#/tables/Orders`. Structured vendor documents preserve their own keys and literals. See the [0.5.0 rules](../SPEC.md#native-definitions).
+See the [PostgreSQL index term](postgresql/orders.dbapi.yaml), [MongoDB validator](mongodb/orders.dbapi.yaml), [ClickHouse storage](clickhouse/schema.dbapi.yaml) and [Oracle synonym](oracle/orders.dbapi.yaml). The synonym is at `#/extensions/synonyms/OrderLookup`. Its dependency uses `#/tables/Orders`. Structured vendor documents preserve their own keys and literals. See the [0.1.0 rules](../SPEC.md#native-definitions).
 
 ## Single-property constraints
 

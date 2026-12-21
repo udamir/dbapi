@@ -4,7 +4,7 @@ for(const [type,version] of Object.entries(providers)){
  const tables=['cassandra','hbase','influxdb3'].includes(type),group=tables?'tables':'collections'
  const key=tables?'Measurements':'Orders',target='#/'+group+'/'+key
  const schema={type:'object',properties:{total:{type:'integer',minimum:0}},required:['total']}
- const d={dbapi:'0.5.0',info:{title:type+' writer contracts',version:'1.0'},database:{type,version,name:'app'},coverage:{status:'partial',scope:'operations',visibility:'application'}}
+ const d={dbapi:'0.1.0',info:{title:type+' writer contracts',version:'1.0'},database:{type,version,name:'app'},coverage:{status:'partial',scope:'operations',visibility:'application'}}
  const t={name:key.toLowerCase(),shape:'open',properties:{}}
  d[group]=type==='influxdb3'?{}:{[key]:t}
  d.operations={}

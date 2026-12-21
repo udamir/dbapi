@@ -8,7 +8,7 @@ const counts={documents:0,literals:0,pointers:0,undeclared:0}
 for(const file of fs.readdirSync(baseline,{recursive:true}).filter(f=>f.endsWith('.dbapi.yaml'))){
  const read=f=>Y.parse(fs.readFileSync(f,'utf8'))
  const old=read(baseline+file),doc=read(file)
- assert.equal(doc.dbapi,'0.5.0')
+ assert.equal(doc.dbapi,'0.1.0')
  assert.equal(old.dbapi,'0.3.0')
  counts.documents++
  assert.deepEqual(doc.components,old.components)

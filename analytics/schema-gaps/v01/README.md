@@ -1,10 +1,10 @@
-# DBAPI 0.5.0 gap reassessment
+# DBAPI 0.1.0 gap reassessment
 
 [Discovery and generation repair plan](discovery/README.md)
 
-[52 cases](cases.md) · [Results and acceptance criteria](cases.json) · [551 reconciled pairs](pairs.json) · [Baseline](../remediation/README.md) · [Current spec](../../../SPEC.md) · [Workbook](../../../compatibility/DBAPI-0.5.0-three-measures.xlsx)
+[52 cases](cases.md) · [Results and acceptance criteria](cases.json) · [551 reconciled pairs](pairs.json) · [Baseline](../remediation/README.md) · [Current spec](../../../SPEC.md) · [Workbook](../../../compatibility/DBAPI-0.1.0-three-measures.xlsx)
 
-The reassessment covers 46 findings and six controls across 37 providers. The case counts, systemic risks and workbook pairs overlap. The [current regression suite](../../../tools/regression05.cjs) tests the local fixes. The historical 0.4.0 probe still uses a preserved generator and two old snapshots.
+The reassessment covers 46 findings and six controls across 37 providers. The case counts, systemic risks and workbook pairs overlap. The [current regression suite](../../../tools/regression01.cjs) tests the local fixes. The historical 0.4.0 probe still uses a preserved generator and two old snapshots.
 
 ## Current disposition
 
@@ -62,8 +62,8 @@ From the dbapi directory with dependencies installed, run the following. The two
 npm test
 npm run test:viewer
 node analytics/schema-gaps/probe.cjs
-python3 analytics/schema-gaps/v05/matrix.py
-node analytics/schema-gaps/v05/check.cjs
+python3 analytics/schema-gaps/v01/matrix.py
+node analytics/schema-gaps/v01/check.cjs
 ```
 
 Run npm run test:flyway:offline for saved SQL, npm run test:viewer and npm run test:browser for viewer checks. See the linked migration guides for engine dependencies and fresh replay. The other 35 database profiles have no equivalent two-way migration verification. ClickHouse parsed the detailed example with EXPLAIN AST. Its hot_cold storage policy was not provisioned. The live replay used the separate migration fixture.

@@ -76,9 +76,9 @@ assert.throws(()=>project04(ext),/Legacy type/)
 for(const provider of ['postgresql','clickhouse'])for(const kind of ['flyway','liquibase','catalog']){
  const items=docs[provider+'-'+kind]
  assert.equal(items.length,kind==='catalog'?1:2)
- for(const item of items)assert.equal(item.doc.raw.dbapi,'0.5.0')
+ for(const item of items)assert.equal(item.doc.raw.dbapi,'0.1.0')
 }
 const synonym=Object.values(defs('oracle-orders')).find(x=>x.dbKind==='SYNONYM')
 assert(synonym.dbRules.some(r=>r.value==='#/extensions/synonyms/OrderLookup'))
 assert(synonym.dbRules.some(r=>r.value.includes('CREATE SYNONYM')))
-console.log('DBAPI 0.5.0 projection, constraint placement and type checks passed')
+console.log('DBAPI 0.1.0 projection, constraint placement and type checks passed')

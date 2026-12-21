@@ -1,4 +1,4 @@
-dbapi: 0.5.0
+dbapi: 0.1.0
 info:
   title: Orders (sqlserver)
   version: 1.0.0

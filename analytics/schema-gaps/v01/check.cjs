@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),Y=require('yaml
 const {inspect}=require('../../../tools/native.cjs'),{resolve,normalizeConstraints}=require('../../../tools/references.cjs')
 const {generate}=require('../../../poc/flyway/generate.cjs')
 const {compact}=require('../../../tools/flags.cjs')
-const doc={dbapi:'0.5.0',database:{type:'postgresql'},tables:{T:{properties:{a:{type:'int'},b:{type:'int'}}}}}
+const doc={dbapi:'0.1.0',database:{type:'postgresql'},tables:{T:{properties:{a:{type:'int'},b:{type:'int'}}}}}
 function check(d){inspect(d,{lookup:p=>resolve(d,p)})}
 const e={language:'sql',value:'x'},results={}
 function record(k,fn){try{fn(); results[k]='accepted'}catch(err){results[k]=err.message.split('\n')[0]}}
@@ -42,4 +42,4 @@ const cases=old.cases.sort((a,b)=>a.id.localeCompare(b.id)).map(a=>{
 assert.equal(new Set(cases.map(a=>a.db)).size,37)
 console.log(results,Object.fromEntries(Object.entries(Object.groupBy(cases,a=>a.status)).map(([k,v])=>[k,v.length])))
 fs.writeFileSync(__dirname+'/cases.json',JSON.stringify({results,cases},null,2)+'\n')
-fs.writeFileSync(__dirname+'/cases.md','# DBAPI 0.5.0 case review\n\n[Audit](README.md) · [Test criteria and sources](cases.json)\n\nPaths show suggested placement or the original audit subject. Group names are provider examples. Regression tested refers to bounded local checks in check.cjs and tools/regression05.cjs. Control retains its original classification.\n\n| ID | Provider | Risk | Case | Status | Path or subject | Finding |\n|---|---|---|---|---|---|---|\n'+cases.map(a=>[a.id,a.db,a.severity,a.title,a.status,'`'+a.path+'`',a.review].map(v=>String(v).replaceAll('|','&#124;')).join(' | ')).join('\n')+'\n')
+fs.writeFileSync(__dirname+'/cases.md','# DBAPI 0.1.0 case review\n\n[Audit](README.md) · [Test criteria and sources](cases.json)\n\nPaths show suggested placement or the original audit subject. Group names are provider examples. Regression tested refers to bounded local checks in check.cjs and tools/regression01.cjs. Control retains its original classification.\n\n| ID | Provider | Risk | Case | Status | Path or subject | Finding |\n|---|---|---|---|---|---|---|\n'+cases.map(a=>[a.id,a.db,a.severity,a.title,a.status,'`'+a.path+'`',a.review].map(v=>String(v).replaceAll('|','&#124;')).join(' | ')).join('\n')+'\n')

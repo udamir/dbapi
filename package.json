@@ -1,6 +1,6 @@
 {
   "name": "dbapi-design",
-  "version": "0.5.0",
+  "version": "0.1.0",
   "private": true,
   "engines": {
     "node": ">=24"
@@ -12,7 +12,7 @@
     "test:liquibase": "sh poc/liquibase/verify.sh",
     "test:operations": "node poc/operations/test.cjs",
     "build:operations": "node poc/operations/examples.cjs && node poc/operations/test.cjs --build",
-    "test": "npm run test:cli && node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression05.cjs && node analytics/schema-gaps/v05/check.cjs && node tools/verify.cjs && node analytics/type-design/verify-vendor.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
+    "test": "npm run test:cli && node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression01.cjs && node analytics/schema-gaps/v01/check.cjs && node tools/verify.cjs && node analytics/type-design/verify-vendor.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
     "build:examples": "node tools/build.cjs",
     "test:analytics": "node analytics/verify.cjs && node analytics/verify-complete.cjs && node analytics/review.cjs && node analytics/migrations/rebuild.cjs --verify && node analytics/portability/verify.cjs && node analytics/option-b/verify.cjs && node analytics/field-semantics/probe.cjs && node analytics/redesign/verify.cjs",
     "viewer": "node viewer/build.mjs",
@@ -39,6 +39,7 @@
     "api-doc-viewer": "0.4.0",
     "api-smart-diff": "file:vendor/api-smart-diff-2.1.0.tgz",
     "esbuild": "0.25.12",
+    "graphql": "17.1.0",
     "playwright": "1.65.2",
     "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.46"

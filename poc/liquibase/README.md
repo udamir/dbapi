@@ -2,7 +2,7 @@
 
 [Reverse conversion and round-trip tests](reverse/README.md) · [Findings and proposed fixes](GAPS.md) · [DBAPI specification](../../SPEC.md) · [Migration research](../../analytics/migrations/README.md)
 
-This PoC converts a [shared changelog](migrations/root.yaml) into two **physical schema snapshots** under DBAPI `0.5.0`. It targets the final state of the `sales` namespace on an empty database with the `prod` context. It deliberately publishes no application operations. Each report marks the result incomplete.
+This PoC converts a [shared changelog](migrations/root.yaml) into two **physical schema snapshots** under DBAPI `0.1.0`. It targets the final state of the `sales` namespace on an empty database with the `prod` context. It deliberately publishes no application operations. Each report marks the result incomplete.
 
 | Target | Migrations | Rendered plan | Converted declarations | Review items |
 |---|---|---|---|---|
@@ -41,9 +41,9 @@ Work in a disposable copy. Use trusted migrations only. Liquibase and embedded d
 Place a self-contained `root.yaml` and its includes in one directory. Both DBMS branches must create tables under `sales`. Run `sh render.sh /absolute/path/to/directory && node convert.cjs` from this PoC directory with the environment above. Inspect both reports and the generated SQL before using the snapshots. The fixture assertions and expected changeset lists are specific to the bundled examples. The renderer expects standard Liquibase changeset markers. Additional prologues, delimiters, executors, preconditions, or nonempty baselines require separate validation.
 
 
-## DBAPI 0.5.0 safeguards
+## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.5.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
 
 A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal also needs matching complete coverage of the column set and an approved pointer. Isolated reverse fixtures declare completeness only for sales.orders.properties. Normal discovery stays partial. Never promote partial coverage to complete without independently checking the inventory.
 

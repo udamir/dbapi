@@ -13,7 +13,7 @@ function verify(provider,expected) {
   assert.equal(report.sqlSha256,require('node:crypto').createHash('sha256').update(sql).digest('hex'))
   assert.doesNotMatch(sql,/sales\.debug/)
   const d=Y.parse(read(provider+'.dbapi.yaml'))
-  assert.equal(d.dbapi,'0.5.0')
+  assert.equal(d.dbapi,'0.1.0')
   const t=d.tables.orders
   assert.deepEqual(t.actions,[])
   assert.equal(t.properties.note.nullable,true)

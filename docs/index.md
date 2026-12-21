@@ -16,7 +16,7 @@ hero:
       link: /spec
 features:
   - title: Define a contract
-    details: Describe logical names, native types, constraints and operations in one DBAPI 0.5 document.
+    details: Describe logical names, native types, constraints and operations in one DBAPI 0.1 document.
     link: /spec#document
   - title: Verify a revision
     details: Check YAML and JSON files, resolve global pointers and diagnose incomplete declarations in CI.

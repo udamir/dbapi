@@ -1,6 +1,6 @@
 # DBAPI operation migrations
 
-The input is an ordinary DBAPI 0.5.0 revision. The output is executable CommonJS for an application writer. A second DBAPI revision can be supplied for an upgrade. No transition document, sidecar manifest or additional declaration format is required.
+The input is an ordinary DBAPI 0.1.0 revision. The output is executable CommonJS for an application writer. A second DBAPI revision can be supplied for an upgrade. No transition document, sidecar manifest or additional declaration format is required.
 
 ## Run locally
 

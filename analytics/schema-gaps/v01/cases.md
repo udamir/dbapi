@@ -1,8 +1,8 @@
-# DBAPI 0.5.0 case review
+# DBAPI 0.1.0 case review
 
 [Audit](README.md) · [Test criteria and sources](cases.json)
 
-Paths show suggested placement or the original audit subject. Group names are provider examples. Regression tested refers to bounded local checks in check.cjs and tools/regression05.cjs. Control retains its original classification.
+Paths show suggested placement or the original audit subject. Group names are provider examples. Regression tested refers to bounded local checks in check.cjs and tools/regression01.cjs. Control retains its original classification.
 
 | ID | Provider | Risk | Case | Status | Path or subject | Finding |
 |---|---|---|---|---|---|---|

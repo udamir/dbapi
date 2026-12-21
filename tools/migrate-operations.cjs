@@ -10,7 +10,7 @@ const Ajv=require('ajv')
 
 function compile(input){
  const doc=normalizeConstraints(input)
- assert(doc.dbapi==='0.5.0'&&doc.database?.type&&doc.info?.version,'Expected DBAPI 0.5.0 and release')
+ assert(doc.dbapi==='0.1.0'&&doc.database?.type&&doc.info?.version,'Expected DBAPI 0.1.0 and release')
  const lookup=p=>resolve(doc,p)
  inspect(doc,{lookup})
  pointers(doc,lookup)

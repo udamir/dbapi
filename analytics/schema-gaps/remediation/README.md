@@ -1,6 +1,6 @@
 # DBAPI schema coverage decisions
 
-> Historical 0.4.0 design analysis. The [adopted 0.5.0 syntax](../../../SPEC.md#native-definitions) uses a single language/value pair and extensions grouped by kind. Earlier alternatives below are retained for comparison.
+> Historical 0.4.0 design analysis. The [adopted 0.1.0 syntax](../../../SPEC.md#native-definitions) uses a single language/value pair and extensions grouped by kind. Earlier alternatives below are retained for comparison.
 
 [Compare native and extension structures A–E](native-options.md) · [Recommended field inventory](native-options.md#b--complete-field-inventory)
 

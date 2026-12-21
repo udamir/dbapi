@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DBAPI 0.5.0 composed document",
+  "title": "DBAPI 0.1.0 composed document",
   "type": "object",
   "properties": {
     "dbapi": {
-      "const": "0.5.0"
+      "const": "0.1.0"
     },
     "info": {
       "type": "object",

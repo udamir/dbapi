@@ -76,7 +76,7 @@ function pointers(doc,lookup){
  return seen.size
 }
 function compose(inventory,approved,external,supplied=[]){
- assert(inventory.dbapi==='0.5.0'&&approved.dbapi===inventory.dbapi,'Expected two DBAPI 0.5.0 documents')
+ assert(inventory.dbapi==='0.1.0'&&approved.dbapi===inventory.dbapi,'Expected two DBAPI 0.1.0 documents')
  const live=compact(normalizeConstraints(inventory)),a=compact(normalizeConstraints(approved))
  const restored=[],blocked=[],verify=[]
  assert(Array.isArray(supplied)&&new Set(supplied).size===supplied.length,'Duplicate supplied path')

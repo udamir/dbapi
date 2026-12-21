@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
  page.setDefaultTimeout(3500)
  const base=pathToFileURL(__dirname+'/index.html').href
  await page.goto(base)
- assert.equal(await page.locator('#host strong').textContent(),'DBAPI 0.5.0')
+ assert.equal(await page.locator('#host strong').textContent(),'DBAPI 0.1.0')
  const data=JSON.parse(await page.locator('#events').textContent())
  const legacy=Object.entries(data).filter(([,rows])=>rows[0].legacy)
  async function checkLegacy(){

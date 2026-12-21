@@ -1,4 +1,4 @@
-dbapi: 0.5.0
+dbapi: 0.1.0
 info: {title: Orders validation boundary, version: "1.0"}
 database: {type: dynamodb, version: "2012-08-10", name: example}
 coverage: {status: partial, scope: orders, visibility: application}

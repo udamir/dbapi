@@ -66,7 +66,7 @@ function jump(p) {
 </script>
 <template>
   <main class="bench">
-    <small>DBAPI 0.5.0 &nbsp; / &nbsp; Change review</small>
+    <small>DBAPI 0.1.0 &nbsp; / &nbsp; Change review</small>
     <h1>Compare revisions</h1>
     <p>
       Explore Flyway snapshots or paste two composed documents. Partial coverage means a missing

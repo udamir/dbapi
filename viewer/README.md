@@ -1,4 +1,4 @@
-# DBAPI 0.5.0 viewer
+# DBAPI 0.1.0 viewer
 
 The latest build has 112 profiles including six operation migration examples. Open Operation migrations to inspect validation scopes, validator links and provider-specific commands.
 

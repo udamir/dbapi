@@ -23,7 +23,7 @@ function generate(d,previous,reviewed=[]){
 
  d=normalizeConstraints(d)
  if(previous)previous=normalizeConstraints(previous)
- assert.equal(d.dbapi,'0.5.0')
+ assert.equal(d.dbapi,'0.1.0')
  require('../../tools/native.cjs').inspect(d,{lookup:p=>resolve(d,p)})
  for(const x of [d,previous].filter(Boolean))assert(!require('../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length,'External validation requires a separate verified writer migration')
  if(previous)assert.equal(previous.dbapi,d.dbapi)

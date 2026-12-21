@@ -18,7 +18,7 @@
 
 ## What the generator recovered
 
-The before and after documents use the same DBAPI format, `0.5.0`. Their application versions are fixture labels `0.9.0` and `1.0.0`. PostgreSQL starts immediately after pg-orders. ClickHouse starts after ch-base. The target is the full prod fixture from the forward PoC. No user database or deployed changelog was used.
+The before and after documents use the same DBAPI format, `0.1.0`. Their application versions are fixture labels `0.9.0` and `1.0.0`. PostgreSQL starts immediately after pg-orders. ClickHouse starts after ch-base. The target is the full prod fixture from the forward PoC. No user database or deployed changelog was used.
 
 | Change | Source of intent | Verification |
 |---|---|---|
@@ -82,9 +82,9 @@ node generate.cjs versions/clickhouse.v1.yaml versions/clickhouse.v2.yaml \
 Use only trusted, resolved, single-namespace catalog exports from this profile. Native expressions and DDL are executable input. Exit 2 indicates a blocked plan with no changelog on stdout. Invalid inputs can also raise errors. Check the process status before using redirected files. The approved pointer above applies only to the disposable fixture. For a new pair, replay independently against a copy of the exact baseline and compare it with the intended target before deployment.
 
 
-## DBAPI 0.5.0 safeguards
+## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.5.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
 
 A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal also needs matching complete coverage of the column set and an approved pointer. Isolated reverse fixtures declare completeness only for sales.orders.properties. Normal discovery stays partial. Never promote partial coverage to complete without independently checking the inventory.
 

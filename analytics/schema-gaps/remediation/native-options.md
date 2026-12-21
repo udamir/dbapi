@@ -1,6 +1,6 @@
 # Native definitions and extensions · design options
 
-> Historical 0.4.0 design analysis. The [adopted 0.5.0 syntax](../../../SPEC.md#native-definitions) uses a single language/value pair and extensions grouped by kind. Earlier alternatives below are retained for comparison.
+> Historical 0.4.0 design analysis. The [adopted 0.1.0 syntax](../../../SPEC.md#native-definitions) uses a single language/value pair and extensions grouped by kind. Earlier alternatives below are retained for comparison.
 
 [Proposal](proposal.md) · [Current 0.4.0 rules](../../../SPEC.md#native-definitions) · [All 46 findings](register.md)
 

@@ -2,7 +2,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 import json,zipfile
 base=Path(__file__).resolve().parent
-book=base.parents[2]/'compatibility/DBAPI-0.5.0-three-measures.xlsx'
+book=base.parents[2]/'compatibility/DBAPI-0.1.0-three-measures.xlsx'
 with zipfile.ZipFile(book) as z:
     sheets=[s.attrib['name'] for s in ET.fromstring(z.read('xl/workbook.xml')).findall('.//{*}sheet')]
     strings=[''.join(t.itertext()) for t in ET.fromstring(z.read('xl/sharedStrings.xml'))]

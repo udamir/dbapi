@@ -40,7 +40,7 @@ reset();
 </script>
 <template>
   <main class="bench">
-    <small>DBAPI 0.5.0 &nbsp; / &nbsp; SQL playground</small>
+    <small>DBAPI 0.1.0 &nbsp; / &nbsp; SQL playground</small>
     <h1>Convert a schema</h1>
     <p>
       Edit either pane, then choose which direction to convert. SQL stays in your browser and never

@@ -22,7 +22,7 @@ function expr(s) {
 }
 function plan(before,after,approvals=[]) {
   const a=compact(before), b=compact(after), db=b.database.type, pg=db==='postgresql'
-  if(!['postgresql','clickhouse'].includes(db)||a.dbapi!=='0.5.0'||a.dbapi!==b.dbapi||
+  if(!['postgresql','clickhouse'].includes(db)||a.dbapi!=='0.1.0'||a.dbapi!==b.dbapi||
      !eq(a.database,b.database)||!b.database.defaultNamespace) throw Error('Incompatible dialect, scope or DBAPI version')
   for(const x of [a,b])if(require('../../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length)throw Error('External validation requires a separate verified writer migration')
   const schema=b.database.defaultNamespace

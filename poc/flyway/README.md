@@ -1,4 +1,4 @@
-# Flyway SQL ↔ DBAPI 0.5.0
+# Flyway SQL ↔ DBAPI 0.1.0
 
 This proof of concept applies trusted versioned and repeatable SQL with Flyway, reads the resulting sales catalog and exports a [DBAPI schema](../../SPEC.md). A separate generator reads only the serialized DBAPI documents. One snapshot produces a fresh installation. Two snapshots produce an upgrade from the original V1.
 
@@ -60,9 +60,9 @@ Use **one** generated directory per migration lineage. Fresh stands alone. For u
 - Snapshots do not recover original scripts, checksums, callbacks, placeholders, undo operations, Java migrations, data transformations, sequence progress or deployment order. Flyway placeholder replacement is disabled. Preserve the original migration repository for historical replay. Catalog equality here applies only to the selected fields.
 
 
-## DBAPI 0.5.0 safeguards
+## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.5.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
 
 A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal also needs matching complete coverage of the column set and an approved pointer. Isolated reverse fixtures declare completeness only for sales.orders.properties. Normal discovery stays partial. Never promote partial coverage to complete without independently checking the inventory.
 

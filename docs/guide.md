@@ -1,6 +1,6 @@
 # Use DBAPI in a project
 
-DBAPI 0.5.0 is a release candidate. A document represents one revision of a database API. Keep it with the application and review generated differences before merging. See the [normative specification](./spec), [playground](./playground) and [change review](./review).
+DBAPI 0.1.0 is a release candidate. A document represents one revision of a database API. Keep it with the application and review generated differences before merging. See the [normative specification](./spec), [playground](./playground) and [change review](./review).
 
 ## Install and validate
 

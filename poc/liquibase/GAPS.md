@@ -1,6 +1,6 @@
 # Conversion findings
 
-The initial investigation below is historical. See the [0.5.0 reassessment](../../analytics/schema-gaps/v05/README.md) for updated status. Current snapshots use provider types and DSL extensions. Selective foreign-key actions and primary-key INCLUDE fields are read from PostgreSQL catalogs.
+The initial investigation below is historical. See the [0.1.0 reassessment](../../analytics/schema-gaps/v01/README.md) for updated status. Current snapshots use provider types and DSL extensions. Selective foreign-key actions and primary-key INCLUDE fields are read from PostgreSQL catalogs.
 
 [Reproduce the experiment](README.md) · [PostgreSQL output](generated/postgresql.dbapi.yaml) · [ClickHouse output](generated/clickhouse.dbapi.yaml)
 

@@ -1,10 +1,10 @@
-"""Reconcile the current, unmodified matrix against the 0.5 audit register."""
+"""Reconcile the current, unmodified matrix against the 0.1 audit register."""
 import json,zipfile,math,hashlib
 from pathlib import Path
 from collections import Counter
 import xml.etree.ElementTree as ET
 here=Path(__file__).resolve().parent
-book=here.parents[3]/'compatibility/DBAPI-0.5.0-three-measures.xlsx'
+book=here.parents[3]/'compatibility/DBAPI-0.1.0-three-measures.xlsx'
 rows=json.loads((here.parent/'pairs.json').read_text())['pairs']
 rules={}
 for line in (here.parents[1]/'remediation/work-rules.txt').read_text().splitlines():

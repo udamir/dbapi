@@ -28,10 +28,10 @@ const groups =
   );
 const schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  title: "DBAPI 0.5.0 composed document",
+  title: "DBAPI 0.1.0 composed document",
   ...object(
     {
-      dbapi: { const: "0.5.0" },
+      dbapi: { const: "0.1.0" },
       info: object({ title: str, version: str, description: { type: "string" } }, [
         "title",
         "version",

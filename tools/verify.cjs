@@ -80,13 +80,13 @@ assert.equal(clean.tables.T.options.nativeSwitch,false)
 assert.equal(clean.components.schemas.Closed.additionalProperties,false)
 assert.equal(clean.operations.save.command.body.flag,false)
 assert.deepEqual(compact(clean),clean)
-// Checks for the shipped 0.5.0 fixtures. Do not interpret text in native payloads.
+// Checks for the shipped 0.1.0 fixtures. Do not interpret text in native payloads.
 const {checkType}=require('./vendor-types.cjs')
 for(const invalid of [{type:'text',nativeType:'text'},{typeRef:'#/enums/X'},{type:'#/tables/A'},{type:''},{}])
  assert.throws(()=>checkType(invalid,()=>({}),true))
 assert.equal(checkType({type:'./library.yaml#/domains/Email'},p=>{assert.equal(p,'./library.yaml#/domains/Email');return {type:'text'}}),'./library.yaml#/domains/Email')
 function checkSchema(d,lookup){
- assert.equal(d.dbapi,'0.5.0')
+ assert.equal(d.dbapi,'0.1.0')
  require('./native.cjs').inspect(d,{lookup})
  assert.equal(typeof d.database.version,'string')
  assert.deepEqual(compact(d),d)

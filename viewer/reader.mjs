@@ -1,4 +1,4 @@
-// DBAPI 0.5.0 and 0.4.0 -> api-doc-viewer definitions. Only the build reads files.
+// DBAPI 0.1.0 and 0.4.0 -> api-doc-viewer definitions. Only the build reads files.
 import {legacyGallery} from './legacy/gallery.mjs'
 import {fileURLToPath} from 'node:url'
 import {join,basename} from 'node:path'
@@ -39,7 +39,7 @@ export function project04(document,lookup){
   const external=lookup
   let origin=''
   lookup=p=>p.startsWith('#')&&!origin?refs.resolve(document,p):external?external(p.startsWith('#')?origin+p:p):refs.resolve(document,p)
-  if(!['0.4.0','0.5.0'].includes(document.dbapi)||!document.info?.version||!document.database?.type)throw Error('Expected DBAPI 0.4.0 or 0.5.0 with info and database')
+  if(!['0.4.0','0.1.0'].includes(document.dbapi)||!document.info?.version||!document.database?.type)throw Error('Expected DBAPI 0.4.0 or 0.1.0 with info and database')
   const defs=Object.create(null),targets=new Map(),names=new Map(),all=[]
   for(const [g,map] of entries(omit(document,['dbapi','info','database','coverage','components','extensions'])).concat([['schemas',document.components?.schemas]])){
     for(const [k,obj] of entries(map)){

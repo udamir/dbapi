@@ -1,4 +1,4 @@
-# DBAPI specification 0.5.0
+# DBAPI specification 0.1.0
 
 **Status** · Release candidate · YAML or JSON · One document per database API revision
 
@@ -9,7 +9,7 @@ DBAPI describes the database objects an application can address, the physical de
 ## Document
 
 ```yaml
-dbapi: 0.5.0
+dbapi: 0.1.0
 info:
   title: Orders
   version: "2.1.0"
@@ -29,7 +29,7 @@ The example is complete for a small logical contract. A declaration intended for
 
 | Field | Cardinality | Meaning |
 |---|---|---|
-| `dbapi` | Required | Format version string, exactly `0.5.0` for this specification |
+| `dbapi` | Required | Format version string, exactly `0.1.0` for this specification |
 | `info` | Required | String `title` and string `version` identify the API revision. Optional `description`. |
 | `database` | Required | String `type`, `version` and `name` identify the dialect, engine version and physical database. Optional `defaultNamespace`, `catalog`, `encoding`, `collation`, `owner`, `comment`, `extension`. |
 | `coverage` | Optional | Declare the inventory boundary, completeness and visibility context. Omission means unknown. |
@@ -169,7 +169,7 @@ A constraint may declare `validation`, `deferrable` and `initially`. Only a defe
 
 #### Single-property shorthand (Option D)
 
-A direct property of a table, foreign table, collection, node type or edge type may own a named `constraints` map when the provider supports that rule. The owner-level form remains valid. The two forms may coexist. This shorthand changes only authoring. The canonical DBAPI 0.5.0 document and its pointer paths are unchanged.
+A direct property of a table, foreign table, collection, node type or edge type may own a named `constraints` map when the provider supports that rule. The owner-level form remains valid. The two forms may coexist. This shorthand changes only authoring. The canonical DBAPI 0.1.0 document and its pointer paths are unchanged.
 
 - Use `primaryKey`, `unique`, `foreignKey`, `notNull` or `check` for exactly one local property. Omit local `fields`. A foreign key still declares its referenced table and exactly one referenced field via global pointers. Keep names, IDs, backing indexes, timing, validation and actions.
 - A nested check asserts that the expression depends on just that local property. Keep uncertain, constant and cross-property checks at the owner. Never guess dependencies by scanning SQL text. A provider that detects a contradiction must reject it.
@@ -277,7 +277,7 @@ References use the full grouped path, such as `#/extensions/synonyms/OrderLookup
 
 1. Preserve language and translate text or structured value to value. For bytes retain base64 and qualify the grammar. Record origin, encoding context and any source-only information before dropping wrappers. Refuse lossless conversion if the new grammar cannot recover intent or placement.
 2. Convert local options through a verified vendor grammar. Preserve the existing structured facts. Never copy arbitrary option bags into a fabricated DSL. Combine multiple fragments only when the vendor accepts the resulting expression.
-3. Map each objects entry through its provider kind registry, flatten its complete native body and rewrite all dependent pointers, including references in other documents. Do not guess pluralization or silently merge collisions. Verify before assigning 0.5.0. Historical 0.4.0 workbooks and PoCs keep their original syntax.
+3. Map each objects entry through its provider kind registry, flatten its complete native body and rewrite all dependent pointers, including references in other documents. Do not guess pluralization or silently merge collisions. Verify before assigning 0.1.0. Historical 0.4.0 workbooks and PoCs keep their original syntax.
 
 ## Coverage and temporal tables
 
@@ -316,7 +316,7 @@ These are self-contained DBAPI documents. They show how to declare a bounded set
 ### PostgreSQL with JSONB and a covering index
 
 ```yaml
-dbapi: 0.5.0
+dbapi: 0.1.0
 coverage: {status: partial, scope: sales, visibility: catalogReader}
 info: {title: Sales, version: "2.1.0"}
 database: {type: postgresql, version: "17", name: trading, defaultNamespace: sales}
@@ -449,7 +449,7 @@ The check proves only that the JSONB value is an object. The index can extract a
 ### ClickHouse with retention and materialized storage
 
 ```yaml
-dbapi: 0.5.0
+dbapi: 0.1.0
 coverage: {status: partial, scope: sales, visibility: catalogReader}
 info: {title: Event totals, version: "1.3.0"}
 database: {type: clickhouse, version: "26.11", name: sales, defaultNamespace: sales}
@@ -544,11 +544,11 @@ A reader must state what it can validate. A syntax-valid document may be incompl
 
 ### Upgrading from 0.3.0
 
-Replace a physical `nativeType` with `type`. For a `typeRef`, emit its pointer as `type` when the resolved physical declaration matches. Reject conflicting declarations. Preserve unrepresentable modifiers in the exact native expression and retain the dependency. Redirect pointers to removed fields. Never reinterpret an old logical `type` as a vendor spelling. Preserve application constraints in the corresponding contract and report missing physical information. Readers must reject legacy `nativeType` and `typeRef` fields in 0.5.0 descriptors.
+Replace a physical `nativeType` with `type`. For a `typeRef`, emit its pointer as `type` when the resolved physical declaration matches. Reject conflicting declarations. Preserve unrepresentable modifiers in the exact native expression and retain the dependency. Redirect pointers to removed fields. Never reinterpret an old logical `type` as a vendor spelling. Preserve application constraints in the corresponding contract and report missing physical information. Readers must reject legacy `nativeType` and `typeRef` fields in 0.1.0 descriptors.
 
 ### Reading earlier Option D documents
 
-The format version is separate from the API revision. An implementation upgrading `0.2.0-option-d` must resolve the original semantics before assigning `0.5.0`.
+The format version is separate from the API revision. An implementation upgrading `0.2.0-option-d` must resolve the original semantics before assigning `0.1.0`.
 
 | Earlier representation | Current representation |
 |---|---|

@@ -8,7 +8,7 @@ The Combined sheet starts with catalog-only and database-only results. If the re
 
 | Workbook | What to use it for |
 |---|---|
-| [DBAPI 0.5.0 three measures](DBAPI-0.5.0-three-measures.xlsx) | Compare 478 sorted paths across 37 providers. Candidates lists 14 possible simplifications. Path review covers all 685 matrix and example paths. Inline DSL uses `extension`. Named vendor entities use root `extensions.<kind>.<key>`. Bracketed targets distinguish scoring contexts. Field examples covers 245 table and 132 collection paths. Applicability maps shared fields to owners. Rollup combines 13 shared topics with 183 individual requirements for scoring. PostgreSQL retains 60% weight. |
+| [DBAPI 0.1.0 three measures](DBAPI-0.1.0-three-measures.xlsx) | Compare 478 sorted paths across 37 providers. Candidates lists 14 possible simplifications. Path review covers all 685 matrix and example paths. Inline DSL uses `extension`. Named vendor entities use root `extensions.<kind>.<key>`. Bracketed targets distinguish scoring contexts. Field examples covers 245 table and 132 collection paths. Applicability maps shared fields to owners. Rollup combines 13 shared topics with 183 individual requirements for scoring. PostgreSQL retains 60% weight. |
 | [DBAPI 0.4.0 three measures](DBAPI-0.4.0-three-measures.xlsx) | Previous vendor-type assessment. Compare 198 requirements across 37 databases. The Crosswalk sheet maps earlier declarations and Method explains the type changes. |
 | [DBAPI 0.3.0 three measures](DBAPI-0.3.0-three-measures.xlsx) | Compare representation, discovery and generation across 37 providers. The Gaps sheet explains missing evidence and generation limits. |
 | [Earlier combined assessment](DBAPI-0.3.0-compatibility.xlsx) | Compare 200 declaration requirements across 37 providers. Cases explains each non-native rating. Matrix separates 12 additional checks. |
@@ -17,9 +17,9 @@ The Combined sheet starts with catalog-only and database-only results. If the re
 | [Migration reconstruction](DBAPI-migrations.xlsx) | Identify which sources can supply a declaration after replay. The paths use the earlier Option B vocabulary. |
 | [Field semantics](DBAPI-required-nullable.xlsx) | Compare stored fields with create and update inputs for each database. |
 
-Each measure has its own applicability rules. For versions 0.5.0, 0.4.0 and 0.3.0, Fit native, Fit via expression and Fit via extension contribute to potential coverage. Not fit earns no credit. NA is excluded. The earlier Option D scores used a stricter rule and are not directly comparable. The weighted headline is the weighted mean of each database's fit. The earlier unweighted workbook counts all applicable cells equally. See the [weight formula, survey and assumptions](../analytics/redesign/README.md) and [raw profile mapping](../analytics/redesign/popularity.json). The seven unlisted products use provisional weights.
+Each measure has its own applicability rules. For versions 0.1.0, 0.4.0 and 0.3.0, Fit native, Fit via expression and Fit via extension contribute to potential coverage. Not fit earns no credit. NA is excluded. The earlier Option D scores used a stricter rule and are not directly comparable. The weighted headline is the weighted mean of each database's fit. The earlier unweighted workbook counts all applicable cells equally. See the [weight formula, survey and assumptions](../analytics/redesign/README.md) and [raw profile mapping](../analytics/redesign/popularity.json). The seven unlisted products use provisional weights.
 
-## Version 0.5.0 results
+## Version 0.1.0 results
 
 | Measure | Weighted fit | Weighted fit without extensions | Raw applicable pairs |
 |---|---:|---:|---:|
@@ -27,7 +27,7 @@ Each measure has its own applicability rules. For versions 0.5.0, 0.4.0 and 0.3.
 | Discovery | 82.40% | 54.84% | 4,887 |
 | Generation | 99.81% | 77.76% | 3,263 |
 
-The weighted measures use 196 scoring topics. Raw counts use the 478 paths before grouping. The Audit fixes tab documents additional paths outside that baseline. PostgreSQL-based profiles exclude security labels on collations. The [audit](../analytics/schema-gaps/v05/README.md) explains the remaining discovery and enforcement gaps.
+The weighted measures use 196 scoring topics. Raw counts use the 478 paths before grouping. The Audit fixes tab documents additional paths outside that baseline. PostgreSQL-based profiles exclude security labels on collations. The [audit](../analytics/schema-gaps/v01/README.md) explains the remaining discovery and enforcement gaps.
 
 ## Version 0.4.0 results
 

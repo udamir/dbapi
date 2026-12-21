@@ -3,8 +3,8 @@ const {escape,resolve}=require('./references.cjs')
 const assert=require('node:assert/strict')
 const sql=value=>({language:'sql',value})
 function publish(raw){
- const d={dbapi:'0.5.0',...structuredClone(raw)}
- d.dbapi='0.5.0'
+ const d={dbapi:'0.1.0',...structuredClone(raw)}
+ d.dbapi='0.1.0'
  d.coverage={status:'partial',scope:d.database.defaultNamespace||'sales',visibility:'catalogReader'}
  for(const [k,e] of Object.entries(d.enums||{}))if(e.options){
   e.order=e.options.order.map(v=>'#/enums/'+escape(k)+'/values/'+escape(v))

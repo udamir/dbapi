@@ -1,8 +1,8 @@
-# DBAPI 0.5.0 discovery and generation gaps
+# DBAPI 0.1.0 discovery and generation gaps
 
 **Implementation update.** [The combined discovery and operation generator](../../../../poc/operations/README.md) now supports explicit validation scope. The original measurements below remain the database-only baseline. The workbook adds Combined and Migration routes to expose conditional coverage. The 99.01% discovery scenario requires 536 supplied and verified inputs across providers. With nine additional independently verified writer facts, the ceiling is 99.11% across 545 inputs. The 100% generation scenario requires accepting operation-level behavior on all nine paths.
 
-[Provider and path breakdown](impact.md) · [551 decisions and acceptance tests](analysis.json) · [Controlled experiment](experiment.json) · [External validation example](validator.yaml) · [Specification](../../../../SPEC.md) · [Matrix](../../../../compatibility/DBAPI-0.5.0-three-measures.xlsx)
+[Provider and path breakdown](impact.md) · [551 decisions and acceptance tests](analysis.json) · [Controlled experiment](experiment.json) · [External validation example](validator.yaml) · [Specification](../../../../SPEC.md) · [Matrix](../../../../compatibility/DBAPI-0.1.0-three-measures.xlsx)
 
 **Recommendation.** Keep one DBAPI schema. Build the final document from a database inventory and explicitly approved declarations. Spend the first implementation effort on matching and validating those sources. The two remaining generation problems require separate treatment for external validation and sparse writes. Adding another generic type, a presence flag or a vendor family would leave both problems unsolved.
 
@@ -91,7 +91,7 @@ The first 11 rules account for 489 pairs. The remaining 62 concern implementatio
 ## Minimal specification and tooling changes
 
 - **Use existing syntax first.** Keep `extension` on a declaration for local DSL and `extensions.<kind>.<key>` at the root for named entities. Reuse `coverage`, `dependsOn`, `document.schema`, `validation.mode`, `via`, `actions`, `reads` and `writes`. No new root collection is needed.
-- **Clarify one reusable distinction.** Define the validation guarantee per API or per database. DBAPI 0.5.0 now provides optional `validation.scope: operation | database`. Without explicit scope, never infer universal enforcement from an external validator. Require a global `via` pointer and verify target type, placement, version and deployment. The existing structural checks alone cannot prove these guarantees.
+- **Clarify one reusable distinction.** Define the validation guarantee per API or per database. DBAPI 0.1.0 now provides optional `validation.scope: operation | database`. Without explicit scope, never infer universal enforcement from an external validator. Require a global `via` pointer and verify target type, placement, version and deployment. The existing structural checks alone cannot prove these guarantees.
 - **Strengthen tooling.** Add separate diagnostics for missing evidence, unsupported semantics and actual contradictions. The current [reader](../../../../tools/native.cjs) checks the extension envelope and certain targets. Add a check that a validator referenced through `via` is attached to the expected owner. A validator shared by several owners can remain independent with explicit references. For partial facts, issue a pointer-level report even if the global coverage status is partial.
 - **Keep three measurements.** Within discovery, label every source as catalog, supplied or unknown. Within generation, record the target as DDL, service configuration or operation. Report combined-input scenarios separately from catalog-only results and retain the original denominator for comparisons.
 

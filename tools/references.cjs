@@ -49,8 +49,8 @@ function load(entry,workspace=path.dirname(entry)){
         assert.equal(Object.keys(data).length,1,'An include cannot have siblings')
         return read(fileAt(file,data.include),extension)
       }
-      if(extension||data?.dbapi==='0.5.0'){
-        const root=extension?{dbapi:'0.5.0',extensions:{included:{entry:data}}}:data
+      if(extension||data?.dbapi==='0.1.0'){
+        const root=extension?{dbapi:'0.1.0',extensions:{included:{entry:data}}}:data
         require('./native.cjs').inspect(root,{include:ref=>read(fileAt(file,ref),true)})
         if(extension)return data
       }

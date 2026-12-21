@@ -43,7 +43,7 @@ test("quotes, URI fragments and unsupported statements", () => {
 });
 test("invalid input, permission gates and non-zero exit", (t) => {
   const f = path.join(dir(t), "bad.yaml");
-  fs.writeFileSync(f, "dbapi: 0.5.0\ndbapi: 0.5.0");
+  fs.writeFileSync(f, "dbapi: 0.1.0\ndbapi: 0.1.0");
   const r = cli("validate", "--json", f);
   assert.equal(r.status, 1);
   assert.match(JSON.parse(r.stdout)[0].error, /unique/);

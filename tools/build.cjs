@@ -1,4 +1,4 @@
-// Build the 0.5.0 Orders examples from the preserved Option B fixtures.
+// Build the 0.1.0 Orders examples from the preserved Option B fixtures.
 const fs=require('node:fs'),path=require('node:path'),Y=require('yaml')
 const {validate,resolve}=require('../analytics/option-b/validate.cjs')
 const assert=require('node:assert/strict')
@@ -23,7 +23,7 @@ for(const id of fs.readdirSync(source).filter(n=>!n.startsWith('.')&&n!=='split'
  fs.mkdirSync(dir,{recursive:true})
  const d=read('orders.dbapi.yaml')
  validate(d)
- d.dbapi='0.5.0'
+ d.dbapi='0.1.0'
  d.coverage={status:'partial',scope:'orders',visibility:'application'}
  d.info.title='Orders ('+id+')'
  const group=['tables','collections','keyPatterns'].find(g=>d[g])
@@ -212,7 +212,7 @@ const blocks=[...examples.matchAll(/```yaml\n([\s\S]*?)```/g)]
 assert.equal(blocks.length,2)
 for(const [,yaml] of blocks){
  const {database,dbapi}=Y.parse(yaml)
- assert.equal(dbapi,'0.5.0')
+ assert.equal(dbapi,'0.1.0')
  assert(['postgresql','clickhouse'].includes(database.type))
  fs.writeFileSync(path.join(__dirname,'../examples',database.type,'schema.dbapi.yaml'),yaml)
 }

@@ -1,4 +1,4 @@
-// Enrich the internal catalog projection before publishing DBAPI 0.5.0.
+// Enrich the internal catalog projection before publishing DBAPI 0.1.0.
 const {projectCatalog:convert}=require('../liquibase/convert.cjs')
 const {escape,resolve}=require('../../tools/references.cjs')
 const assert=require('node:assert/strict')
@@ -123,6 +123,6 @@ async function discover(engine,query,version,namespace='sales'){
    else if(v&&typeof v==='object')Object.values(v).forEach(visit)
  }
  visit(doc)
- return {doc:require('../../tools/catalog05.cjs').publish(doc),catalog,warnings}
+ return {doc:require('../../tools/catalog01.cjs').publish(doc),catalog,warnings}
 }
 module.exports={discover}

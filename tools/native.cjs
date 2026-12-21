@@ -10,7 +10,7 @@ function expression(x,path,extension=false){
  if(x.language.endsWith('+base64'))assert(typeof x.value==='string'&&Buffer.from(x.value,'base64').toString('base64')===x.value,path+' invalid base64')
 }
 function inspect(doc,{include,visit,lookup}={}){
- if(doc.dbapi!=='0.5.0')return
+ if(doc.dbapi!=='0.1.0')return
  assert(!Object.hasOwn(doc,'extension')&&!Object.hasOwn(doc,'objects')&&!Object.hasOwn(doc,'native')&&!Object.hasOwn(doc,'options'),'Expected grouped extensions on document')
  if(lookup){require('./profile.cjs').validate(doc,lookup);require('./validation.cjs').bindings(doc,lookup)}
  const seen=new Set()
