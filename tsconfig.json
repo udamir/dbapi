@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024"],
+    "lib": [
+      "ES2024"
+    ],
     "module": "preserve",
     "moduleResolution": "bundler",
     "strict": true,
@@ -10,8 +12,16 @@
     "allowJs": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "test/*.test.ts", "vite.config.ts"]
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/*/vite.config.ts",
+    "scripts/library.ts",
+    "vite.config.ts"
+  ]
 }

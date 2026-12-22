@@ -2,15 +2,16 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitepress";
 export default defineConfig({
   title: "DBAPI",
-  description: "Declare, convert and review database APIs",
+  description: "Declare, validate and convert database APIs",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/guide" },
       { text: "Examples", link: "/examples" },
       { text: "Specification", link: "/spec" },
       { text: "Adapters", link: "/adapters" },
+      { text: "Migrations", link: "/migrations" },
       { text: "Playground", link: "/playground" },
-      { text: "Review", link: "/review" },
+      { text: "Compatibility", link: "/compatibility" },
     ],
     search: { provider: "local" },
     outline: [2, 3],

@@ -2,29 +2,26 @@
 layout: home
 hero:
   name: DBAPI
-  text: Review a database like an API.
-  tagline: Describe a schema in YAML or JSON. Trace a dependency, compare revisions and see which changes affect callers.
+  text: Describe a database in one document.
+  tagline: Define tables, collections and operations. Validate a revision and generate native declarations from it.
   actions:
     - theme: brand
-      text: Try native conversion
-      link: /playground
+      text: Get started
+      link: /guide
     - theme: alt
-      text: Review a change
-      link: /review
+      text: Check compatibility
+      link: /compatibility
     - theme: alt
       text: Read the specification
       link: /spec
 features:
-  - title: Browse database examples
-    details: Explore each provider by declaration and download complete YAML examples.
-    link: /examples
-  - title: Define a contract
-    details: Describe logical names, native types, constraints and operations in one DBAPI 0.1 document.
-    link: /spec#document
-  - title: Verify a revision
-    details: Check YAML and JSON files, resolve global pointers and diagnose incomplete declarations in CI.
-    link: /guide
-  - title: Import migrations
-    details: Choose static SQL conversion or trusted migration replay for PostgreSQL and ClickHouse.
-    link: /guide#migration-imports
+  - title: Explore 37 database profiles
+    details: See how each database represents a feature, what discovery can recover and where generation needs more information.
+    link: /compatibility
+  - title: Convert native declarations
+    details: Try PostgreSQL, ClickHouse and Redis examples in your browser. Inspect the corresponding compact and expanded YAML.
+    link: /playground
+  - title: Work with migrations
+    details: Import a Flyway directory or Liquibase changelog and produce a baseline or a reviewed upgrade.
+    link: /migrations
 ---

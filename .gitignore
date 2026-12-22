@@ -1,8 +1,7 @@
 node_modules/
 .DS_Store
-viewer/local/
-docs/.vitepress/cache/
-docs/.vitepress/dist/
-
 dist/
+docs/.vitepress/cache/
 release/
+temp/viewer/local/
+*.tsbuildinfo

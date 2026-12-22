@@ -1,0 +1,49 @@
+{
+  "name": "@dbapi/flyway",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/dbapi.git",
+    "directory": "packages/flyway"
+  },
+  "homepage": "https://github.com/udamir/dbapi#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/dbapi/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Import PostgreSQL and ClickHouse Flyway migrations and generate migrations from DBAPI",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vp pack"
+  },
+  "dependencies": {
+    "pg": "8.16.3",
+    "yaml": "2.9.1",
+    "pgsql-ast-parser": "12.0.1",
+    "@dbapi/tools": "workspace:*"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  }
+}

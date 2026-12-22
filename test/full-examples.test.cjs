@@ -2,10 +2,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { PGlite } = require("@electric-sql/pglite");
-const { generate } = require("../poc/flyway/generate.cjs");
-const { discover } = require("../poc/flyway/discover.cjs");
-const { validateFile, validateDocument } = require("../lib/validate.cjs");
-const { fromSql, toSql } = require("../lib/sql.mjs");
+const { generate } = require("../packages/flyway/src/internal/generate.cjs");
+const { discover } = require("../packages/flyway/src/internal/discover.cjs");
+const { validateFile, validateDocument } = require("../packages/tools/src/internal/validate.cjs");
+const { fromSql, toSql } = require("../packages/tools/src/internal/sql.mjs");
 
 test("all database profiles ship a self-contained schema and an operation with a declared result", () => {
   const files = fs.globSync("examples/*/schema.dbapi.yaml");
@@ -15,7 +15,9 @@ test("all database profiles ship a self-contained schema and an operation with a
     const doc = validateFile(file);
     providers.add(doc.database.type);
     assert(
-      Object.values(doc.operations ?? {}).some((op) => op.command.language && op.result?.cardinality),
+      Object.values(doc.operations ?? {}).some(
+        (op) => op.command.language && op.result?.cardinality,
+      ),
       file,
     );
   }
@@ -37,7 +39,12 @@ test("full PostgreSQL example supports discovery, fresh generation and a bound q
       );
       const { rows } = await db.query(read.statement, [1, "ref"]);
       assert.deepEqual(rows, [{ reference: "ref", amount: "8.00" }]);
-      const { doc: result } = await discover("postgresql", async (sql) => (await db.query(sql)).rows);
+      const { doc: result } = await discover(
+        "postgresql",
+        async (sql) => (await db.query(sql)).rows,
+        false,
+        "sales",
+      );
       validateDocument(result);
       assert.equal(result.operations, undefined);
       assert.equal(result.views.receipts.security, "invoker");
@@ -101,7 +108,12 @@ test("catalog generation keeps pending checks and foreign keys on ALTER TABLE", 
   const db = new PGlite();
   try {
     await db.exec(sql);
-    const snapshot = await discover("postgresql", async (s) => (await db.query(s)).rows);
+    const snapshot = await discover(
+      "postgresql",
+      async (s) => (await db.query(s)).rows,
+      false,
+      "sales",
+    );
     const t = validateDocument(snapshot.doc).tables.orders;
     assert.equal(t.constraints.checks.payload_object.$ext, "NOT VALID");
     assert.equal(t.properties.customer_id.foreignKeys.customer_fk.$ext, "NOT VALID");
@@ -112,4 +124,13 @@ test("catalog generation keeps pending checks and foreign keys on ALTER TABLE", 
   } finally {
     await db.close();
   }
+});
+
+test("the getting-started schema normalizes and round-trips through the public package", () => {
+  const { normalize, validateDocument, toNative, fromNative } = require("@dbapi/tools");
+  const source = fs.readFileSync("docs/guide.md", "utf8").match(/```yaml\n([\s\S]*?)\n```/);
+  assert(source, "Expected the guide to include a DBAPI YAML example");
+  const full = normalize(validateDocument(require("yaml").parse(source[1])));
+  const sql = toNative(validateDocument(full));
+  assert.deepEqual(normalize(fromNative("postgresql", sql)), full);
 });

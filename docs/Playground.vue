@@ -1,10 +1,10 @@
 <script setup>
 import { ref, computed } from "vue";
 import { parse, stringify } from "yaml";
-import { expand, compact } from "../tools/compact.mjs";
-import * as pg from "../src/adapters/postgresql.ts";
-import * as ch from "../src/adapters/clickhouse.ts";
-import * as redisAdapter from "../src/adapters/redis.ts";
+import { expand, compact } from "../packages/tools/src/internal/compact.mjs";
+import * as pg from "../packages/tools/src/adapters/postgresql.ts";
+import * as ch from "../packages/tools/src/adapters/clickhouse.ts";
+import * as redisAdapter from "../packages/tools/src/adapters/redis.ts";
 import redis from "./samples/redis.redis?raw";
 const adapters = {postgresql:pg,clickhouse:ch,redis:redisAdapter};
 const label = computed(()=>dialect.value==="redis"?"Redis":"SQL");

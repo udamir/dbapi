@@ -1,0 +1,49 @@
+{
+  "name": "@dbapi/tools",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/dbapi.git",
+    "directory": "packages/tools"
+  },
+  "homepage": "https://github.com/udamir/dbapi#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/dbapi/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "DBAPI validation, normalization and native conversion for PostgreSQL, ClickHouse and Redis",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vp pack"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.1",
+    "pgsql-ast-parser": "12.0.1",
+    "@dbapi/jsonschema": "workspace:*"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  }
+}

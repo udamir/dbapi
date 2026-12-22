@@ -1,0 +1,29 @@
+{
+  "name": "@dbapi/jsonschema",
+  "version": "0.1.0",
+  "description": "JSON Schema for DBAPI database declarations",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/dbapi.git",
+    "directory": "packages/jsonschema"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dbapi.schema.json",
+  "exports": {
+    ".": "./dbapi.schema.json",
+    "./dbapi.schema.json": "./dbapi.schema.json",
+    "./schema": "./dbapi.schema.json"
+  },
+  "files": [
+    "dbapi.schema.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "build": "node tools/schema.cjs",
+    "audit:examples": "node tools/audit-schema.cjs && node tools/audit-markdown.cjs"
+  }
+}

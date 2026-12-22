@@ -1,7 +1,0 @@
-databaseChangeLog:
-  - include:
-      file: postgresql.yaml
-      relativeToChangelogFile: true
-  - include:
-      file: clickhouse.yaml
-      relativeToChangelogFile: true

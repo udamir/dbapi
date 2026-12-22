@@ -1,6 +1,8 @@
 # DBAPI 0.1 examples
 
-Each schema describes a bounded application. Use the linked engine reference for additional requirements and provider versions. The files cover all 37 profiles in the [inventory](../analytics/inventory.json). The scenarios illustrate selected capabilities of each provider. A valid declaration alone cannot certify that its vendor commands run on an installed database.
+Each profile describes one application. Check the linked engine reference for version requirements and deployment prerequisites. The [specification](../packages/spec/SPEC.md) defines how to interpret the declarations.
+
+The [split SQLite example](split/dbapi.yaml) loads two operations from separate files. Keep the directory structure intact to resolve the includes and references to [shared schemas](split/shared.yaml).
 
 ## Detailed schema examples
 
@@ -43,38 +45,3 @@ Each schema describes a bounded application. Use the linked engine reference for
 | [Milvus](milvus/schema.dbapi.yaml) | Fixed Milvus fields, explicit identifier, float embeddings and an HNSW index with cosine distance. | [Reference](https://milvus.io/docs/schema.md) |
 | [InfluxDB 3 Core](influxdb/schema.dbapi.yaml) | InfluxDB 3 Core sensor readings with a site tag and two independent fields. The point command is a fixed fixture. | [Reference](https://docs.influxdata.com/influxdb3/core/admin/databases/) |
 | [TimescaleDB](timescaledb/schema.dbapi.yaml) | Sensor series with a descending timestamp index, a one-day range dimension and an interval rollup. Requires installed TimescaleDB with by_range support. | [Reference](https://docs.timescale.com/use-timescale/latest/hypertables/) |
-
-## Orders workflows
-
-Each workflow writes an order and reads it back using the [command parameter keys](../SPEC.md#command-parameters). Start with [PostgreSQL](postgresql/orders.dbapi.yaml) for JSONB validation or compare SQLite with its [multi-file equivalent](split/dbapi.yaml).
-
-Run `node tools/verify.cjs` from the package root to check references, bindings and fixtures. The execution column identifies local engines exercised by this verifier. The remaining workflows have fixture checks only.
-
-| Provider | Buyer field type | Declaration | Workflow | Setup | Execution |
-|---|---|---|---|---|---|
-| BigQuery | `STRING` | [DBAPI](bigquery/orders.dbapi.yaml) | [Test](bigquery/workflow.yaml) | [Setup](bigquery/setup.sql) | — |
-| ClickHouse | `String` | [DBAPI](clickhouse/orders.dbapi.yaml) | [Test](clickhouse/workflow.yaml) | [Setup](clickhouse/setup.sql) | — |
-| Amazon DynamoDB | Undeclared | [DBAPI](dynamodb/orders.dbapi.yaml) | [Test](dynamodb/workflow.yaml) | [Setup](dynamodb/setup.yaml) | — |
-| Elasticsearch | `keyword` | [DBAPI](elasticsearch/orders.dbapi.yaml) | [Test](elasticsearch/workflow.yaml) | [Setup](elasticsearch/setup.yaml) | — |
-| MariaDB | `varchar(32)` | [DBAPI](mariadb/orders.dbapi.yaml) | [Test](mariadb/workflow.yaml) | [Setup](mariadb/setup.sql) | — |
-| MongoDB | `string` | [DBAPI](mongodb/orders.dbapi.yaml) | [Test](mongodb/workflow.yaml) | [Setup](mongodb/setup.yaml) | — |
-| MySQL 8.4 | `varchar(32)` | [DBAPI](mysql/orders.dbapi.yaml) | [Test](mysql/workflow.yaml) | [Setup](mysql/setup.sql) | — |
-| Oracle Database 21c | `VARCHAR2(32 CHAR)` | [DBAPI](oracle/orders.dbapi.yaml) | [Test](oracle/workflow.yaml) | [Setup](oracle/setup.sql) | — |
-| PostgreSQL 17 | `text` | [DBAPI](postgresql/orders.dbapi.yaml) | [Test](postgresql/workflow.yaml) | [Setup](postgresql/setup.sql) | PGlite |
-| Redis | `bytes` | [DBAPI](redis/orders.dbapi.yaml) | [Test](redis/workflow.yaml) | [Setup](redis/setup.yaml) | — |
-| SQLite | `TEXT` | [DBAPI](sqlite/orders.dbapi.yaml) | [Test](sqlite/workflow.yaml) | [Setup](sqlite/setup.sql) | SQLite |
-| Microsoft SQL Server | `varchar(32)` | [DBAPI](sqlserver/orders.dbapi.yaml) | [Test](sqlserver/workflow.yaml) | [Setup](sqlserver/setup.sql) | — |
-| Supabase | `text` | [DBAPI](supabase/orders.dbapi.yaml) | [Test](supabase/workflow.yaml) | [Setup](supabase/setup.sql) | PGlite (SQL only) |
-
-## Reading the declarations
-
-- Named objects use their physical identifier as the key. Compare `orders` in [PostgreSQL](postgresql/orders.dbapi.yaml) with `ORDERS` in [Oracle](oracle/orders.dbapi.yaml). Operations and shared schemas keep their application names.
-- Expand compact declarations before following pointers. For example, `id: bigint` expands to `id: {type: bigint}`. An open contract uses `additionalProperties: true`. The default is closed.
-- Read `propertyOrder`, index keys, primary keys and unique fields as local names. Composite foreign keys pair each local field with a global target in order. A pointer to a check can address a declaration such as `#/tables/orders/constraints/checks/payload_check`.
-- Read `default` as data. Expressions such as `$default` and `$where` inherit `database.language` unless they supply their own `language` and `expression`. Inspect `$ext` for local clauses and `extensions.<kind>.<key>.$definition` for independent resources. Compare [Redis Search](redis/search.dbapi.yaml) and [SQL Server temporal history](sqlserver/temporal.dbapi.yaml).
-- Use each command parameter key exactly as shown in the corresponding workflow. For example, PostgreSQL binds `$1`, ClickHouse binds `{order_id:String}` and SQLite uses `"1"` for its first positional placeholder. Arguments are required unless optional or defaulted.
-- BigQuery declares an informational primary key. ClickHouse uses a sorting key. Both lookups allow multiple rows.
-- DynamoDB declares only the key in AttributeDefinitions. The string encoding of buyer and state belongs to the application. Redis also describes an application contract over stored bytes.
-- Supabase enables row security. The local workflow uses the table owner and does not exercise hosted user policies.
-
-Run `npm run build:examples` from the package root to regenerate the two [specification examples](../SPEC.md#complete-examples) and the other 35 profile schemas. The Orders workflows and setup files are maintained separately.

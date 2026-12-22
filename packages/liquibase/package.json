@@ -1,0 +1,49 @@
+{
+  "name": "@dbapi/liquibase",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/dbapi.git",
+    "directory": "packages/liquibase"
+  },
+  "homepage": "https://github.com/udamir/dbapi#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/dbapi/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Import Liquibase changelogs and generate PostgreSQL and ClickHouse changesets from DBAPI",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vp pack"
+  },
+  "dependencies": {
+    "yaml": "2.9.1",
+    "@dbapi/tools": "workspace:*",
+    "@dbapi/flyway": "workspace:*",
+    "pgsql-ast-parser": "12.0.1"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  }
+}

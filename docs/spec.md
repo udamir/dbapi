@@ -1,1 +1,1 @@
-<!--@include: ../SPEC.md-->
+<!--@include: ../packages/spec/SPEC.md-->

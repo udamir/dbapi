@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { parse, stringify } = require("yaml");
-const { compact, expand } = require("../tools/compact.mjs");
+const { compact, expand } = require("../packages/tools/src/internal/compact.mjs");
 const { chromium } = require("playwright");
 const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
 (async () => {
@@ -105,31 +105,10 @@ const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
     assert.match(await page.getByLabel("Redis", {exact:true}).inputValue(), /FT.CREATE orders/);
     await page.getByText("Redis → DBAPI", {exact:true}).click();
     assert.equal(parse(await yaml.inputValue()).keyPatterns["order:"].storageType, "hash");
-    await page.goto("https://dbapi.test/review.html");
-    for (const db of ["postgresql", "clickhouse", "lbPostgresql", "lbClickhouse"]) {
-      await select("Sample", db);
-      await page.locator(".cm-editor").first().waitFor();
-      await page.locator('[aria-label="Declaration"] option').nth(1).waitFor({ state: "attached" });
-      await select("Declaration", "#/tables/orders");
-      await select("Severity", "risky");
-      await page.getByText("Next →", { exact: true }).click();
-      await select("Layout", "inline");
-      await page.waitForFunction(() => document.querySelectorAll(".cm-editor").length === 1);
-      assert.equal(await page.locator(".bench .issue").count(), 0);
-      await select("Severity", "");
-    }
-    await page.getByText("Edit revisions").click();
-    await page.getByLabel("Before", {exact:true}).fill("dbapi: 0.1.0\ndatabase: postgresql\ntables: {orders: {properties: {id: bigint}}}");
-    await page.getByLabel("After", {exact:true}).fill("dbapi: 0.1.0\ndatabase: {type: postgresql}\ntables: {orders: {name: orders, additionalProperties: false, properties: {id: {type: bigint}}}}");
-    await page.getByRole("button",{name:"Compare",exact:true}).click();
-    await page.locator('[aria-label="Declaration"] option').nth(1).waitFor({ state: "attached" });
-    assert.match(await page.getByLabel("Severity").textContent(),/All changes \(0\)/);
     await page.setViewportSize({ width: 390, height: 850 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
-    console.log(
-      "37 profiles, three converters, error recovery, worker review, navigation, filters and mobile layout passed",
-    );
+    console.log("37 profiles, three converters, error recovery and mobile layout passed");
   } finally {
     await browser.close();
   }

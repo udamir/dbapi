@@ -1,110 +1,40 @@
 {
-  "name": "@dbapi/spec",
-  "version": "0.1.0",
-  "description": "DBAPI specification, JSON Schema, validator and bidirectional adapters for PostgreSQL, ClickHouse and Redis.",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/udamir/dbapi.git"
-  },
-  "homepage": "https://github.com/udamir/dbapi#readme",
-  "bugs": {
-    "url": "https://github.com/udamir/dbapi/issues"
-  },
-  "keywords": [
-    "dbapi",
-    "database",
-    "schema",
-    "ddl",
-    "postgresql",
-    "clickhouse",
-    "redis",
-    "json-schema"
-  ],
-  "files": [
-    "dist",
-    "dbapi.schema.json",
-    "SPEC.md"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
+  "name": "dbapi-workspace",
   "private": true,
+  "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "test:flyway": "node poc/flyway/smoke.cjs && node poc/flyway/verify.cjs",
-    "test:flyway:offline": "node poc/flyway/verify.cjs",
-    "test:reverse": "sh poc/liquibase/reverse/verify.sh",
-    "test:liquibase": "sh poc/liquibase/verify.sh",
-    "test:operations": "node poc/operations/test.cjs",
-    "build:operations": "node poc/operations/examples.cjs && node poc/operations/test.cjs --build",
-    "test:discovery": "node compatibility/retest.cjs && python3 compatibility/scopes.py --check",
-    "test:schema": "node tools/audit-schema.cjs && node tools/audit-markdown.cjs && node compatibility/audit-examples.cjs",
-    "test": "pnpm run test:cli && pnpm run test:schema && node poc/operations/test.cjs && node tools/native.test.cjs && node tools/regression01.cjs && node analytics/schema-gaps/v01/check.cjs && node tools/verify.cjs && node tools/constraints.test.cjs && node analytics/constraint-placement/probe.cjs",
-    "build:examples": "node tools/build.cjs && node tools/full-examples.cjs",
-    "test:analytics": "python3 analytics/schema-gaps/v01/matrix.py && python3 analytics/schema-gaps/v01/discovery/analyze.py && node analytics/schema-gaps/v01/discovery/experiment.cjs",
-    "viewer": "node viewer/build.mjs",
-    "test:viewer": "node viewer/test.mjs",
-    "test:browser": "node viewer/browser.cjs",
-    "dbapi": "node bin/dbapi.cjs",
+    "build": "pnpm -r run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test packages/*/test/*.test.cjs test/*.test.cjs && vp test run",
+    "check": "pnpm --dir packages/jsonschema run audit:examples && pnpm build && pnpm typecheck && pnpm test && pnpm docs:build",
+    "test:portal": "node test/portal.cjs && node test/compatibility-portal.cjs",
+    "test:redis": "node packages/tools/test/live-redis.cjs",
+    "test:live": "node test/live.cjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "test:cli": "node --test test/*.test.cjs",
-    "test:portal": "node test/portal.cjs",
-    "build:schema": "node tools/schema.cjs",
-    "test:live": "node test/live.cjs",
-    "test:live:examples": "node test/live-examples.cjs",
-    "build": "vp pack",
-    "typecheck": "tsc --noEmit",
-    "test:converter": "vp test run",
-    "check": "pnpm typecheck && pnpm build && pnpm test:package && pnpm test:converter && pnpm test",
-    "test:redis": "pnpm build && node test/live-redis.cjs",
-    "test:package": "node test/package.mjs",
-    "release:pack": "pnpm check && pnpm docs:build && node tools/pack.mjs",
-    "test:tarball": "node test/tarball.mjs"
+    "release:pack": "pnpm check && node scripts/pack.mjs",
+    "test:tarballs": "node test/tarballs.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@dbapi/flyway": "workspace:*",
+    "@dbapi/jsonschema": "workspace:*",
+    "@dbapi/liquibase": "workspace:*",
+    "@dbapi/spec": "workspace:*",
+    "@dbapi/tools": "workspace:*",
+    "@electric-sql/pglite": "0.3.14",
+    "@types/node": "26.6.6",
     "ajv": "8.20.0",
     "pg": "8.16.3",
     "pgsql-ast-parser": "12.0.1",
-    "yaml": "2.9.1"
-  },
-  "devDependencies": {
-    "@electric-sql/pglite": "0.3.14",
-    "@types/node": "26.6.6",
-    "api-diff-viewer": "file:vendor/api-diff-viewer-1.3.0.tgz",
-    "api-doc-viewer": "0.4.0",
-    "api-smart-diff": "file:vendor/api-smart-diff-2.1.0.tgz",
-    "esbuild": "0.28.2",
-    "graphql": "17.1.0",
     "playwright": "1.65.2",
     "typescript": "7.0.2",
     "vite-plus": "1.7.0",
     "vitepress": "2.0.0-alpha.21",
-    "vue": "3.5.46"
-  },
-  "bin": {
-    "dbapi": "dist/dbapi.cjs"
-  },
-  "packageManager": "pnpm@10.33.0",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    },
-    "./schema": "./dbapi.schema.json",
-    "./SPEC.md": "./SPEC.md"
+    "vue": "3.5.46",
+    "yaml": "2.9.1"
   }
 }

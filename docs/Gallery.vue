@@ -1,11 +1,11 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { parse, stringify } from 'yaml'
-import { expand, compact } from '../tools/compact.mjs'
+import { expand, compact } from '../packages/tools/src/internal/compact.mjs'
 import './workbench.css'
 
 const files = import.meta.glob('../examples/*/schema.dbapi.yaml', { eager: true, query: '?raw', import: 'default' })
-const schemas = Object.fromEntries(Object.entries(files).map(([path, yaml]) => [path.split('/')[2], yaml]))
+const schemas = Object.fromEntries(Object.entries(files).map(([path, yaml]) => [path.split('/').at(-2), yaml]))
 const names = Object.keys(schemas).sort()
 const selected = ref('postgresql')
 const form = ref('source')
@@ -75,7 +75,7 @@ function jump(key){
       <textarea ref="code" readonly aria-label="Example YAML" spellcheck="false" :value="source" />
     </div>
     <p role="status">{{status}}</p>
-    <p>These are authored examples. SQL import and generation support a <a href="./guide#static-sql">narrower set of declarations</a>. See the <a href="./spec#discovery-from-approved-declarations">discovery rules</a> for facts that require separate evidence.</p>
+    <p>These are authored examples. SQL import and generation support a <a href="./adapters">narrower set of declarations</a>. See the <a href="./spec#discovery-from-approved-declarations">discovery rules</a> for facts that require separate evidence.</p>
   </main>
 </template>
 <style scoped>
