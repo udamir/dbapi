@@ -1,0 +1,2 @@
+FT.CREATE orders ON HASH PREFIX 1 order: SCHEMA sku TAG price NUMERIC SORTABLE title TEXT
+FT.CREATE catalog ON JSON PREFIX 1 product: SCHEMA $.sku AS sku TAG $.title AS title TEXT

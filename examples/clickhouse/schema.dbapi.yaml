@@ -1,68 +1,71 @@
 dbapi: 0.1.0
 info: {title: Event totals, version: "1.3.0"}
-database: {type: clickhouse, version: "26.11", name: sales, defaultNamespace: sales}
+database: {type: clickhouse, language: sql, version: "26.11", name: sales, defaultNamespace: sales}
 tables:
-  Events:
-    name: events
-    shape: closed
+  events:
     properties:
-      customer_id: {type: UInt64}
-      created: {type: "DateTime('UTC')"}
-      amount: {type: "Decimal(12, 2)"}
-      tags:
-        type: Array(String)
+      customer_id: UInt64
+      created: "DateTime('UTC')"
+      amount: "Decimal(12, 2)"
+      tags: Array(String)
       comment: {type: Nullable(String), nullable: true}
-    propertyOrder:
-      - "#/tables/Events/properties/customer_id"
-      - "#/tables/Events/properties/created"
-      - "#/tables/Events/properties/amount"
-      - "#/tables/Events/properties/tags"
-      - "#/tables/Events/properties/comment"
+    propertyOrder: [customer_id, created, amount, tags, comment]
     partitioning:
       method: expression
-      expression: toYYYYMM(created)
+      $terms: ["toYYYYMM(created)"]
     layout:
-      primaryKey:
-        - field: "#/tables/Events/properties/customer_id"
-      orderBy:
-        - field: "#/tables/Events/properties/customer_id"
-        - field: "#/tables/Events/properties/created"
+      primaryKey: [customer_id]
+      orderBy: [customer_id, created]
     indexes:
       by_amount:
         purpose: skipping
         method: minmax
-        keys: [{field: "#/tables/Events/properties/amount"}]
-        extension: {language: sql, value: GRANULARITY 4}
+        keys: [amount]
+        $ext: GRANULARITY 4
     lifecycle:
       Archive:
-        expression: created + INTERVAL 30 DAY
+        $at: created + INTERVAL 30 DAY
         action: move
         destination: {kind: volume, name: cold}
       Expire:
-        expression: created + INTERVAL 365 DAY
+        $at: created + INTERVAL 365 DAY
         action: delete
-    lifecycleOrder: ["#/tables/Events/lifecycle/Archive", "#/tables/Events/lifecycle/Expire"]
+    lifecycleOrder: [Archive, Expire]
     storage:
-      extension: {language: sql, value: ENGINE = MergeTree}
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 4096, storage_policy = 'hot_cold'
+      $ext: ENGINE = MergeTree
+    $ext: SETTINGS index_granularity = 4096, storage_policy = 'hot_cold'
 materializedViews:
-  Totals:
-    name: totals
-    query: SELECT customer_id, sum(amount) AS total FROM sales.events GROUP BY customer_id
-    dependsOn: ["#/tables/Events"]
+  totals:
+    $query: SELECT customer_id, sum(amount) AS total FROM sales.events GROUP BY customer_id
+    dependsOn: ["#/tables/events"]
     properties:
-      customer_id: {type: UInt64}
-      total: {type: "Decimal(38, 2)"}
-    propertyOrder:
-      - "#/materializedViews/Totals/properties/customer_id"
-      - "#/materializedViews/Totals/properties/total"
-    materialization:
-      refresh: onInsert
-      storage:
-        mode: owned
-        layout:
-          orderBy:
-            - field: "#/materializedViews/Totals/properties/customer_id"
-        extension: {language: sql, value: ENGINE = SummingMergeTree}
+      customer_id: UInt64
+      total: "Decimal(38, 2)"
+    propertyOrder: [customer_id, total]
+    refresh: onInsert
+    storage:
+      mode: owned
+      layout:
+        orderBy: [customer_id]
+      $ext: ENGINE = SummingMergeTree
+operations:
+  customerTotal:
+    reads: ["#/materializedViews/totals"]
+    command:
+      language: sql
+      statement: |
+        SELECT toString(customer_id) AS customer, toString(sum(total)) AS amount
+        FROM sales.totals WHERE customer_id = {customer_id:UInt64}
+        GROUP BY customer_id
+      parameters:
+        "{customer_id:UInt64}": UInt64
+    result: {cardinality: zeroOrOne, decode: rows, schema: "#/components/schemas/CustomerTotal"}
+components:
+  schemas:
+    CustomerTotal:
+      type: object
+      required: [customer, amount]
+      properties:
+        customer: {type: string, pattern: "^[0-9]+$"}
+        amount: {type: string}
+      additionalProperties: false

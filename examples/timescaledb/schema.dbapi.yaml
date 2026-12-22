@@ -1,0 +1,65 @@
+dbapi: 0.1.0
+info:
+  title: TimescaleDB / history
+  version: 1.0.0
+  description: Sensor series with a descending timestamp index, a one-day range dimension and an interval
+    rollup. Requires installed TimescaleDB with by_range support.
+database:
+  type: timescaledb
+  language: sql
+  defaultNamespace: public
+tables:
+  readings:
+    properties:
+      sensor: text
+      observed: timestamptz
+      reading: double precision
+    propertyOrder:
+      - sensor
+      - observed
+      - reading
+    constraints:
+      primaryKey:
+        - sensor
+        - observed
+    indexes:
+      latest:
+        keys:
+          - sensor
+          - field: observed
+            direction: desc
+extensions:
+  hypertables:
+    Series:
+      target: "#/tables/readings"
+      $definition: SELECT create_hypertable('public.readings', by_range('observed', INTERVAL '1 day'),
+        create_default_indexes => FALSE)
+views:
+  hourly:
+    properties:
+      sensor: text
+      bucket: timestamptz
+      mean:
+        type: double precision
+        nullable: true
+    propertyOrder:
+      - sensor
+      - bucket
+      - mean
+    $query: SELECT sensor, time_bucket(INTERVAL '1 hour', observed) AS bucket, avg(reading) AS mean FROM
+      public.readings GROUP BY sensor, bucket
+    dependsOn:
+      - "#/tables/readings"
+      - "#/extensions/hypertables/Series"
+operations:
+  history:
+    reads:
+      - "#/views/hourly"
+    command:
+      language: sql
+      statement: SELECT bucket, mean FROM public.hourly WHERE sensor = $1 ORDER BY bucket DESC LIMIT 24
+      parameters:
+        $1: text
+    result:
+      cardinality: many
+      decode: rows

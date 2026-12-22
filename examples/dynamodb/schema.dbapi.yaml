@@ -1,0 +1,63 @@
+dbapi: 0.1.0
+info:
+  title: Amazon DynamoDB / listOrders
+  version: 1.0.0
+  description: On-demand order table with a tenant partition key, numeric order sort key and sparse buyer index.
+database:
+  type: dynamodb
+  language: json
+collections:
+  orders:
+    additionalProperties: true
+    properties:
+      tenant:
+        type: S
+        required: true
+      order_no:
+        type: N
+        required: true
+      buyer: S
+      memo:
+        nullable: true
+    indexes:
+      by_buyer:
+        method: GlobalSecondaryIndex
+        keys:
+          - buyer
+          - order_no
+        $ext:
+          Projection:
+            ProjectionType: ALL
+    $ext:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+        - AttributeName: tenant
+          KeyType: HASH
+        - AttributeName: order_no
+          KeyType: RANGE
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  listOrders:
+    reads:
+      - "#/collections/orders"
+    command:
+      language: dynamodb
+      action: Query
+      TableName: orders
+      KeyConditionExpression: "#tenant = :tenant"
+      ExpressionAttributeNames:
+        "#tenant": tenant
+      ExpressionAttributeValues:
+        :tenant:
+          S: "#/runtime/operations/listOrders/parameters/tenant"
+      parameters:
+        tenant: "#/components/schemas/Identifier"
+    result:
+      cardinality: many
+      decode: Items

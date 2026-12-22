@@ -1,6 +1,6 @@
 // Enrich the internal catalog projection before publishing DBAPI 0.1.0.
-const {projectCatalog:convert}=require('../liquibase/convert.cjs')
-const {escape,resolve}=require('../../tools/references.cjs')
+const convert=require('../../lib/project-catalog.cjs')
+const {resolve}=require('../../tools/references.cjs')
 const assert=require('node:assert/strict')
 const chCatalog=async (query,namespace)=>({
  version:(await query('SELECT version() AS v'))[0].v,
@@ -24,72 +24,22 @@ function normalize(cat){
  for(const row of [...copy.columns,...copy.indexes])if(row.owner===ids[0])row.owner='.inner_id.generated'
  return copy
 }
-async function discover(engine,query,version,namespace='sales'){
+async function discover(engine,query,_version,namespace='sales'){
  assert.match(namespace,/^[a-z_][a-z0-9_]*$/)
  const pg=engine==='postgresql'
  const catalog=normalize(await (pg?require('./postgres.cjs')(query,namespace):chCatalog(query,namespace)))
  const {doc,issues}=convert(engine,catalog,namespace)
- doc.info={title:namespace[0].toUpperCase()+namespace.slice(1)+' ('+engine+')',version:String(version)}
  doc.namespaces={[namespace]:{name:namespace}}
- const field=(entity,n)=>'#/tables/'+escape(entity)+'/properties/'+escape(n)
- for(const [name,e] of Object.entries(doc.enums||{})){
-   e.order=e.options.order.map(k=>'#/enums/'+escape(name)+'/values/'+escape(k))
-   delete e.options
- }
  for(const obj of catalog.objects){
    const name=obj.name
    if(name==='.inner_id.generated')continue
-   const group=['tables','views','materializedViews'].find(g=>doc[g]?.[name])
-   const table=doc[group][name]
-   table.propertyOrder=catalog.columns.filter(c=>c.owner===name).map(c=>'#/'+group+'/'+escape(name)+'/properties/'+escape(c.name))
-   if(pg){
-     assert(['v','r'].includes(obj.kind)&&!obj.bounds,'Unmodeled relation')
-     table.owner={principal:obj.owner}
-     if(obj.description!==null)table.comment=obj.description
-   }
-   for(const c of catalog.columns.filter(c=>c.owner===name)){
-     const p=table.properties[c.name]
-     if(c.description!=null)p.comment=c.description
-     if(c.identity_kind){
-       assert(c.identity_settings)
-       p.generation={kind:'identity',mode:p.options.identity,...c.identity_settings}
-       if(!p.generation.cycle)delete p.generation.cycle
-       delete p.options.identity
-     }
-     if(p.options?.generation){
-       p.generation={kind:'computed',mode:p.options.generation==='ALIAS'?'virtual':'stored',expression:p.options.expression}
-       delete p.options.generation
-       delete p.options.expression
-     }
-     if(p.options&&!Object.keys(p.options).length)delete p.options
-     if(p.typeRef)assert.equal(p.nativeType,namespace+'.'+resolve(doc,p.typeRef).name)
-     p.type=p.typeRef??p.nativeType
-     assert(p.type)
-     delete p.nativeType
-     delete p.typeRef
-   }
-   for(const [key,c] of Object.entries(table.constraints||{})){
-     if(pg){
-       const meta=catalog.constraints.find(k=>k.owner===name&&k.name===key)
-       c.validation.state=meta.validated?'validated':'unvalidated'
-       if(c.deferrable)c.initially=meta.deferred?'deferred':'immediate'
-       if(c.kind==='primaryKey')table.keys[key].validation.via=['#/tables/'+escape(name)+'/constraints/'+escape(key)]
-       delete c.options
-     }else c.validation.enforcement='newWritesOnly'
-   }
-   for(const i of catalog.indexes.filter(i=>i.owner===name)){
-     const ix=table.indexes[i.name]
-     if(!pg){ix.purpose='skipping';continue}
-     assert(i.valid,'Invalid index')
-     delete ix.options
-     if(i.included)ix.include=i.included.map(n=>field(name,n))
-     if(i.nulls_equal)ix.nullsNotDistinct=true
-     i.keys.forEach((k,j)=>{
-       if(i.method==='btree' && k.descending!=null)ix.keys[j].direction=k.descending?'desc':'asc'
-       if(i.method==='btree' && k.first!=null)ix.keys[j].nulls=k.first?'first':'last'
-     })
-   }
+   if(pg)assert(['v','r'].includes(obj.kind)&&!obj.bounds,'Unmodeled relation')
  }
+ for(const c of catalog.columns){
+   if(c.identity_kind)assert(c.identity_settings)
+   if(c.enum_type)assert.equal(c.type,namespace+'.'+c.typename)
+ }
+ for(const i of catalog.indexes)if(pg)assert(i.valid,'Invalid index')
  for(const issue of issues)if(['CHECK','CONSTRAINT','TABLE_KIND'].includes(issue.code))throw Error(issue.message)
  const warnings=issues.filter(x=>!['ENGINE','ELEMENT'].includes(x.code))
  if(!pg)warnings.push({path:'#/tables',code:'LAYOUT',message:'Sorting does not enforce uniqueness. Storage settings may include server defaults.'})

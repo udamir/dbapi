@@ -1,0 +1,788 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DBAPI 0.1 · Gap comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#183346;font:15px/1.5 system-ui,sans-serif}
+header{background:#12354a;color:white;padding:25px max(4%,calc((100% - 1430px)/2))}h1{font-size:27px;margin:0 0 6px}header p{margin:0;color:#d4e5ed;max-width:970px}
+main{width:92%;max-width:1430px;margin:0 auto 60px}nav{display:flex;flex-wrap:wrap;gap:12px;padding:17px 0;align-items:center;position:sticky;top:0;background:#f4f6f7;z-index:2}
+input,select{font:inherit;background:white;border:1px solid #afc1cb;border-radius:6px;padding:9px;color:inherit;max-width:100%}input{flex:1;min-width:170px}output{font-weight:600}
+article{border:1px solid #d5dfe5;border-radius:9px;overflow:hidden;background:white;margin:0 0 24px;scroll-margin-top:96px}h2{font-size:20px;margin:0;padding:16px 20px 4px}a{color:#006e70}h2 a{text-decoration:none;margin-right:10px}
+.meta{padding:0 20px 14px;color:#526976;font-size:14px}.src{background:#17374a;color:#ecf4fd;padding:15px 20px}.src .comment{color:#e1edf4}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.col{min-width:0;padding:0 18px 18px}.col+ .col{border-left:1px solid #d7e2e8}
+h3{font-size:15px;color:#80501e}.new h3{color:#0a6658}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.comment{color:#80501e;font-style:italic}.changed{background:#ffefd7}.new .changed{background:#d6f5ea}
+footer{padding:14px 20px;background:#edf3f5}#empty{padding:10px}strong{font-weight:650}
+@media(max-width:850px){.cols{grid-template-columns:1fr}nav{position:static}.new{border-top:1px solid #d7e2e8}.col+ .col{border-left:0}pre{font-size:13px}}
+@media print{nav{display:none}article{break-inside:avoid}*{print-color-adjust:exact}main{width:100%}}
+</style>
+<header><h1>DBAPI 0.1 &nbsp; / &nbsp; Inputs and supported declarations</h1><p>42 examples across 40 audit rules. The source appears above each pair. The left side shows input evidence, including deliberately incomplete or invalid mappings. The right side applies DBAPI 0.1. Counts refer to the historical audit. These examples are illustrative.</p></header>
+<main><nav><input type="search" aria-label="Search examples" placeholder="Search a database, rule or field"><select aria-label="Filter by status"><option value="">All cases</option><option>Clarification</option><option>Evidence</option><option>Provider binding</option><option>Current</option><option>Boundary</option></select><output aria-live="polite">42 of 42</output></nav>
+<article id="G01" data-status="Current"><h2><a href="#G01">G01</a>Repeated source in one foreign key</h2>
+<div class="meta">Current · PostgreSQL 17 and SQLite · No failed cells</div>
+<pre class="src"># CREATE TABLE parent(a int, b int, PRIMARY KEY(a,b));
+# CREATE TABLE child(x int, FOREIGN KEY(x,x) REFERENCES parent(a,b));</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre><span class="">tables:</span>
+<span class="">  child:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          parent:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/parent/properties/a"</span>
+<span class="">              - x: "#/tables/parent/properties/b"</span></pre></div><div class="col"><h3>Round-trip expectation</h3><pre><span class="">tables:</span>
+<span class="">  child:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          parent:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/parent/properties/a"</span>
+<span class="">              - x: "#/tables/parent/properties/b"</span></pre></div></div><footer>Preserve both x occurrences in one foreign key. PostgreSQL and SQLite retain both ordinals.</footer></article>
+<article id="G02" data-status="Current"><h2><a href="#G02">G02</a>Two anonymous unique rules on one property</h2>
+<div class="meta">Current · PostgreSQL 17 · No failed cells</div>
+<pre class="src"># CREATE TABLE rules(
+#   id int,
+#   UNIQUE (id),
+#   UNIQUE (id) DEFERRABLE
+# );</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre>tables:
+  rules:
+    properties:
+      id:
+        type: int
+        nullable: true
+        unique:
+          - true
+          - deferrable: true</pre></div><div class="col"><h3>Round-trip expectation</h3><pre>tables:
+  rules:
+    properties:
+      id:
+        type: int
+        nullable: true
+        unique:
+          - true
+          - deferrable: true</pre></div></div><footer>Each array entry produces one constraint. Keep a single unnamed rule as a boolean or details object. Preserve known catalog names under constraints.unique.</footer></article>
+<article id="G03" data-status="Current"><h2><a href="#G03">G03</a>Index with no explicit columns</h2>
+<div class="meta">Current · SQL Server · No failed cells</div>
+<pre class="src"># CREATE TABLE dbo.T (id bigint NOT NULL, amount int NULL);
+# CREATE CLUSTERED COLUMNSTORE INDEX ix ON dbo.T;</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre>tables:
+  T:
+    namespace: dbo
+    properties:
+      id: bigint
+      amount: {type: int, nullable: true}
+    indexes:
+      ix:
+        method: clustered columnstore</pre></div><div class="col"><h3>Round-trip expectation</h3><pre>tables:
+  T:
+    namespace: dbo
+    properties:
+      id: bigint
+      amount: {type: int, nullable: true}
+    indexes:
+      ix:
+        method: clustered columnstore</pre></div></div><footer>The method defines whole-table coverage. Omit keys and retain the index under its table. Reject an empty array and missing keys on an ordinary index.</footer></article>
+<article id="G21" data-status="Current"><h2><a href="#G21">G21</a>Two source fields reference the same target</h2>
+<div class="meta">Current · SQLite · No failed cells</div>
+<pre class="src"># PRAGMA foreign_keys = ON;
+# CREATE TABLE p(a INTEGER, UNIQUE(a,a));
+# CREATE TABLE t(x INTEGER, y INTEGER, FOREIGN KEY(x,y) REFERENCES p(a,a));</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre><span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/p/properties/a"</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">      y:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span></pre></div><div class="col"><h3>Round-trip expectation</h3><pre><span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/p/properties/a"</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">      y:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span></pre></div></div><footer>SQLite permits this mapping with the matching parent unique key in G22. Keep both targets.</footer></article>
+<article id="G22" data-status="Current"><h2><a href="#G22">G22</a>Repeated member in a unique constraint</h2>
+<div class="meta">Current · SQLite · No failed cells</div>
+<pre class="src"># CREATE TABLE p(a INTEGER, UNIQUE(a,a));</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre><span class="">tables:</span>
+<span class="">  p:</span>
+<span class="">    properties:</span>
+<span class="">      a: {type: INTEGER, nullable: true}</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="">        a_a: [a, a]</span></pre></div><div class="col"><h3>Round-trip expectation</h3><pre><span class="">tables:</span>
+<span class="">  p:</span>
+<span class="">    properties:</span>
+<span class="">      a: {type: INTEGER, nullable: true}</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="">        a_a: [a, a]</span></pre></div></div><footer>SQLite retains two unique key positions. Preserve both when validating G21.</footer></article>
+<article id="G04" data-status="Current"><h2><a href="#G04">G04</a>Composite order independent of the property map</h2>
+<div class="meta">Current · PostgreSQL 17 · No failed cells</div>
+<pre class="src"># CREATE TABLE p(a int, b int, PRIMARY KEY(a,b));
+# CREATE TABLE t(x int, y int, FOREIGN KEY(y,x) REFERENCES p(a,b));</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre><span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">      y:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">              - x: "#/tables/p/properties/b"</span></pre></div><div class="col"><h3>Round-trip expectation</h3><pre><span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">      y:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">              - x: "#/tables/p/properties/b"</span></pre></div></div><footer>The first source y owns this constraint. Reversing the properties map leaves the ordered references unchanged.</footer></article>
+<article id="G05" data-status="Evidence"><h2><a href="#G05">G05</a>Did the author specify the constraint name?</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 15 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># -- Alternative histories in separate empty schemas</span>
+<span class="comment"># CREATE TABLE t(a int, b int, UNIQUE(a,b));</span>
+<span class="comment"># CREATE TABLE t(a int, b int, CONSTRAINT t_a_b_key UNIQUE(a,b));</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Known source DDL</h3><pre><span class="comment"># With the original anonymous DDL, the key is derived.</span>
+<span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="changed">        a_b: [a, b]</span>
+<span class="comment"># The final catalog alone cannot establish this origin.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">tables:</span>
+<span class="">  t:</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="changed">        t_a_b_key: [a, b]</span></pre></div></div><footer>This is the catalog result when the physical name is t_a_b_key. The catalog need not distinguish these histories. With first-hand evidence of the anonymous declaration, use a_b: [a, b] instead. Preserve the observed name and never infer explicit authorship from its spelling.</footer></article>
+<article id="G09" data-status="Evidence"><h2><a href="#G09">G09</a>Parent fields omitted by the source</h2>
+<div class="meta">Evidence · PostgreSQL 17 · 4 affected pairs across discovery</div>
+<pre class="src"># -- The child fragment alone omits the parent columns
+# CREATE TABLE child(x int, y int, FOREIGN KEY(x,y) REFERENCES parent);
+# -- Read the parent from the complete schema before conversion
+# -- CREATE TABLE parent(b int, a int, PRIMARY KEY(a,b));</pre><div class="cols"><div class="col"><h3>Current 0.1 · Pending parent resolution</h3><pre><span class="">tables:</span>
+<span class="">  child:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          parent:</span>
+<span class="">            fields: [x, y]</span>
+<span class="">            references: "#/tables/parent"</span>
+<span class="">      y:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span></pre></div><div class="col"><h3>With parent evidence</h3><pre><span class="">tables:</span>
+<span class="changed">  parent:</span>
+<span class="changed">    propertyOrder: [b, a]</span>
+<span class="">    properties:</span>
+<span class="changed">      b: int</span>
+<span class="changed">      a: int</span>
+<span class="changed">    constraints:</span>
+<span class="changed">      primaryKey: [a, b]</span>
+<span class="">  child:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          parent:</span>
+<span class="">            fields: [x, y]</span>
+<span class="">            references: "#/tables/parent"</span>
+<span class="">      y:</span>
+<span class="">        type: int</span>
+<span class="">        nullable: true</span></pre></div></div><footer>Keep the implicit entity reference in the draft. Resolve it only after loading the parent. Its primary key uses a,b while its columns are b,a. Block verified generation while the parent is missing.</footer></article>
+<article id="G10" data-status="Clarification"><h2><a href="#G10">G10</a>Two unnamed tuples produce the same key</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Clarification &nbsp; · &nbsp; 15 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE tuples(</span>
+<span class="comment">#   a_b int, c int, a int, b_c int,</span>
+<span class="comment">#   UNIQUE(a_b,c), UNIQUE(a,b_c)</span>
+<span class="comment"># );</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · One possible allocation</h3><pre><span class="comment"># Valid allocation in source order. Another order swaps the keys.</span>
+<span class="">tables:</span>
+<span class="">  tuples:</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="changed">        a_b_c: [a_b, c]</span>
+<span class="changed">        a_b_c~2: [a, b_c]</span></pre></div><div class="col new"><h3>Recommended deterministic form</h3><pre><span class="">tables:</span>
+<span class="">  tuples:</span>
+<span class="">    constraints:</span>
+<span class="">      unique:</span>
+<span class="changed">        a_b_c: [a, b_c]</span>
+<span class="changed">        a_b_c~2: [a_b, c]</span></pre></div></div><footer>Reserve explicit names. Then sort colliding tuples lexicographically by exact property keys using a specified code-point ordering before allocating suffixes. Treat both keys as anonymous. Where a physical name matches the derived spelling, use the existing explicit name override. Escape the tilde as ~0 in a JSON Pointer.</footer></article>
+<article id="G17" data-status="Evidence"><h2><a href="#G17">G17</a>Database-wide enforcement by an external validator</h2>
+<div class="meta">Amazon DynamoDB &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 5 affected pairs across discovery, generation</div>
+<pre class="src"><span class="comment"># aws dynamodb put-item --table-name Orders --item '{"id":{"S":"o1"},"amount":{"N":"-1"}}'</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># A write request establishes no validation guarantee.</span>
+<span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    additionalProperties: true</span>
+<span class="comment">    # No evidence of a validator on all write paths.</span></pre></div><div class="col new"><h3>Requested guarantee · deployment still blocked</h3><pre><span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    document:</span>
+<span class="changed">      validation:</span>
+<span class="changed">        mode: external</span>
+<span class="changed">        scope: database</span>
+<span class="changed">        via: ["#/extensions/validators/Amount"]</span>
+<span class="changed">extensions:</span>
+<span class="changed">  validators:</span>
+<span class="changed">    Amount:</span>
+<span class="changed">      target: "#/collections/Orders"</span>
+<span class="changed">      $definition:</span>
+<span class="changed">        language: json</span>
+<span class="changed">        expression:</span>
+<span class="changed">          type: object</span>
+<span class="changed">          required: [amount]</span>
+<span class="changed">          properties:</span>
+<span class="changed">            amount: {type: number, minimum: 0}</span></pre></div></div><footer>This declares a requested guarantee on decoded documents. A direct writer with PutItem access can bypass application validation. Block generation of a database-wide guarantee until every permitted writer is constrained. W16 shows the narrower operation contract. Do not silently downgrade scope.</footer></article>
+<article id="G19" data-status="Boundary"><h2><a href="#G19">G19</a>A condition across independently bound parameters</h2>
+<div class="meta">Boundary · PostgreSQL 17 · 37 affected pairs across representation, discovery</div>
+<pre class="src"># PREPARE window_read(int, int) AS
+#   SELECT id FROM events WHERE tick &gt;= $1 AND tick &lt; $2;</pre><div class="cols"><div class="col"><h3>Current 0.1 · Individual validation only</h3><pre><span class="">components:</span>
+<span class="">  schemas:</span>
+<span class="">    Tick: {type: integer}</span>
+<span class="">operations:</span>
+<span class="">  windowRead:</span>
+<span class="">    reads: ["#/tables/events"]</span>
+<span class="">    command:</span>
+<span class="">      language: sql</span>
+<span class="">      statement: SELECT id FROM events WHERE tick &gt;= $1 AND tick &lt; $2</span>
+<span class="">      parameters:</span>
+<span class="">        $1: "#/components/schemas/Tick"</span>
+<span class="">        $2: "#/components/schemas/Tick"</span>
+<span class="changed">      # Both arguments can be valid individually while the lower bound is at least the upper bound.</span></pre></div><div class="col"><h3>Preserved database behavior</h3><pre><span class="">components:</span>
+<span class="">  schemas:</span>
+<span class="">    Tick: {type: integer}</span>
+<span class="">operations:</span>
+<span class="">  windowRead:</span>
+<span class="">    reads: ["#/tables/events"]</span>
+<span class="">    command:</span>
+<span class="">      language: sql</span>
+<span class="">      statement: SELECT id FROM events WHERE tick &gt;= $1 AND tick &lt; $2</span>
+<span class="">      parameters:</span>
+<span class="">        $1: "#/components/schemas/Tick"</span>
+<span class="">        $2: "#/components/schemas/Tick"</span>
+<span class="changed">      # Equal or reversed bounds yield an empty result.</span></pre></div></div><footer>The SQL returns no rows for equal or reversed bounds. Any rule requiring the lower bound to be smaller belongs in the calling application or workflow. Preserve the query and both bindings unchanged.</footer></article>
+<article id="W01" data-status="Evidence"><h2><a href="#W01">W01</a>API identity and release metadata</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 74 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># SELECT current_database(), current_setting('server_version');</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># Plain SQL import when only the provider is known.</span>
+<span class="">dbapi: 0.1.0</span>
+<span class="changed">database: postgresql</span>
+<span class="comment"># No application release metadata is available.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">dbapi: 0.1.0</span>
+<span class="">database:</span>
+<span class="">  type: postgresql</span>
+<span class="changed">  name: trading</span>
+<span class="changed">info:</span>
+<span class="changed">  title: Sales</span>
+<span class="changed">  version: "2.1.0"</span></pre></div></div><footer>The query supplies a database name and engine version. The exporter supplies dbapi. Include info only when the release owner supplies both title and version. Omit it on a plain SQL import.</footer></article>
+<article id="W02" data-status="Evidence"><h2><a href="#W02">W02</a>Stable identity across renames</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 22 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># ALTER TABLE orders RENAME TO purchases;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># The final catalog gives the physical name only.</span>
+<span class="">tables:</span>
+<span class="changed">  purchases: {}</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">tables:</span>
+<span class="changed">  purchases:</span>
+<span class="changed">    id: sales-orders</span></pre></div></div><footer>Carry forward the ID from the previous approved declaration when the rename is verified. A final table name does not prove that the table is the same object.</footer></article>
+<article id="W03" data-status="Evidence"><h2><a href="#W03">W03</a>Application schema registry</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 74 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE orders(id bigint PRIMARY KEY);</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="changed">tables:</span>
+<span class="changed">  orders:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      id: {type: bigint, primaryKey: true}</span>
+<span class="comment"># The public schema name and wire encoding are unknown.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">components:</span>
+<span class="changed">  schemas:</span>
+<span class="changed">    OrderId:</span>
+<span class="changed">      type: string</span>
+<span class="changed">      pattern: "^[0-9]+$"</span></pre></div></div><footer>A reviewed API can serialize the bigint as a decimal string. Neither the schema key nor that choice follows from bigint. Confirm the application codec and range.</footer></article>
+<article id="W04" data-status="Evidence"><h2><a href="#W04">W04</a>Explicit application actions</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 32 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># GRANT SELECT, INSERT ON orders TO app_reader;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">grants:</span>
+<span class="">  orders_read_insert:</span>
+<span class="">    grantee: {principal: app_reader}</span>
+<span class="">    target: "#/tables/orders"</span>
+<span class="">    privileges: [SELECT, INSERT]</span>
+<span class="comment"># No application actions are authorized by this import.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">grants:</span>
+<span class="">  orders_read_insert:</span>
+<span class="">    grantee: {principal: app_reader}</span>
+<span class="">    target: "#/tables/orders"</span>
+<span class="">    privileges: [SELECT, INSERT]</span>
+<span class="changed">tables:</span>
+<span class="changed">  orders:</span>
+<span class="changed">    actions: [read]</span></pre></div></div><footer>The application owner explicitly approved read only. Keep the physical grant separately. Do not generate a create operation from INSERT privilege. Without approved actions, omit actions.</footer></article>
+<article id="W05" data-status="Evidence"><h2><a href="#W05">W05</a>Which operation should exist?</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 81 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE orders(id bigint PRIMARY KEY);</span>
+<span class="comment"># -- Reviewed query from the application</span>
+<span class="comment"># SELECT count(*) FROM orders;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="changed">tables:</span>
+<span class="changed">  orders:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      id: {type: bigint, primaryKey: true}</span>
+<span class="comment"># No operations can be inferred from this table alone.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">operations:</span>
+<span class="changed">  countOrders:</span>
+<span class="changed">    reads: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: sql</span>
+<span class="changed">      statement: SELECT count(*) FROM orders</span></pre></div></div><footer>A table supports many queries. Import the reviewed command and its public name. A query log supplies examples, not authorization.</footer></article>
+<article id="W06" data-status="Evidence"><h2><a href="#W06">W06</a>Binding key and caller contract</h2>
+<div class="meta">Evidence · PostgreSQL 17 · 37 affected pairs across discovery</div>
+<pre class="src"># PREPARE find_order(bigint) AS SELECT id FROM orders WHERE id = $1;</pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="changed"># Command fragment only. The driver slot is visible.</span>
+<span class="changed">command:</span>
+<span class="changed">  language: sql</span>
+<span class="changed">  statement: SELECT id FROM orders WHERE id = $1</span>
+<span class="changed">  parameters:</span>
+<span class="changed">    $1: bigint</span></pre></div><div class="col"><h3>With additional evidence</h3><pre><span class="changed">components:</span>
+<span class="changed">  schemas:</span>
+<span class="changed">    OrderId: {type: integer}</span>
+<span class="changed">operations:</span>
+<span class="changed">  findOrder:</span>
+<span class="changed">    reads: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: sql</span>
+<span class="changed">      statement: SELECT id FROM orders WHERE id = $1</span>
+<span class="changed">      parameters:</span>
+<span class="changed">        "$1": "#/components/schemas/OrderId"</span></pre></div></div><footer>The SQL establishes the binding key and native type. The API owner supplies any additional wire schema, defaults and operation approval. Never assume a placeholder is optional just because the column is nullable.</footer></article>
+<article id="W07" data-status="Evidence"><h2><a href="#W07">W07</a>Result cardinality and decoding</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 37 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># SELECT id FROM orders ORDER BY id LIMIT 1;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># The query bounds the row count. The wire contract is unknown.</span>
+<span class="changed">command:</span>
+<span class="changed">  language: sql</span>
+<span class="changed">  statement: SELECT id FROM orders ORDER BY id LIMIT 1</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">components:</span>
+<span class="changed">  schemas:</span>
+<span class="changed">    Order:</span>
+<span class="changed">      type: object</span>
+<span class="changed">      required: [id]</span>
+<span class="changed">      properties:</span>
+<span class="changed">        id: {type: integer}</span>
+<span class="changed">operations:</span>
+<span class="changed">  firstOrder:</span>
+<span class="changed">    reads: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: sql</span>
+<span class="changed">      statement: SELECT id FROM orders ORDER BY id LIMIT 1</span>
+<span class="changed">    result:</span>
+<span class="changed">      cardinality: zeroOrOne</span>
+<span class="changed">      decode: rows</span>
+<span class="changed">      schema: "#/components/schemas/Order"</span></pre></div></div><footer>The query limits rows. The caller determines whether an empty result is accepted and how it is decoded. Verify an empty table as well as a nonempty one.</footer></article>
+<article id="W08" data-status="Evidence"><h2><a href="#W08">W08</a>Operation dependencies</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 74 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># INSERT INTO archive(id) SELECT id FROM orders;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># The DDL establishes two objects, without a callable data flow.</span>
+<span class="changed">tables:</span>
+<span class="changed">  orders: {}</span>
+<span class="changed">  archive: {}</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">operations:</span>
+<span class="changed">  copyOrders:</span>
+<span class="changed">    reads: ["#/tables/orders"]</span>
+<span class="changed">    writes: ["#/tables/archive"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: sql</span>
+<span class="changed">      statement: INSERT INTO archive(id) SELECT id FROM orders</span></pre></div></div><footer>Parse the approved query and merge declared dependencies. Verify indirect effects from triggers or opaque procedures. The two tables alone cannot reveal this operation.</footer></article>
+<article id="W09" data-status="Evidence"><h2><a href="#W09">W09</a>Lossless wire representation</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 22 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE ledger(balance numeric(30,8) NOT NULL);</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">tables:</span>
+<span class="">  ledger:</span>
+<span class="">    properties:</span>
+<span class="">      balance:</span>
+<span class="">        type: numeric(30,8)</span>
+<span class="comment">        # No application codec is recorded in DDL.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">tables:</span>
+<span class="">  ledger:</span>
+<span class="">    properties:</span>
+<span class="">      balance:</span>
+<span class="">        type: numeric(30,8)</span>
+<span class="changed">        serialization: {encoding: utf8, format: decimal-string}</span></pre></div></div><footer>This example assumes an agreed decimal-string codec. Check scale and precision at the consumer. A physical numeric type cannot choose an application JSON encoding.</footer></article>
+<article id="W10" data-status="Evidence"><h2><a href="#W10">W10</a>JSONB document contract</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 20 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE orders(payload jsonb NOT NULL);</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">tables:</span>
+<span class="">  orders:</span>
+<span class="">    properties:</span>
+<span class="changed">      payload: jsonb</span>
+<span class="comment"># The database permits any non-null JSONB value.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">tables:</span>
+<span class="">  orders:</span>
+<span class="">    properties:</span>
+<span class="changed">      payload:</span>
+<span class="changed">        type: jsonb</span>
+<span class="changed">        document: "#/components/schemas/Payload"</span>
+<span class="changed">components:</span>
+<span class="changed">  schemas:</span>
+<span class="changed">    Payload:</span>
+<span class="changed">      type: object</span>
+<span class="changed">      required: [buyer]</span>
+<span class="changed">      properties:</span>
+<span class="changed">        buyer: {type: string}</span></pre></div></div><footer>The required buyer property comes from an application contract. The database declaration alone accepts other JSON values. Keep this contract separate from claims of native validation.</footer></article>
+<article id="W11" data-status="Evidence"><h2><a href="#W11">W11</a>Evidence for a validation link</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 20 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># CREATE TABLE orders(</span>
+<span class="comment">#   payload jsonb NOT NULL,</span>
+<span class="comment">#   CONSTRAINT payload_object CHECK (jsonb_typeof(payload) = 'object')</span>
+<span class="comment"># );</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">tables:</span>
+<span class="">  orders:</span>
+<span class="">    properties:</span>
+<span class="changed">      payload: jsonb</span>
+<span class="">    constraints:</span>
+<span class="">      checks:</span>
+<span class="">        payload_object:</span>
+<span class="changed">          $check: "jsonb_typeof(payload) = 'object'"</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">tables:</span>
+<span class="">  orders:</span>
+<span class="">    properties:</span>
+<span class="changed">      payload:</span>
+<span class="changed">        type: jsonb</span>
+<span class="changed">        document:</span>
+<span class="changed">          schema: "#/components/schemas/Object"</span>
+<span class="changed">          validation:</span>
+<span class="changed">            mode: native</span>
+<span class="changed">            via: ["#/tables/orders/constraints/checks/payload_object"]</span>
+<span class="">    constraints:</span>
+<span class="">      checks:</span>
+<span class="">        payload_object:</span>
+<span class="changed">          $check: "jsonb_typeof(payload) = 'object'"</span>
+<span class="changed">components:</span>
+<span class="changed">  schemas:</span>
+<span class="changed">    Object: {type: object}</span></pre></div></div><footer>The link supports only the object check. W10 requires a buyer, so it cannot reuse this link as proof of the complete contract.</footer></article>
+<article id="W12" data-status="Provider binding"><h2><a href="#W12">W12</a>External routine implementation</h2>
+<div class="meta">SQLite host API &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; 19 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># sqlite3_create_function_v2(db, "normalize", 1, SQLITE_UTF8,</span>
+<span class="comment">#                            NULL, normalize_v1, NULL, NULL, NULL);</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># Only the database is known from the file.</span>
+<span class="changed">database:</span>
+<span class="changed">  type: sqlite</span>
+<span class="comment"># A connection-local registration does not live in the file.</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="changed">extensions:</span>
+<span class="changed">  functionRegistrations:</span>
+<span class="changed">    normalize:</span>
+<span class="changed">      $definition:</span>
+<span class="changed">        language: c</span>
+<span class="changed">        expression: |</span>
+<span class="changed">          sqlite3_create_function_v2(db, "normalize", 1, SQLITE_UTF8,</span>
+<span class="changed">                                     NULL, normalize_v1, NULL, NULL, NULL);</span></pre></div></div><footer>Register this resource kind in the SQLite profile. Supply the verified binary, symbol, runtime and initializer outside the database. A catalog signature cannot recover executable code. For aggregates also preserve the step and final callbacks.</footer></article>
+<article id="W13" data-status="Evidence"><h2><a href="#W13">W13</a>Durable key templates</h2>
+<div class="meta">Redis or Valkey &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 10 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># HSET cart:42 item_count 2</span>
+<span class="comment"># HGETALL cart:42</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="changed">database:</span>
+<span class="changed">  type: redis</span>
+<span class="comment"># An observed cart:42 is an instance. No template is proven.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">keyPatterns:</span>
+<span class="changed">  Cart:</span>
+<span class="changed">    address: "cart:{buyer_id}"</span>
+<span class="changed">    parameters:</span>
+<span class="changed">      buyer_id: {type: bytes}</span>
+<span class="changed">    storageType: hash</span>
+<span class="changed">    properties:</span>
+<span class="changed">      item_count: bytes</span></pre></div></div><footer>A single key does not establish a guaranteed namespace, allowed identifier grammar or value codec. Supply the template from the producer and test an unseen key.</footer></article>
+<article id="W14" data-status="Evidence"><h2><a href="#W14">W14</a>Expiry policy versus remaining time</h2>
+<div class="meta">Redis or Valkey &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 2 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># EXPIRE cart:42 3600</span>
+<span class="comment"># TTL cart:42</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">keyPatterns:</span>
+<span class="">  Cart:</span>
+<span class="changed">    address: "cart:{buyer_id}"</span>
+<span class="">    parameters:</span>
+<span class="">      buyer_id: {type: bytes}</span>
+<span class="">    storageType: hash</span>
+<span class="comment">    # The remaining TTL cannot establish a recurring policy.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">keyPatterns:</span>
+<span class="">  Cart:</span>
+<span class="changed">    address: "cart:{buyer_id}"</span>
+<span class="">    parameters:</span>
+<span class="">      buyer_id: {type: bytes}</span>
+<span class="">    storageType: hash</span>
+<span class="changed">    lifecycle:</span>
+<span class="changed">      Expire:</span>
+<span class="changed">        action: expire</span>
+<span class="changed">        duration: {value: 3600, unit: seconds}</span></pre></div></div><footer>The producer must confirm when to apply or refresh this one-hour policy. The TTL command reports remaining time. Declaring a template does not make Redis execute it automatically.</footer></article>
+<article id="W15" data-status="Evidence"><h2><a href="#W15">W15</a>Open or incomplete field lists</h2>
+<div class="meta">Amazon DynamoDB &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 14 affected pairs across discovery</div>
+<pre class="src"><span class="comment"># aws dynamodb put-item --table-name Orders --item '{"id":{"S":"o1"},"note":{"S":"sample"}}'</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># With only the table name and a sample item available</span>
+<span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    additionalProperties: true</span>
+<span class="comment">    # No evidence that id or note is a required key.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    additionalProperties: true</span>
+<span class="changed">    properties:</span>
+<span class="changed">      id: {type: S, required: true}</span></pre></div></div><footer>Assume the table key schema confirms a string partition key id. A sampled note does not prove requiredness or exclude other attributes. Leave unknown fields open.</footer></article>
+<article id="W16" data-status="Evidence"><h2><a href="#W16">W16</a>External validation on approved writes</h2>
+<div class="meta">Amazon DynamoDB &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 11 affected pairs across discovery, generation</div>
+<pre class="src"><span class="comment"># aws dynamodb put-item --table-name Orders --item '{"id":{"S":"o1"},"amount":{"N":"5"}}'</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    additionalProperties: true</span>
+<span class="comment">    # A successful write reveals no external validator.</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="changed">    document:</span>
+<span class="changed">      validation:</span>
+<span class="changed">        mode: external</span>
+<span class="changed">        scope: operation</span>
+<span class="changed">        via: ["#/extensions/validators/Amount"]</span>
+<span class="changed">extensions:</span>
+<span class="changed">  validators:</span>
+<span class="changed">    Amount:</span>
+<span class="changed">      target: "#/collections/Orders"</span>
+<span class="changed">      $definition:</span>
+<span class="changed">        language: json</span>
+<span class="changed">        expression:</span>
+<span class="changed">          type: object</span>
+<span class="changed">          required: [amount]</span>
+<span class="changed">          properties:</span>
+<span class="changed">            amount: {type: number, minimum: 0}</span></pre></div></div><footer>Validate the decoded final document on the approved operation. Pin the validator and check deployed writers. This contract does not cover bypassing writes. Compare G17.</footer></article>
+<article id="W17" data-status="Evidence"><h2><a href="#W17">W17</a>Missing, null, deletion and merged writes</h2>
+<div class="meta">Apache Cassandra &nbsp; · &nbsp; Evidence &nbsp; · &nbsp; 3 affected pairs across discovery, generation</div>
+<pre class="src"><span class="comment"># UPDATE sales.orders SET note = null WHERE id = 42;</span>
+<span class="comment"># -- A different write leaves note untouched</span>
+<span class="comment"># UPDATE sales.orders SET qty = 1 WHERE id = 42;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># Read contract only. History cannot be recovered.</span>
+<span class="changed">tables:</span>
+<span class="changed">  orders:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      note: {type: text, nullable: true}</span></pre></div><div class="col new"><h3>With additional evidence</h3><pre><span class="changed">operations:</span>
+<span class="changed">  clearNote:</span>
+<span class="changed">    writes: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: cql</span>
+<span class="changed">      statement: UPDATE sales.orders SET note = null WHERE id = 42</span>
+<span class="changed">  changeQuantity:</span>
+<span class="changed">    writes: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: cql</span>
+<span class="changed">      statement: UPDATE sales.orders SET qty = 1 WHERE id = 42</span></pre></div></div><footer>Keep the distinct commands when supplied. A nullable flag alone cannot reconstruct an omitted assignment or a clear. The next two examples cover the remaining W17 profiles.</footer></article>
+<article id="W17b" data-status="Provider binding"><h2><a href="#W17b">W17</a>Explicit cell deletion</h2>
+<div class="meta">Apache HBase shell &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; 3 affected pairs across discovery, generation</div>
+<pre class="src"><span class="comment"># deleteall 'orders', '42', 'info:note'</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># A missing qualifier is compatible with several histories.</span>
+<span class="changed">tables:</span>
+<span class="changed">  orders:</span>
+<span class="changed">    additionalProperties: true</span>
+<span class="comment">    # No evidence that a delete occurred.</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="changed">operations:</span>
+<span class="changed">  clearNote:</span>
+<span class="changed">    writes: ["#/tables/orders"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: hbase-shell</span>
+<span class="changed">      statement: "deleteall 'orders', '42', 'info:note'"</span></pre></div></div><footer>Preserve the exact row, family, qualifier and version behavior in the command binding. Reading a missing cell cannot identify the original operation.</footer></article>
+<article id="W17c" data-status="Provider binding"><h2><a href="#W17c">W17</a>Duplicate-point merging</h2>
+<div class="meta">InfluxDB 3 Core line protocol &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; 3 affected pairs across discovery, generation</div>
+<pre class="src"><span class="comment"># sensors,site=ny temp=20.0 1735689600000000000</span>
+<span class="comment"># sensors,site=ny humidity=40.0 1735689600000000000</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · From limited evidence</h3><pre><span class="comment"># Current fields cannot establish how many writes occurred.</span>
+<span class="changed">tables:</span>
+<span class="changed">  sensors:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      temp: {type: Float64, nullable: true}</span>
+<span class="changed">      humidity: {type: Float64, nullable: true}</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="changed">operations:</span>
+<span class="changed">  writeTemperature:</span>
+<span class="changed">    writes: ["#/tables/sensors"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: line-protocol</span>
+<span class="changed">      statement: sensors,site=ny temp=20.0 1735689600000000000</span>
+<span class="changed">  writeHumidity:</span>
+<span class="changed">    writes: ["#/tables/sensors"]</span>
+<span class="changed">    command:</span>
+<span class="changed">      language: line-protocol</span>
+<span class="changed">      statement: sensors,site=ny humidity=40.0 1735689600000000000</span></pre></div></div><footer>Both writes identify the same point. Preserve commands only when supplied. The merged point cannot recover the number or order of writes.</footer></article>
+<article id="G06" data-status="Provider binding"><h2><a href="#G06">G06</a>Input collection of a view</h2>
+<div class="meta">MongoDB &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># db.createView("paid", "orders", [{$match:{state:"paid"}}])</span></pre><div class="cols"><div class="col"><h3>Historical audit input · Incomplete mapping</h3><pre><span class="comment"># Incomplete. dependsOn can also list secondary collections.</span>
+<span class="">views:</span>
+<span class="">  paid:</span>
+<span class="">    dependsOn: ["#/collections/orders"]</span>
+<span class="">    $query:</span>
+<span class="">      - $match: {state: paid}</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="">views:</span>
+<span class="">  paid:</span>
+<span class="">    dependsOn: ["#/collections/orders"]</span>
+<span class="changed">    $ext: {viewOn: orders}</span>
+<span class="">    $query:</span>
+<span class="">      - $match: {state: paid}</span></pre></div></div><footer>Keep the base collection explicit. A list of dependencies cannot identify which one supplies the pipeline when additional collections are joined.</footer></article>
+<article id="G07" data-status="Provider binding"><h2><a href="#G07">G07</a>Wildcard indexing</h2>
+<div class="meta">MongoDB &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># db.orders.createIndex({"$**": 1}, {name: "all_fields"})</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Incorrect local field lookup</h3><pre><span class="comment"># Rejected as a local property unless a literal $** exists.</span>
+<span class="">collections:</span>
+<span class="">  orders:</span>
+<span class="">    indexes:</span>
+<span class="">      all_fields:</span>
+<span class="changed">        keys: ["$**"]</span>
+<span class="comment">        # The string does not select a wildcard.</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="">collections:</span>
+<span class="">  orders:</span>
+<span class="">    indexes:</span>
+<span class="">      all_fields:</span>
+<span class="changed">        $keys: [{"$**": 1}]</span></pre></div></div><footer>The MongoDB profile must interpret this as a wildcard term. Do not invent a local property named $**.</footer></article>
+<article id="G08" data-status="Provider binding"><h2><a href="#G08">G08</a>Order-sensitive native document</h2>
+<div class="meta">MongoDB &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># db.createView("ranked", "orders", [{$sort:{priority:-1,price:1}}])</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Order at risk</h3><pre><span class="comment"># Unsafe if a generic JSON writer sorts mapping keys.</span>
+<span class="">views:</span>
+<span class="">  ranked:</span>
+<span class="">    $ext: {viewOn: orders}</span>
+<span class="">    $query:</span>
+<span class="changed">      - $sort: {priority: -1, price: 1}</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="">views:</span>
+<span class="">  ranked:</span>
+<span class="">    $ext: {viewOn: orders}</span>
+<span class="">    $query:</span>
+<span class="changed">      language: json</span>
+<span class="changed">      expression: |-</span>
+<span class="changed">        [{"$sort":{"priority":-1,"price":1}}]</span></pre></div></div><footer>Use the exact-source preservation rule and a handler that parses the source text while retaining BSON member order. A handler accepting only parsed objects must use a lossless source encoding instead. Test the reversed sort precedence.</footer></article>
+<article id="G11" data-status="Current"><h2><a href="#G11">G11</a>Positional enum pointers</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Current &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE TYPE state AS ENUM ('new','paid');</span>
+<span class="comment"># ALTER TYPE state ADD VALUE 'queued' BEFORE 'paid';</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Before insertion</h3><pre><span class="comment"># Before the insertion, paid occupies index 1.</span>
+<span class="">enums:</span>
+<span class="changed">  state: [new, paid]</span></pre></div><div class="col new"><h3>After insertion in 0.1</h3><pre><span class="">enums:</span>
+<span class="changed">  state: [new, queued, paid]</span>
+<span class="comment"># paid now occupies index 2.</span></pre></div></div><footer>Match members by label and update pointers referring to paid from #/enums/state/enum/1 to #/enums/state/enum/2. Compare the resolved label as well as the pointer string.</footer></article>
+<article id="G12" data-status="Provider binding"><h2><a href="#G12">G12</a>Partition versus sort role</h2>
+<div class="meta">DynamoDB CreateTable input &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># {"TableName":"Orders","BillingMode":"PAY_PER_REQUEST",</span>
+<span class="comment">#  "AttributeDefinitions":[{"AttributeName":"tenant","AttributeType":"S"},{"AttributeName":"ts","AttributeType":"N"}],</span>
+<span class="comment">#  "KeySchema":[{"AttributeName":"tenant","KeyType":"HASH"},{"AttributeName":"ts","KeyType":"RANGE"}]}</span></pre><div class="cols"><div class="col"><h3>Historical audit input · Incomplete mapping</h3><pre><span class="comment"># Incomplete. Types alone cannot identify HASH and RANGE roles.</span>
+<span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="">    properties:</span>
+<span class="">      tenant: {type: S, required: true}</span>
+<span class="">      ts: {type: N, required: true}</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="">collections:</span>
+<span class="">  Orders:</span>
+<span class="">    properties:</span>
+<span class="">      tenant: {type: S, required: true}</span>
+<span class="">      ts: {type: N, required: true}</span>
+<span class="changed">    $ext:</span>
+<span class="changed">      BillingMode: PAY_PER_REQUEST</span>
+<span class="changed">      KeySchema:</span>
+<span class="changed">        - {AttributeName: tenant, KeyType: HASH}</span>
+<span class="changed">        - {AttributeName: ts, KeyType: RANGE}</span></pre></div></div><footer>Use the key schema to recover the exact vendor roles. Derive AttributeDefinitions from key properties. Do not reintroduce a duplicate entity-level keys map.</footer></article>
+<article id="G13" data-status="Provider binding"><h2><a href="#G13">G13</a>Composite partition key</h2>
+<div class="meta">Cassandra CQL &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE TABLE events (</span>
+<span class="comment">#  tenant text, day date, ts timestamp, id uuid,</span>
+<span class="comment">#  PRIMARY KEY ((tenant,day),ts,id)</span>
+<span class="comment"># );</span></pre><div class="cols"><div class="col"><h3>Historical audit input · Lossy mapping</h3><pre><span class="comment"># Lossy. The boundary after day has disappeared.</span>
+<span class="">tables:</span>
+<span class="">  events:</span>
+<span class="changed">    constraints:</span>
+<span class="changed">      primaryKey: [tenant, day, ts, id]</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="">tables:</span>
+<span class="">  events:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      tenant: text</span>
+<span class="changed">      day: date</span>
+<span class="changed">      ts: timestamp</span>
+<span class="changed">      id: uuid</span>
+<span class="changed">    propertyOrder: [tenant, day, ts, id]</span>
+<span class="changed">    partitioning:</span>
+<span class="changed">      method: hash</span>
+<span class="changed">      terms: [tenant, day]</span>
+<span class="changed">    layout:</span>
+<span class="changed">      clusterBy: [ts, id]</span></pre></div></div><footer>Use the two ordered groups to reconstruct the nested primary key. Do not flatten the four terms. This assumes a hash partitioner.</footer></article>
+<article id="G14" data-status="Provider binding"><h2><a href="#G14">G14</a>Computed column modes</h2>
+<div class="meta">ClickHouse &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE TABLE events(</span>
+<span class="comment">#   ts DateTime,</span>
+<span class="comment">#   day Date ALIAS toDate(ts),</span>
+<span class="comment">#   month UInt32 MATERIALIZED toYYYYMM(ts)</span>
+<span class="comment"># ) ENGINE = MergeTree ORDER BY ts;</span></pre><div class="cols"><div class="col"><h3>Historical audit input · Incomplete mapping</h3><pre><span class="comment"># Incomplete. Storage modes alone omit the dialect keywords.</span>
+<span class="changed">properties:</span>
+<span class="changed">  day:</span>
+<span class="changed">    type: Date</span>
+<span class="changed">    generation: {kind: computed, mode: virtual, $compute: toDate(ts)}</span>
+<span class="changed">  month:</span>
+<span class="changed">    type: UInt32</span>
+<span class="changed">    generation: {kind: computed, mode: stored, $compute: toYYYYMM(ts)}</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="changed">tables:</span>
+<span class="changed">  events:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      ts: DateTime</span>
+<span class="changed">      day:</span>
+<span class="changed">        type: Date</span>
+<span class="changed">        generation:</span>
+<span class="changed">          kind: computed</span>
+<span class="changed">          mode: virtual</span>
+<span class="changed">          $compute: toDate(ts)</span>
+<span class="changed">          $ext: ALIAS</span>
+<span class="changed">      month:</span>
+<span class="changed">        type: UInt32</span>
+<span class="changed">        generation:</span>
+<span class="changed">          kind: computed</span>
+<span class="changed">          mode: stored</span>
+<span class="changed">          $compute: toYYYYMM(ts)</span>
+<span class="changed">          $ext: MATERIALIZED</span>
+<span class="changed">    propertyOrder: [ts, day, month]</span>
+<span class="changed">    storage:</span>
+<span class="changed">      $ext: ENGINE = MergeTree</span>
+<span class="changed">    layout:</span>
+<span class="changed">      orderBy: [ts]</span></pre></div></div><footer>Emit one keyword per generation position. The mode describes storage while the keyword preserves provider-specific behavior.</footer></article>
+<article id="G15" data-status="Provider binding"><h2><a href="#G15">G15</a>Token lookup across labels</h2>
+<div class="meta">Neo4j Cypher &nbsp; · &nbsp; Provider binding &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE LOOKUP INDEX ix FOR (n) ON EACH labels(n)</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Rejected as an owned index</h3><pre><span class="comment"># Invalid as a property index. No single label owns it.</span>
+<span class="changed">indexes:</span>
+<span class="changed">  ix:</span>
+<span class="changed">    method: lookup</span>
+<span class="comment">    # No property keys can describe labels(n).</span></pre></div><div class="col new"><h3>Provider mapping in 0.1</h3><pre><span class="changed">extensions:</span>
+<span class="changed">  lookupIndexes:</span>
+<span class="changed">    ix:</span>
+<span class="changed">      $definition:</span>
+<span class="changed">        language: cypher</span>
+<span class="changed">        expression: CREATE LOOKUP INDEX ix FOR (n) ON EACH labels(n)</span></pre></div></div><footer>Use a standalone grouped resource because no one node type owns the index. G03 concerns a table-owned index and needs a different treatment.</footer></article>
+<article id="G16" data-status="Current"><h2><a href="#G16">G16</a>Empty enum</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Current &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE TYPE mood AS ENUM ();</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Already supported</h3><pre><span class="comment"># Empty is legal and distinct from a missing declaration.</span>
+<span class="">enums:</span>
+<span class="changed">  mood: []</span></pre></div><div class="col new"><h3>Supported form in 0.1</h3><pre><span class="">enums:</span>
+<span class="changed">  mood: []</span></pre></div></div><footer>Preserve zero members explicitly. Omitting the type would break future references.</footer></article>
+<article id="G18" data-status="Current"><h2><a href="#G18">G18</a>JSON null versus SQL NULL</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Current &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># CREATE TABLE defaults(</span>
+<span class="comment">#  a jsonb DEFAULT NULL,</span>
+<span class="comment">#  b jsonb DEFAULT 'null'::jsonb</span>
+<span class="comment"># );</span></pre><div class="cols"><div class="col"><h3>Historical audit input · Lossy mapping</h3><pre><span class="comment"># Lossy. Both entries below request SQL NULL.</span>
+<span class="changed">properties:</span>
+<span class="changed">  a: {type: jsonb, nullable: true, default: null}</span>
+<span class="changed">  b: {type: jsonb, nullable: true, default: null}</span></pre></div><div class="col new"><h3>Supported form in 0.1</h3><pre><span class="changed">tables:</span>
+<span class="changed">  defaults:</span>
+<span class="changed">    properties:</span>
+<span class="changed">      a: {type: jsonb, nullable: true, default: null}</span>
+<span class="changed">      b:</span>
+<span class="changed">        type: jsonb</span>
+<span class="changed">        nullable: true</span>
+<span class="changed">        $default: "'null'::jsonb"</span></pre></div></div><footer>Verify that a IS NULL is true and b IS NULL is false after inserting default values.</footer></article>
+<article id="G20" data-status="Current"><h2><a href="#G20">G20</a>Reordered referenced pair</h2>
+<div class="meta">Current · SQLite · No failed cells</div>
+<pre class="src"># CREATE TABLE p(a INTEGER,b INTEGER,PRIMARY KEY(a,b));
+# CREATE TABLE u(x INTEGER,y INTEGER,FOREIGN KEY(x,y) REFERENCES p(b,a));
+# PRAGMA foreign_key_list(u);</pre><div class="cols"><div class="col"><h3>Current 0.1 · Supported declaration</h3><pre><span class="">tables:</span>
+<span class="">  u:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/p/properties/b"</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">      y:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span></pre></div><div class="col"><h3>Round-trip expectation</h3><pre><span class="">tables:</span>
+<span class="">  u:</span>
+<span class="">    properties:</span>
+<span class="">      x:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span>
+<span class="">        foreignKeys:</span>
+<span class="">          p:</span>
+<span class="">            references:</span>
+<span class="">              - x: "#/tables/p/properties/b"</span>
+<span class="">              - y: "#/tables/p/properties/a"</span>
+<span class="">      y:</span>
+<span class="">        type: INTEGER</span>
+<span class="">        nullable: true</span></pre></div></div><footer>The order b,a is explicit. Never replace it with primary-key order.</footer></article>
+<article id="W18" data-status="Boundary"><h2><a href="#W18">W18</a>Runtime-only observation</h2>
+<div class="meta">PostgreSQL 17 &nbsp; · &nbsp; Boundary &nbsp; · &nbsp; No failed cells</div>
+<pre class="src"><span class="comment"># LISTEN order_events;</span></pre><div class="cols"><div class="col"><h3>Current 0.1 · Runtime only</h3><pre><span class="comment"># A session listener adds no persistent schema object.</span>
+<span class="">database:</span>
+<span class="">  type: postgresql</span>
+<span class="">  version: "17"</span></pre></div><div class="col new"><h3>No schema change</h3><pre><span class="">database:</span>
+<span class="">  type: postgresql</span>
+<span class="">  version: "17"</span></pre></div></div><footer>Do not declare or regenerate a session listener as a persistent channel object. Record any approved subscription behavior in the calling application. Binary large-object contents belong to data transfer. W18 has no scored failures.</footer></article>
+<p id="empty" hidden>No matches. Clear the search or choose a different category.</p></main>
+<script>
+const input=document.querySelector('input'),filter=document.querySelector('select'),examples=[...document.querySelectorAll('article')];
+function refresh(){let count=0;for(const e of examples){e.hidden=(filter.value!==''&&e.dataset.status!==filter.value)||!e.textContent.toLowerCase().includes(input.value.toLowerCase().trim());if(!e.hidden)count++}document.querySelector('output').textContent=count+' of '+examples.length;document.querySelector('#empty').hidden=count>0}
+input.addEventListener('input',refresh);filter.addEventListener('change',refresh)
+</script></html>

@@ -21,7 +21,7 @@ module.exports = registry => (function install(registry,plan,previous){
    const cmd=structuredClone(op.command)
    delete cmd.parameters
    let request
-   if(cmd.language==='cql')request={statement:cmd.statement,params:[JSON.stringify(op.mode==='delete'?{...args.record,value:null}:args.record)]}
+   if(cmd.language==='cql')request={statement:cmd.statement,params:[JSON.stringify(op.mode==='delete'?{...args['1'],value:null}:args['1'])]}
    else if(cmd.language==='hbase-java'){
     request={table:op.physical,method:cmd.action,row:Buffer.from(args.row),family:Buffer.from(cmd.family),qualifier:Buffer.from(cmd.qualifier)}
     if(op.mode!=='delete')request.value=Buffer.from(args.value)
@@ -47,4 +47,4 @@ module.exports = registry => (function install(registry,plan,previous){
  }})
  registry.set(key,current)
  return current
-})(registry,JSON.parse("{\"provider\":\"dynamodb\",\"database\":\"app\",\"version\":\"1.0\",\"operations\":[{\"name\":\"save\",\"command\":{\"language\":\"dynamodb\",\"action\":\"PutItem\",\"parameters\":{\"document\":{\"required\":true,\"schema\":\"#/components/schemas/Record\"}}},\"target\":\"#/collections/Orders\",\"physical\":\"orders\",\"parameters\":[{\"key\":\"document\",\"schema\":{\"type\":\"object\"},\"required\":true}],\"rules\":[{\"field\":null,\"schema\":{\"type\":\"object\",\"properties\":{\"total\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"total\"]},\"ref\":\"#/extensions/validators/Totals\"},{\"field\":null,\"schema\":{\"type\":\"object\",\"properties\":{\"pk\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"pk\"]},\"ref\":\"#/extensions/validators/Identity\"}],\"mode\":\"insert\"}]}"),JSON.parse("null"))
+})(registry,JSON.parse("{\"provider\":\"dynamodb\",\"database\":\"app\",\"version\":\"1.0\",\"operations\":[{\"name\":\"save\",\"command\":{\"language\":\"dynamodb\",\"action\":\"PutItem\",\"parameters\":{\"document\":\"#/components/schemas/Record\"}},\"target\":\"#/collections/orders\",\"physical\":\"orders\",\"parameters\":[{\"key\":\"document\",\"schema\":{\"type\":\"object\"},\"required\":true}],\"rules\":[{\"field\":null,\"schema\":{\"type\":\"object\",\"properties\":{\"total\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"total\"]},\"ref\":\"#/extensions/validators/Totals\"},{\"field\":null,\"schema\":{\"type\":\"object\",\"properties\":{\"pk\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"pk\"]},\"ref\":\"#/extensions/validators/Identity\"}],\"mode\":\"insert\"}]}"),JSON.parse("null"))

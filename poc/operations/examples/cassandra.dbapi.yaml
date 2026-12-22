@@ -6,10 +6,10 @@ database:
   type: cassandra
   version: "5"
   name: app
+  language: json
 tables:
-  Measurements:
-    name: measurements
-    shape: open
+  measurements:
+    additionalProperties: true
     properties:
       payload:
         type: blob
@@ -19,64 +19,50 @@ tables:
             scope: operation
             via:
               - "#/extensions/validators/Totals"
-  Samples:
-    name: samples
-    shape: open
+  samples:
+    additionalProperties: true
     properties:
-      id:
-        type: int
+      id: int
       value:
         type: text
         nullable: true
 operations:
   save:
     writes:
-      - "#/tables/Measurements"
+      - "#/tables/measurements"
     command:
       language: cassandra
       action: INSERT
       parameters:
-        document:
-          required: true
-          schema: "#/components/schemas/Record"
+        document: "#/components/schemas/Record"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   patch:
     writes:
-      - "#/tables/Samples"
+      - "#/tables/samples"
     command:
       language: cql
       statement: INSERT INTO samples JSON ? DEFAULT UNSET
       parameters:
-        record:
-          required: true
-          schema: "#/components/schemas/patch"
+        "1": "#/components/schemas/patch"
     effect:
       mode: update
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   clear:
     writes:
-      - "#/tables/Samples"
+      - "#/tables/samples"
     command:
       language: cql
       statement: INSERT INTO samples JSON ? DEFAULT UNSET
       parameters:
-        record:
-          required: true
-          schema: "#/components/schemas/clear"
+        "1": "#/components/schemas/clear"
     effect:
       mode: delete
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
 components:
   schemas:
     Record:
@@ -102,9 +88,8 @@ components:
 extensions:
   validators:
     Totals:
-      target: "#/tables/Measurements/properties/payload"
-      language: json
-      value:
+      target: "#/tables/measurements/properties/payload"
+      $definition:
         type: object
         properties:
           total:

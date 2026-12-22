@@ -1,0 +1,76 @@
+dbapi: 0.1.0
+info:
+  title: Amazon Redshift / paidByTenant
+  version: 1.0.0
+  description: Distributed order ledger. The primary key is informational and upstream ingestion must
+    guarantee uniqueness.
+database:
+  type: redshift
+  language: sql
+tables:
+  customers:
+    properties:
+      tenant_id: BIGINT
+      customer_id: BIGINT
+      display_name: VARCHAR(80)
+      email:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - customer_id
+      - display_name
+      - email
+    constraints:
+      primaryKey:
+        customers_pk:
+          - tenant_id
+          - customer_id
+  orders:
+    properties:
+      tenant_id: BIGINT
+      order_id: BIGINT
+      customer_id: BIGINT
+      status_code: VARCHAR(80)
+      amount: DECIMAL(14,2)
+      memo:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - customer_id
+      - status_code
+      - amount
+      - memo
+    constraints:
+      primaryKey:
+        orders_pk:
+          - tenant_id
+          - order_id
+    $ext: DISTSTYLE KEY DISTKEY (customer_id) SORTKEY (tenant_id, order_id)
+views:
+  paid_orders:
+    properties:
+      tenant_id: BIGINT
+      order_id: BIGINT
+      amount: DECIMAL(14,2)
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - amount
+    dependsOn:
+      - "#/tables/orders"
+    $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/paid_orders"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
+      parameters:
+        "1": BIGINT
+    result:
+      cardinality: many
+      decode: rows

@@ -31,13 +31,13 @@ for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
    validation++
   }
   validation++
-  const v=copy=>nested?copy.tables.Measurements.properties.payload.document.validation:copy.collections.Orders.document.validation
+  const v=copy=>nested?copy.tables.measurements.properties.payload.document.validation:copy.collections.orders.document.validation
   assert.throws(()=>generate(alter(d,x=>v(x).scope='database')),/database scope/)
   assert.throws(()=>generate(alter(d,x=>v(x).scope='invalid')),/invalid scope/)
   assert.throws(()=>generate(alter(d,x=>v(x).via=['#/components/schemas/Record'])),/validator reference/)
   assert.throws(()=>generate(alter(d,x=>x.extensions.validators.Totals.target='#/operations/save')),/wrong validator owner/)
   assert.throws(()=>generate(alter(d,x=>delete x.operations.save)),/no explicit writer/)
-  const next=alter(d,x=>{x.info.version='2.0';x.extensions.validators.Totals.value.properties.total.minimum=2})
+  const next=alter(d,x=>{x.info.version='2.0';x.extensions.validators.Totals.$definition.properties.total.minimum=2})
   const upgrade=generateFile(type+'-v2',generate(next,d))
   assert.throws(()=>upgrade(new Map()),/prior/)
   const updated=upgrade(registry)
@@ -48,12 +48,12 @@ for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
  }
  const request=(n,args)=>registry.get(JSON.stringify([type,d.database.name])).execute(n,args,x=>x)
  if(type==='cassandra'){
-  const patch=request('patch',{record:{id:3}}),clear=request('clear',{record:{id:3}})
+  const patch=request('patch',{'1':{id:3}}),clear=request('clear',{'1':{id:3}})
   assert.equal(patch.statement,'INSERT INTO samples JSON ? DEFAULT UNSET')
   assert.equal(clear.statement,'INSERT INTO samples JSON ? DEFAULT UNSET')
   assert.deepEqual(patch.params,['{"id":3}'])
   assert.deepEqual(clear.params,['{"id":3,"value":null}'])
-  assert.throws(()=>request('patch',{record:{id:3,value:null}}))
+  assert.throws(()=>request('patch',{'1':{id:3,value:null}}))
   sparse++
  }
  if(type==='hbase'){
@@ -76,7 +76,7 @@ for(const name of fs.readdirSync(path.join(db,'examples'))){
  const approved=read(f),inventory=structuredClone(approved)
  delete inventory.operations;delete inventory.components
  inventory.info.version='unpublished'
- const entity=(inventory.tables||inventory.collections||inventory.keyPatterns).Orders
+ const entity=Object.values(inventory.tables||inventory.collections||inventory.keyPatterns)[0]
  delete entity.id;delete entity.actions
  for(const p of Object.values(entity.properties)){delete p.document;delete p.serialization}
  const result=compose(inventory,approved)
@@ -94,7 +94,7 @@ console.log({validation,sparse,restored,opCount})
  const approved=read('examples/redis/search.dbapi.yaml')
  const raw=alter(approved,d=>{delete d.keyPatterns;delete d.extensions})
  assert.throws(()=>compose(raw,approved),/Review/)
- const refs=['#/keyPatterns/Orders','#/keyPatterns/Invoices','#/extensions/searchIndexes/Billing']
+ const refs=['#/keyPatterns/Orders','#/keyPatterns/Invoices','#/extensions/searchIndexes/billing']
  const restored=compose(raw,approved,undefined,refs)
  assert.deepEqual(restored.document,approved)
  assert.deepEqual(restored.verify,refs)
@@ -102,29 +102,29 @@ console.log({validation,sparse,restored,opCount})
 }
 {
  const a=read('examples/dynamodb/orders.dbapi.yaml')
- a.collections.Orders.shape='open'
- const live=alter(a,d=>delete d.collections.Orders.properties.buyer)
- const path='#/collections/Orders/properties/buyer'
+ a.collections.orders.additionalProperties=true
+ const live=alter(a,d=>delete d.collections.orders.properties.buyer)
+ const path='#/collections/orders/properties/buyer'
  assert.deepEqual(compose(live,a,undefined,[path]).document,a)
- a.collections.Orders.shape=live.collections.Orders.shape='closed'
+ delete a.collections.orders.additionalProperties;delete live.collections.orders.additionalProperties
  assert.throws(()=>compose(live,a,undefined,[path]),/physical fact/)
 }
 {
  const a=read('examples/postgresql/orders.dbapi.yaml')
- a.functions={One:{name:'one',body:'SELECT 1'}}
- const live=alter(a,d=>delete d.functions.One.body)
- assert.deepEqual(compose(live,a,undefined,['#/functions/One/body']).document,a)
+ a.functions={One:{name:'one',$body:'SELECT 1'}}
+ const live=alter(a,d=>delete d.functions.One.$body)
+ assert.deepEqual(compose(live,a,undefined,['#/functions/One/$body']).document,a)
  const bad=alter(a,d=>d.operations.findOrder.command.statement='SELECT order_id FROM sales.unknown WHERE order_id = $1')
  assert.throws(()=>compose(bad,bad),/undeclared read target/)
  assert.throws(()=>compose(a,alter(a,d=>d.database.name='other')),/identity/)
 
- const disabled=alter(a,d=>d.tables.Orders.actions=[])
- assert.throws(()=>compose(disabled,alter(a,d=>d.tables.Orders.actions=['delete'])),/Review/)
+ const disabled=alter(a,d=>d.tables.orders.actions=[])
+ assert.throws(()=>compose(disabled,alter(a,d=>d.tables.orders.actions=['delete'])),/Review/)
 }
 for(const provider of ['postgresql','clickhouse']){
  const observed=read('poc/flyway/results/'+provider+'/head.dbapi.yaml')
  const approved=alter(observed,x=>{
-   x.info.version='next'
+   x.info={title:'Sales',version:'next'}
    x.tables.orders.id='sales.orders'
    x.operations={list:{reads:['#/tables/orders'],command:{language:'sql',statement:'SELECT id FROM sales.orders'},result:{cardinality:'many',decode:'rows'}}}
  })
@@ -138,19 +138,18 @@ for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
  delete observed.operations;delete observed.components;delete observed.extensions
  const selected=[]
  if(observed.collections){
-  delete observed.collections.Orders.document
-  if(observed.collections.Orders.constraints){
-   selected.push('#/collections/Orders/constraints/Key')
-   delete observed.collections.Orders.constraints
+  delete observed.collections.orders.document
+  if(approved.database.type==='dynamodb'){
+   assert.equal(approved.collections.orders.document.validation.via.length,2)
    inputs++
   }
   inputs++
  }
- if(observed.tables?.Measurements){delete observed.tables.Measurements.properties.payload.document;inputs++}
- if(observed.tables?.Samples){
-  delete observed.tables.Samples.properties.value.nullable
-  selected.push('#/tables/Samples/properties/value/nullable')
-  const explicit=alter(observed,x=>x.tables.Samples.properties.value.nullable=false)
+ if(observed.tables?.measurements){delete observed.tables.measurements.properties.payload.document;inputs++}
+ if(observed.tables?.samples){
+  delete observed.tables.samples.properties.value.nullable
+  selected.push('#/tables/samples/properties/value/nullable')
+  const explicit=alter(observed,x=>x.tables.samples.properties.value.nullable=false)
   assert.throws(()=>compose(explicit,approved,undefined,selected),/physical fact/)
   inputs++
  }
@@ -161,3 +160,35 @@ for(const f of fs.readdirSync(path.join(__dirname,'examples')).sort()){
 }
 assert.equal(inputs,9)
 console.log('Reconstructed all nine scoped routes from reviewed fixture inputs')
+
+// Check composition with each physical projection held fixed. No remote
+// discovery is implied by removing the reviewed API from a local document.
+let profiles=0
+for(const provider of fs.readdirSync(path.join(db,'examples'))){
+ const f='examples/'+provider+'/schema.dbapi.yaml'
+ if(!fs.existsSync(path.join(db,f)))continue
+ const approved=read(f)
+ const observed=alter(approved,x=>{delete x.operations;delete x.components})
+ assert.deepEqual(compose(observed,approved).document,approved,provider)
+ profiles++
+}
+assert.equal(profiles,require('../../analytics/inventory.json').databases.length)
+console.log('Recomposed '+profiles+' profile declarations')
+{
+ const pg=read('examples/postgresql/orders.dbapi.yaml')
+ const command=pg.operations.findOrder.command
+ command.parameters={$1:'text'}
+ assert.deepEqual(compose(pg,pg).document,pg)
+ command.parameters.$1={type:'text',optional:true}
+ assert.throws(()=>compose(pg,pg),/cannot omit/)
+ command.parameters.$1.default=''
+ assert.deepEqual(compose(pg,pg).document,pg)
+ command.parameters.$1.slot='$1'
+ assert.throws(()=>compose(pg,pg),/binding/)
+ const redis=read('examples/redis/orders.dbapi.yaml')
+ redis.operations.findOrder.command.argv[1].parameters.order_id='#/runtime/operations/findOrder/parameters/missing'
+ assert.throws(()=>compose(redis,redis),/Unresolved/)
+ const sqlite=read('examples/sqlite/orders.dbapi.yaml')
+ delete sqlite.operations.saveOrder.command.parameters['2']
+ assert.throws(()=>compose(sqlite,sqlite),/positional parameters/)
+}

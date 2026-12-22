@@ -4,11 +4,11 @@ info:
   version: 1.0.0
 database:
   type: dynamodb
-  version: "2012-08-10"
+  version: 2012-08-10
   name: orders-service
+  language: json
 collections:
-  Orders:
-    name: orders
+  orders:
     properties:
       order_id:
         type: S
@@ -21,33 +21,21 @@ collections:
         nullable: true
         serialization:
           encoding: S
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/collections/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
     id: sales.orders
     actions: []
-    shape: open
     partitioning:
       method: hash
       terms:
-        - field: "#/collections/Orders/properties/order_id"
-    extension:
-      language: json
-      value:
-        action: CreateTable
-        TableName: orders
-        BillingMode: PAY_PER_REQUEST
-        KeySchema:
-          - AttributeName: order_id
-            KeyType: HASH
-        AttributeDefinitions:
-          - AttributeName: order_id
-            AttributeType: S
+        - order_id
+    $ext:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+        - AttributeName: order_id
+          KeyType: HASH
+      AttributeDefinitions:
+        - AttributeName: order_id
+          AttributeType: S
+    additionalProperties: true
 components:
   schemas:
     Order:
@@ -76,7 +64,7 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: dynamodb
       action: PutItem
@@ -90,24 +78,16 @@ operations:
           S: "#/runtime/operations/saveOrder/parameters/state"
       ConditionExpression: attribute_not_exists(order_id)
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
+        buyer: "#/components/schemas/Order/properties/buyer"
+        state: "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: dynamodb
       action: GetItem
@@ -117,9 +97,7 @@ operations:
           S: "#/runtime/operations/findOrder/parameters/order_id"
       ConsistentRead: true
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"

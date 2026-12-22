@@ -1,145 +1,102 @@
 dbapi: 0.1.0
-info:
-  title: Sales (clickhouse)
-  version: "3"
 database:
   type: clickhouse
-  version: 26.3.81.11
-  name: sales
   defaultNamespace: sales
+  version: 26.3.81.11
 tables:
   orders:
-    name: orders
-    shape: closed
     properties:
-      id:
-        type: UInt64
-      created:
-        type: DateTime('UTC')
-      customer_id:
-        type: UInt64
+      id: UInt64
+      created: DateTime('UTC')
+      customer_id: UInt64
       state:
         type: LowCardinality(String)
-        default:
-          expression: "'draft'"
-      total:
-        type: Decimal(12, 2)
+        default: draft
+      total: Decimal(12, 2)
       note:
         nullable: true
         type: Nullable(String)
-      tags:
-        type: Array(String)
+      tags: Array(String)
       tax:
         type: Decimal(12, 2)
         generation:
           kind: computed
           mode: stored
-          expression: total * 0.2
+          $compute: total * 0.2
       payload:
         type: String
-        default:
-          expression: "'{}'"
+        default: "{}"
     actions: []
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 4096
     storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
+      $ext: ENGINE = MergeTree
     partitioning:
       method: expression
-      expression: toYYYYMM(created)
+      $terms:
+        - toYYYYMM(created)
     layout:
       orderBy:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
+        - customer_id
+        - id
       primaryKey:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
+        - customer_id
+        - id
     lifecycle:
       expiry:
-        expression: created + toIntervalDay(365)
         action: delete
-    keys:
-      sorting:
-        purpose: layout
-        fields:
-          - "#/tables/orders/properties/customer_id"
-          - "#/tables/orders/properties/id"
-        validation:
-          mode: none
-    constraints:
-      positive:
-        kind: check
-        expression: total >= 0
-        validation:
-          mode: native
-          enforcement: newWritesOnly
+        $at: created + toIntervalDay(365)
+    propertyOrder:
+      - id
+      - created
+      - customer_id
+      - state
+      - total
+      - note
+      - tags
+      - tax
+      - payload
     indexes:
       by_customer:
         method: minmax
         keys:
-          - expression: customer_id
+          - customer_id
         purpose: skipping
-        extension:
-          language: sql
-          value: GRANULARITY 4
-    propertyOrder:
-      - "#/tables/orders/properties/id"
-      - "#/tables/orders/properties/created"
-      - "#/tables/orders/properties/customer_id"
-      - "#/tables/orders/properties/state"
-      - "#/tables/orders/properties/total"
-      - "#/tables/orders/properties/note"
-      - "#/tables/orders/properties/tags"
-      - "#/tables/orders/properties/tax"
-      - "#/tables/orders/properties/payload"
+        $ext: GRANULARITY 4
+    $ext: SETTINGS index_granularity = 4096
+    constraints:
+      checks:
+        positive:
+          $check: total >= 0
 views:
   paid:
-    name: paid
-    shape: closed
     properties:
-      id:
-        type: UInt64
-      total:
-        type: Decimal(12, 2)
+      id: UInt64
+      total: Decimal(12, 2)
     actions: []
-    query: SELECT id, total FROM sales.orders WHERE state = 'paid'
+    propertyOrder:
+      - id
+      - total
     dependsOn:
       - "#/tables/orders"
-    propertyOrder:
-      - "#/views/paid/properties/id"
-      - "#/views/paid/properties/total"
+    $query: SELECT id, total FROM sales.orders WHERE state = 'paid'
 materializedViews:
   totals:
-    name: totals
-    shape: closed
     properties:
-      customer_id:
-        type: UInt64
-      amount:
-        type: Decimal(38, 2)
+      customer_id: UInt64
+      amount: Decimal(38, 2)
     actions: []
-    query: SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 8192
-    materialization:
-      refresh: onInsert
-      storage:
-        mode: owned
-        layout:
-          orderBy:
-            - field: "#/materializedViews/totals/properties/customer_id"
-        extension:
-          language: sql
-          value: ENGINE = SummingMergeTree
+    propertyOrder:
+      - customer_id
+      - amount
     dependsOn:
       - "#/tables/orders"
-    propertyOrder:
-      - "#/materializedViews/totals/properties/customer_id"
-      - "#/materializedViews/totals/properties/amount"
+    $ext: SETTINGS index_granularity = 8192
+    $query: SELECT customer_id, sum(total) AS amount FROM sales.orders GROUP BY customer_id
+    refresh: onInsert
+    storage:
+      mode: owned
+      layout:
+        orderBy:
+          - customer_id
+      $ext: ENGINE = SummingMergeTree
 namespaces:
-  sales:
-    name: sales
+  sales: {}

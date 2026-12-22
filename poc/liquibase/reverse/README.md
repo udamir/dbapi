@@ -18,19 +18,19 @@
 
 ## What the generator recovered
 
-The before and after documents use the same DBAPI format, `0.1.0`. Their application versions are fixture labels `0.9.0` and `1.0.0`. PostgreSQL starts immediately after pg-orders. ClickHouse starts after ch-base. The target is the full prod fixture from the forward PoC. No user database or deployed changelog was used.
+The before and after documents use the same DBAPI format, `0.1.0`. The filenames identify the two checkpoints. PostgreSQL starts immediately after pg-orders. ClickHouse starts after ch-base. The target is the full prod fixture from the forward PoC. No user database or deployed changelog was used.
 
 | Change | Source of intent | Verification |
 |---|---|---|
 | Both rename memo to note | Unique identical definition in the same table. Stable IDs take precedence when supplied. | Existing string “before” survived on both engines. |
-| PG buyer_idx | Key expression, text operator class, B-tree method and partial predicate | Catalog matched, including native expression and filter. |
-| PG payload_idx | Resolved column pointer, GIN and jsonb_path_ops | Catalog matched. The existing nested buyer ID survived. |
+| PG buyer_idx | Key expression, B-tree method and partial predicate | Catalog matched, including native expression and filter. |
+| PG payload_idx | Local field, GIN and jsonb_path_ops | Catalog matched. The existing nested buyer ID survived. |
 | Both create paid | Query text and table dependencies | PG paid total was 30. CH returned both paid rows. |
 | CH drop obsolete | Explicit fixture-only approval for `#/tables/orders/properties/obsolete` | Without this approval the generator refuses to emit a changelog. |
-| CH add payload | Native String and default expression | Old row reads `{}`. This is a string, with no proved JSON contract. |
+| CH add payload | Native String and a literal default | Old row reads `{}`. This is a string, with no proved JSON contract. |
 | CH totals | Query and storage layout with engine and settings clauses | SummingMergeTree definition matched. Historical rows required separate treatment. |
 
-The generator takes DBAPI documents only, plus reviewed rename pairs and approved drop pointers. It builds provider-specific SQL inside Liquibase YAML changesets. It does not read the original migrations. The fixture builder and verifier use the original SQL separately to obtain the starting database and the reference outcome.
+The generator takes two DBAPI documents, reviewed rename pairs, verified inventory scopes and approved drop pointers. When snapshots include `propertyOrder`, it appends new columns in the declared order and blocks a reorder of existing columns. It builds provider-specific SQL inside Liquibase YAML changesets. It does not read the original migrations. The fixture builder and verifier use the original SQL separately to obtain the starting database and the reference outcome.
 
 ## What was missing after generation
 
@@ -84,7 +84,11 @@ Use only trusted, resolved, single-namespace catalog exports from this profile. 
 
 ## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Catalog exports retain the observed server version. The input file and replay diagnostics identify the migration revision. The exporter omits release metadata and sandbox database names. Look for coverage and unresolved details in the report.
+
+The key gives the physical name unless `name` overrides it. An entry such as `customer_id: UInt64` expands to `customer_id: {type: UInt64}`. Local property lists use those keys. Cross-table foreign keys point to their target with a global pointer. Physical primary key names live in `constraints.primaryKey`. ClickHouse sorting stays in `layout` and implies no uniqueness.
+
+Literal defaults stay in `default`. SQL formulas use `$default`, `$compute`, `$check`, `$where` or `$query` according to purpose. ClickHouse partitions use `terms` or `$terms`, and time-based expiry uses `$at`. Use `$keys` for the whole index list if any term requires SQL, including an operator class. A local clause such as `GRANULARITY 4` uses `$ext`. Independent vendor resources live in root `extensions` and fall outside these sales catalogs.
 
 A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal requires a verified inventory of both revisions and separate approval for the specific column. Pass `--verified-scope=#/tables/orders/properties` only after independently verifying both lists for the same database and visibility context.
 

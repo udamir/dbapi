@@ -1,0 +1,67 @@
+dbapi: 0.1.0
+info:
+  title: Elasticsearch / byCategory
+  version: 1.0.0
+  description: Strict product mapping, settings, a search alias and a typed HTTP search request.
+database:
+  type: elasticsearch
+  language: json
+collections:
+  products-v1:
+    systemFields:
+      _id: {}
+    properties:
+      sku:
+        type: keyword
+        nullable: true
+      title:
+        type: text
+        nullable: true
+      category:
+        type: keyword
+        nullable: true
+      price_cents:
+        type: long
+        nullable: true
+    $ext:
+      mappings:
+        dynamic: strict
+      settings:
+        number_of_shards: 1
+        number_of_replicas: 1
+extensions:
+  aliases:
+    products:
+      target: "#/collections/products-v1"
+      $definition:
+        add:
+          index: products-v1
+          alias: products
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  byCategory:
+    reads:
+      - "#/extensions/aliases/products"
+    command:
+      language: http
+      method: POST
+      path: /products/_search
+      body:
+        query:
+          term:
+            category: "#/runtime/operations/byCategory/parameters/category"
+        sort:
+          - price_cents: asc
+          - sku: asc
+        size: 25
+      parameters:
+        category: "#/components/schemas/Identifier"
+    result:
+      cardinality: many
+      decode: hits.hits

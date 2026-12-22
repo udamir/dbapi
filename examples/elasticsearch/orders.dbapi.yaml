@@ -6,9 +6,9 @@ database:
   type: elasticsearch
   version: "8.17"
   name: orders-service
+  language: json
 collections:
-  Orders:
-    name: orders
+  orders:
     properties:
       order_id:
         type: keyword
@@ -19,31 +19,13 @@ collections:
       state:
         type: keyword
         nullable: true
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/collections/Orders/systemFields/_id"
-        unique: true
-        validation:
-          mode: native
     id: sales.orders
     actions: []
-    shape: closed
     systemFields:
       _id: {}
-    extension:
-      language: json
-      value:
-        mappings:
-          dynamic: strict
-          properties:
-            order_id:
-              type: keyword
-            buyer:
-              type: keyword
-            state:
-              type: keyword
+    $ext:
+      mappings:
+        dynamic: strict
 components:
   schemas:
     Order:
@@ -72,7 +54,7 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: http
       method: PUT
@@ -82,34 +64,24 @@ operations:
         buyer: "#/runtime/operations/saveOrder/parameters/buyer"
         state: "#/runtime/operations/saveOrder/parameters/state"
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
+        buyer: "#/components/schemas/Order/properties/buyer"
+        state: "#/components/schemas/Order/properties/state"
       pathParameters:
         order_id: "#/runtime/operations/saveOrder/parameters/order_id"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: http
       method: GET
       path: /orders/_doc/{order_id}
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
       pathParameters:
         order_id: "#/runtime/operations/findOrder/parameters/order_id"
     result:

@@ -1,0 +1,78 @@
+dbapi: 0.1.0
+info:
+  title: Snowflake / paidByTenant
+  version: 1.0.0
+  description: Standard tables with informational key declarations and a clustering key.
+database:
+  type: snowflake
+  language: sql
+tables:
+  CUSTOMERS:
+    properties:
+      TENANT_ID: NUMBER(18,0)
+      CUSTOMER_ID: NUMBER(18,0)
+      DISPLAY_NAME: VARCHAR(80)
+      EMAIL:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - TENANT_ID
+      - CUSTOMER_ID
+      - DISPLAY_NAME
+      - EMAIL
+    constraints:
+      primaryKey:
+        CUSTOMERS_PK:
+          - TENANT_ID
+          - CUSTOMER_ID
+  ORDERS:
+    properties:
+      TENANT_ID: NUMBER(18,0)
+      ORDER_ID: NUMBER(18,0)
+      CUSTOMER_ID: NUMBER(18,0)
+      STATUS_CODE: VARCHAR(80)
+      AMOUNT: NUMBER(14,2)
+      MEMO:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - TENANT_ID
+      - ORDER_ID
+      - CUSTOMER_ID
+      - STATUS_CODE
+      - AMOUNT
+      - MEMO
+    constraints:
+      primaryKey:
+        ORDERS_PK:
+          - TENANT_ID
+          - ORDER_ID
+    layout:
+      clusterBy:
+        - TENANT_ID
+        - CUSTOMER_ID
+views:
+  PAID_ORDERS:
+    properties:
+      TENANT_ID: NUMBER(18,0)
+      ORDER_ID: NUMBER(18,0)
+      AMOUNT: NUMBER(14,2)
+    propertyOrder:
+      - TENANT_ID
+      - ORDER_ID
+      - AMOUNT
+    dependsOn:
+      - "#/tables/ORDERS"
+    $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/PAID_ORDERS"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
+      parameters:
+        "1": NUMBER(18,0)
+    result:
+      cardinality: many
+      decode: rows

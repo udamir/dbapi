@@ -12,8 +12,8 @@ This PoC converts a [shared changelog](migrations/root.yaml) into two **physical
 ## How it works
 
 1. [Render](render.sh) invokes Liquibase Core 4.33.0 with the [Genestack adapter](https://central.sonatype.com/artifact/com.genestack/liquibase-clickhouse/0.8.6) and ClickHouse JDBC 0.9.0. [Offline update-sql](https://docs.liquibase.com/pro/user-guide-4-33/how-do-i-manage-an-offline-database) processes includes, structured changes, raw SQL, DBMS filters and contexts. Each target gets fresh history. The script retains changeset markers and removes the variable banner.
-2. Execute the entire SQL batch against a new [PGlite](postgres.cjs) or [chDB](clickhouse.py) database. The PoC does not send JDBC updates to servers or inspect deployed history.
-3. [Convert](convert.cjs) the resulting catalogs into entities, global pointers and inline vendor expressions. Compact false flags, parse the resulting YAML, resolve pointers and record SQL hashes and limitations in sidecar files. Those sidecars keep uncertainty out of the DBAPI declaration tree.
+2. Execute the entire SQL batch against a new [PGlite](postgres.cjs) or [chDB](clickhouse.py) database. Both migration PoCs use the [same PostgreSQL catalog queries](../../tools/pg-catalog.cjs) for identity options, constraints, index terms and views. The PoC does not send JDBC updates to servers or inspect deployed history.
+3. [Convert](convert.cjs) the resulting catalogs into entities, ordered local fields, cross-entity pointers and inline SQL expressions. Compact false flags, parse the resulting YAML, resolve pointers and record SQL hashes and limitations in sidecar files. Those sidecars keep uncertainty out of the DBAPI declaration tree.
 4. [Test](test.cjs) the expected changeset identities, deleted and renamed columns, relationships, keys and native expressions. Replay in fresh databases to exercise PostgreSQL writes and [ClickHouse writes](probe.py). [Verify](verify.sh) compares all six files byte for byte with the published snapshots.
 
 ## Reproduce
@@ -34,6 +34,29 @@ npm run test:liquibase
 
 [fetch.py](fetch.py) checks downloaded jars against [SHA-256 digests](jars.lock). The verifier uses an isolated copy and leaves the published snapshots untouched. With the checked-in SQL you can skip Java and the downloads of jars by running `node poc/liquibase/convert.cjs && node poc/liquibase/test.cjs` after installing the Node and Python dependencies. This overwrites the YAML and report files.
 
+## Generate a fresh schema from the snapshots
+
+From the repository root, validate both snapshots and emit SQL for an empty target. The `--catalog` option uses the PostgreSQL and ClickHouse catalog generator shared with the Flyway PoC. The [reverse converter](reverse/README.md) instead compares two snapshots to produce a Liquibase upgrade.
+
+```sh
+node bin/dbapi.cjs validate poc/liquibase/generated/*.dbapi.yaml
+node bin/dbapi.cjs to-sql --catalog poc/liquibase/generated/postgresql.dbapi.yaml
+node bin/dbapi.cjs to-sql --catalog poc/liquibase/generated/clickhouse.dbapi.yaml
+```
+
+For example, PostgreSQL returns a typed JSONB default. It remains SQL because its cast carries type information. A text or enum label can be represented directly.
+
+```yaml
+properties:
+  total: numeric(12,2)
+  status:
+    type: "#/enums/status"
+    default: draft
+  payload:
+    type: jsonb
+    $default: "'{}'::jsonb"
+```
+
 ## Try another migration
 
 Work in a disposable copy. Use trusted migrations only. Liquibase and embedded database engines execute code with local process privileges. Generated SQL and native definitions may contain sensitive literals.
@@ -43,7 +66,11 @@ Place a self-contained `root.yaml` and its includes in one directory. Both DBMS 
 
 ## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Catalog exports retain the observed server version. The input file and replay diagnostics identify the migration revision. The exporter omits release metadata and sandbox database names. Look for coverage and unresolved details in the report.
+
+The key gives the physical name unless `name` overrides it. An entry such as `customer_id: UInt64` expands to `customer_id: {type: UInt64}`. Local property lists use those keys. Cross-table foreign keys point to their target with a global pointer. Physical primary key names live in `constraints.primaryKey`. ClickHouse sorting stays in `layout` and implies no uniqueness.
+
+Literal defaults stay in `default`. SQL formulas use `$default`, `$compute`, `$check`, `$where` or `$query` according to purpose. ClickHouse partitions use `terms` or `$terms`, and time-based expiry uses `$at`. Use `$keys` for the whole index list if any term requires SQL, including an operator class. A local clause such as `GRANULARITY 4` uses `$ext`. Independent vendor resources live in root `extensions` and fall outside these sales catalogs.
 
 A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal requires a verified inventory of both revisions and separate approval for the specific column. Pass `--verified-scope=#/tables/orders/properties` only after independently verifying both lists for the same database and visibility context.
 

@@ -3,19 +3,19 @@ requires: isolated empty target
 steps:
   - call: "#/operations/saveOrder"
     input:
-      order_id: o7
-      buyer: b2
-      state: paid
+      $1: o7
+      $2: b2
+      $3: paid
     expect: success
   - call: "#/operations/findOrder"
     input:
-      order_id: o7
+      $1: o7
     expectRows:
       - order_id: o7
         buyer: b2
         state: paid
 rejectBeforeWrite:
-  order_id: o7
-  buyer: b2
-  state: invalid
+  $1: o7
+  $2: b2
+  $3: invalid
 additionalCheck: duplicate rejected

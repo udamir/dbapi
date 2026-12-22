@@ -1,0 +1,57 @@
+dbapi: 0.1.0
+info:
+  title: CouchDB / byBuyer
+  version: 1.0.0
+  description: Orders database with a Mango index and a JavaScript design document for totals by buyer.
+database:
+  type: couchdb
+  language: json
+  name: orders
+collections:
+  orders:
+    additionalProperties: true
+    systemFields:
+      _id: {}
+      _rev: {}
+    properties:
+      buyer: string
+      amount: number
+    indexes:
+      by_buyer:
+        method: json
+        keys:
+          - buyer
+extensions:
+  designDocuments:
+    _design/totals:
+      target: "#/collections/orders"
+      $definition:
+        language: javascript
+        views:
+          by_buyer:
+            map: function(doc) { if (doc.buyer && typeof doc.amount === "number") emit(doc.buyer, doc.amount); }
+            reduce: _sum
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  byBuyer:
+    reads:
+      - "#/collections/orders"
+    command:
+      language: http
+      method: POST
+      path: /orders/_find
+      parameters:
+        buyer: "#/components/schemas/Identifier"
+      body:
+        selector:
+          buyer: "#/runtime/operations/byBuyer/parameters/buyer"
+        limit: 100
+    result:
+      cardinality: many
+      decode: docs

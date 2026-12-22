@@ -1,0 +1,49 @@
+dbapi: 0.1.0
+info:
+  title: Apache HBase / load, clearNote
+  version: 1.0.0
+  description: Order row keys and two versioned column families. The API reads one row and clears only the
+    note qualifier in an isolated fixture.
+database:
+  type: hbase
+  language: hbase-shell
+tables:
+  orders:
+    additionalProperties: true
+    systemFields:
+      rowkey: bytes
+    properties:
+      info:note:
+        type: bytes
+        serialization:
+          encoding: utf8
+      stats:count: bytes
+    description: Qualifiers are known application fields. Other cells may be present.
+extensions:
+  columnFamilies:
+    info:
+      target: "#/tables/orders"
+      $definition: "{NAME => 'info', VERSIONS => 3}"
+    stats:
+      target: "#/tables/orders"
+      $definition: "{NAME => 'stats', VERSIONS => 1, TTL => 86400}"
+operations:
+  load:
+    reads:
+      - "#/tables/orders"
+    command:
+      language: hbase-shell
+      statement: get 'orders', '42'
+    result:
+      cardinality: zeroOrOne
+      decode: cells
+  clearNote:
+    writes:
+      - "#/tables/orders"
+    command:
+      language: hbase-shell
+      statement: deleteall 'orders', '42', 'info:note'
+    effect:
+      mode: delete
+      completion: acknowledged
+    result: none

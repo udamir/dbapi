@@ -1,0 +1,43 @@
+dbapi: 0.1.0
+info:
+  title: Couchbase / byCategory
+  version: 1.0.0
+  description: Products in an existing bucket and scope with a SQL++ secondary index and parameterized lookup.
+database:
+  type: couchbase
+  language: sqlpp
+  name: shop
+  defaultNamespace: inventory
+collections:
+  products:
+    additionalProperties: true
+    properties:
+      sku: string
+      category: string
+      price: number
+    indexes:
+      by_category:
+        keys:
+          - category
+          - price
+        method: gsi
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  byCategory:
+    reads:
+      - "#/collections/products"
+    command:
+      language: sqlpp
+      statement: SELECT p.sku, p.price FROM shop.inventory.products p WHERE p.category = $category ORDER BY
+        p.price
+      parameters:
+        $category: "#/components/schemas/Identifier"
+    result:
+      cardinality: many
+      decode: rows

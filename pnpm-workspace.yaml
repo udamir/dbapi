@@ -1,0 +1,6 @@
+overrides:
+  api-smart-diff: file:vendor/api-smart-diff-2.1.0.tgz
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
+  vitest: 5.1.0
+onlyBuiltDependencies:
+  - esbuild

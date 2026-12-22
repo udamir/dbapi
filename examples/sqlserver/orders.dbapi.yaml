@@ -7,48 +7,26 @@ database:
   version: "2022"
   name: trading
   defaultNamespace: dbo
+  language: sql
 tables:
-  Orders:
-    name: orders
+  orders:
     properties:
-      order_id:
-        type: varchar(32)
-        constraints:
-          Primary:
-            kind: primaryKey
-            name: orders_pk
-            validation:
-              mode: native
-              enforcement: enabled
-      buyer:
-        type: varchar(32)
-      state:
-        type: varchar(32)
-        constraints:
-          State:
-            name: orders_state
-            kind: check
-            expression: state IN ('new','paid')
-            validation:
-              mode: native
-              enforcement: enabled
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/tables/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
-          via:
-            - "#/tables/Orders/constraints/Primary"
+      order_id: varchar(32)
+      buyer: varchar(32)
+      state: varchar(32)
     id: sales.orders
     actions: []
-    shape: closed
     propertyOrder:
-      - "#/tables/Orders/properties/order_id"
-      - "#/tables/Orders/properties/buyer"
-      - "#/tables/Orders/properties/state"
+      - order_id
+      - buyer
+      - state
+    constraints:
+      primaryKey:
+        orders_pk:
+          - order_id
+      checks:
+        orders_state:
+          $check: state IN ('new','paid')
 components:
   schemas:
     Order:
@@ -77,40 +55,26 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: INSERT INTO dbo.orders (order_id, buyer, state) VALUES (@order_id, @buyer, @state)
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: "@order_id"
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-          slot: "@buyer"
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
-          slot: "@state"
+        "@order_id": "#/components/schemas/Order/properties/order_id"
+        "@buyer": "#/components/schemas/Order/properties/buyer"
+        "@state": "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: SELECT order_id, buyer, state FROM dbo.orders WHERE order_id = @order_id
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: "@order_id"
+        "@order_id": "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"

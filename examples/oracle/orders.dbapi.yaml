@@ -7,51 +7,26 @@ database:
   version: 21c
   name: SALES
   defaultNamespace: SALES
+  language: sql
 tables:
-  Orders:
-    name: ORDERS
+  ORDERS:
     properties:
-      order_id:
-        type: VARCHAR2(32 CHAR)
-        name: ORDER_ID
-        constraints:
-          Primary:
-            kind: primaryKey
-            name: ORDERS_PK
-            validation:
-              mode: native
-              enforcement: enabled
-      buyer:
-        type: VARCHAR2(32 CHAR)
-        name: BUYER
-      state:
-        type: VARCHAR2(32 CHAR)
-        name: STATE
-        constraints:
-          State:
-            name: ORDERS_STATE
-            kind: check
-            expression: state IN ('new','paid')
-            validation:
-              mode: native
-              enforcement: enabled
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/tables/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
-          via:
-            - "#/tables/Orders/constraints/Primary"
+      ORDER_ID: VARCHAR2(32 CHAR)
+      BUYER: VARCHAR2(32 CHAR)
+      STATE: VARCHAR2(32 CHAR)
     id: sales.orders
     actions: []
-    shape: closed
     propertyOrder:
-      - "#/tables/Orders/properties/order_id"
-      - "#/tables/Orders/properties/buyer"
-      - "#/tables/Orders/properties/state"
+      - ORDER_ID
+      - BUYER
+      - STATE
+    constraints:
+      primaryKey:
+        ORDERS_PK:
+          - ORDER_ID
+      checks:
+        ORDERS_STATE:
+          $check: state IN ('new','paid')
 components:
   schemas:
     Order:
@@ -80,49 +55,33 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/tables/Orders"
+      - "#/tables/ORDERS"
     command:
       language: sql
       statement: INSERT INTO SALES.ORDERS (order_id, buyer, state) VALUES (:1, :2, :3)
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: :1
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-          slot: :2
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
-          slot: :3
+        :1: "#/components/schemas/Order/properties/order_id"
+        :2: "#/components/schemas/Order/properties/buyer"
+        :3: "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/tables/Orders"
+      - "#/tables/ORDERS"
     command:
       language: sql
       statement: SELECT order_id, buyer, state FROM SALES.ORDERS WHERE order_id = :1
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: :1
+        :1: "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: lowercaseColumnNames
 extensions:
   synonyms:
-    OrderLookup:
-      name: ORDER_LOOKUP
+    ORDER_LOOKUP:
       dependsOn:
-        - "#/tables/Orders"
-      language: sql
-      value: CREATE SYNONYM SALES.ORDER_LOOKUP FOR SALES.ORDERS
+        - "#/tables/ORDERS"
+      $definition: CREATE SYNONYM SALES.ORDER_LOOKUP FOR SALES.ORDERS

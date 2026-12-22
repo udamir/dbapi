@@ -1,0 +1,108 @@
+dbapi: 0.1.0
+info:
+  title: Supabase / paidByTenant
+  version: 1.0.0
+  description: Sales schema with an authenticated read policy on orders. Requires Supabase auth.uid() and
+    the authenticated role.
+database:
+  type: supabase
+  language: sql
+  defaultNamespace: sales
+tables:
+  customers:
+    properties:
+      tenant_id: bigint
+      customer_id: bigint
+      display_name: text
+      email:
+        type: text
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - customer_id
+      - display_name
+      - email
+    constraints:
+      primaryKey:
+        customers_pk:
+          - tenant_id
+          - customer_id
+      unique:
+        customer_email:
+          - tenant_id
+          - email
+  orders:
+    properties:
+      tenant_id:
+        type: bigint
+        foreignKeys:
+          orders_customer:
+            references:
+              - tenant_id: "#/tables/customers/properties/tenant_id"
+              - customer_id: "#/tables/customers/properties/customer_id"
+      order_id: bigint
+      customer_id: bigint
+      status_code: text
+      amount: numeric(14,2)
+      memo:
+        type: text
+        nullable: true
+      owner_id:
+        type: uuid
+        $default: auth.uid()
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - customer_id
+      - status_code
+      - amount
+      - memo
+      - owner_id
+    constraints:
+      primaryKey:
+        orders_pk:
+          - tenant_id
+          - order_id
+      checks:
+        amount_nonnegative:
+          $check: amount >= 0
+    indexes:
+      orders_customer_idx:
+        - tenant_id
+        - customer_id
+    rowSecurity: enabled
+    policies:
+      my_orders:
+        command: select
+        mode: permissive
+        roles:
+          - principal: authenticated
+        $using: owner_id = auth.uid()
+views:
+  paid_orders:
+    properties:
+      tenant_id: bigint
+      order_id: bigint
+      amount: numeric(14,2)
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - amount
+    dependsOn:
+      - "#/tables/orders"
+    $query: SELECT tenant_id, order_id, amount FROM sales.orders WHERE status_code = 'paid'
+    security: invoker
+namespaces:
+  sales: {}
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/paid_orders"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM sales.paid_orders WHERE tenant_id = $1 ORDER BY order_id
+      parameters:
+        $1: bigint
+    result:
+      cardinality: many
+      decode: rows

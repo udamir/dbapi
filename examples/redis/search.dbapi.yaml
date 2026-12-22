@@ -1,23 +1,37 @@
 dbapi: 0.1.0
-info: {title: Shared search across invoices and orders, version: "1.0"}
-database: {type: redis, version: "7.2", name: "0"}
+info:
+  title: Shared search across invoices and orders
+  version: "1.0"
+database:
+  type: redis
+  version: "7.2"
+  name: "0"
+  language: redis
 keyPatterns:
   Orders:
-    address: {template: "order:{id}"}
-    parameters: {id: {type: bytes, required: true}}
+    address: order:{id}
+    parameters:
+      id:
+        type: bytes
+        required: true
     storageType: hash
-    shape: open
-    properties: {amount: {type: bytes}}
+    properties:
+      amount: bytes
+    additionalProperties: true
   Invoices:
-    address: {template: "invoice:{id}"}
-    parameters: {id: {type: bytes, required: true}}
+    address: invoice:{id}
+    parameters:
+      id:
+        type: bytes
+        required: true
     storageType: hash
-    shape: open
-    properties: {amount: {type: bytes}}
+    properties:
+      amount: bytes
+    additionalProperties: true
 extensions:
   searchIndexes:
-    Billing:
-      name: billing
-      dependsOn: ["#/keyPatterns/Orders", "#/keyPatterns/Invoices"]
-      language: redis
-      value: "FT.CREATE billing ON HASH PREFIX 2 order: invoice: SCHEMA amount NUMERIC"
+    billing:
+      dependsOn:
+        - "#/keyPatterns/Orders"
+        - "#/keyPatterns/Invoices"
+      $definition: "FT.CREATE billing ON HASH PREFIX 2 order: invoice: SCHEMA amount NUMERIC"

@@ -6,10 +6,14 @@ const prefix=k=>'#/materializedViews/'+escape(k)+'/properties/'
 function storage(entity,o,group){
  if(group==='views')return
  const mv=group==='materializedViews'
- const terms=s=>{
-   const list=s.split(/,\s*/)
-   assert(list.every(n=>/^\w+$/.test(n)),'Unsupported layout expression')
-   return list.map(n=>({field:(mv?prefix(o.name):'#/tables/'+escape(o.name)+'/properties/')+escape(n)}))
+ const terms=(kind,text)=>{
+   // ClickHouse reports a comma-separated SQL list, including any nested
+   // call arguments. A single expression switches the entire list to SQL.
+   const list=require('../lib/sql.mjs').parts(text,',')
+   assert(list.length && list.every(Boolean),'Expected nonempty '+kind)
+   if(!list.every(n=>/^[A-Za-z_]\w*$/.test(n)))return {['$'+kind]:list}
+   const root=mv?prefix(o.name):'#/tables/'+escape(o.name)+'/properties/'
+   return {[kind]:list.map(n=>({field:root+escape(n)}))}
  }
  let tail=o.engine_full||o.engine
  if(mv){
@@ -25,16 +29,25 @@ function storage(entity,o,group){
  if(settings)entity.extension=sql('SETTINGS '+settings)
  if(mv){
    const key=body.slice('SummingMergeTree ORDER BY '.length).replace(/^\((.*)\)$/,'$1')
-   entity.materialization={refresh:'onInsert',storage:{mode:'owned',layout:{orderBy:terms(key)},extension:sql('ENGINE = SummingMergeTree')}}
+   entity.materialization={refresh:'onInsert',storage:{mode:'owned',layout:terms('orderBy',key),extension:sql('ENGINE = SummingMergeTree')}}
    return
  }
  entity.storage={extension:sql('ENGINE = '+o.engine)}
- if(o.partition_key)entity.partitioning={method:'expression',expression:o.partition_key}
- if(o.sorting_key)entity.layout={orderBy:terms(o.sorting_key),...(o.primary_key?{primaryKey:terms(o.primary_key)}:{})}
+ if(o.partition_key)entity.partitioning={method:'expression',...terms('terms',o.partition_key)}
+ if(o.sorting_key)entity.layout={...terms('orderBy',o.sorting_key),...(o.primary_key?terms('primaryKey',o.primary_key):{})}
  const ttl=body.split(' TTL ')[1]
  if(ttl){
-   assert(/^\w+ \+ toIntervalDay\(\d+\)$/.test(ttl),'Unsupported TTL')
-   entity.lifecycle={expiry:{expression:ttl,action:'delete'}}
+   const rules=ttl.split(/,\s*/).map(text=>{
+     const match=/^(\w+ \+ toIntervalDay\(\d+\))(?: DELETE| TO VOLUME '([a-zA-Z0-9_]+)')?$/.exec(text)
+     assert(match,'Unsupported TTL '+text)
+     return match[2]?{expression:match[1],action:'move',destination:{kind:'volume',name:match[2]}}:
+       {expression:match[1],action:'delete'}
+   })
+   if(rules.length===1&&rules[0].action==='delete')entity.lifecycle={expiry:rules[0]}
+   else {
+     entity.lifecycle=Object.fromEntries(rules.map((rule,i)=>['rule'+(i+1),rule]))
+     entity.lifecycleOrder=Object.keys(entity.lifecycle).map(k=>'#/tables/'+escape(o.name)+'/lifecycle/'+k)
+   }
  }
 }
 function renderStorage(v,key,ident,expr){
@@ -45,6 +58,7 @@ function renderStorage(v,key,ident,expr){
  assert(s.extension?.language==='sql'&&s.extension.value==='ENGINE = SummingMergeTree','Unsupported view engine')
  const names=new Map(Object.entries(v.properties).map(([k,p])=>[prefix(key)+escape(k),p.name||k]))
  const order=s.layout.orderBy.map(t=>{
+   if(t.nativeTerm){only(t,['nativeTerm']);return expr(t.nativeTerm)}
    only(t,['field'])
    assert(names.has(t.field),'Expected a local materialized view property')
    return ident(names.get(t.field))

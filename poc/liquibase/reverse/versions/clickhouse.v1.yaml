@@ -1,84 +1,66 @@
 dbapi: 0.1.0
-info:
-  title: Sales catalog • clickhouse
-  version: 0.9.0
 database:
   type: clickhouse
-  version: 26.11.1.1
-  name: sales
   defaultNamespace: sales
+  version: 26.11.1.1
 tables:
   orders:
-    name: orders
-    shape: closed
     properties:
-      id:
-        type: UInt64
-      created:
-        type: DateTime('UTC')
-      customer_id:
-        type: UInt64
+      id: UInt64
+      created: DateTime('UTC')
+      customer_id: UInt64
       state:
         type: LowCardinality(String)
-        default:
-          expression: "'draft'"
-      total:
-        type: Decimal(12, 2)
+        default: draft
+      total: Decimal(12, 2)
       memo:
         nullable: true
         type: Nullable(String)
-      obsolete:
-        type: UInt8
-      tags:
-        type: Array(String)
+      obsolete: UInt8
+      tags: Array(String)
       tax:
         type: Decimal(12, 2)
         generation:
           kind: computed
           mode: stored
-          expression: total * 0.2
+          $compute: total * 0.2
     actions: []
-    extension:
-      language: sql
-      value: SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
     storage:
-      extension:
-        language: sql
-        value: ENGINE = MergeTree
+      $ext: ENGINE = MergeTree
     partitioning:
       method: expression
-      expression: toYYYYMM(created)
+      $terms:
+        - toYYYYMM(created)
     layout:
       orderBy:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
+        - customer_id
+        - id
       primaryKey:
-        - field: "#/tables/orders/properties/customer_id"
-        - field: "#/tables/orders/properties/id"
+        - customer_id
+        - id
     lifecycle:
       expiry:
-        expression: created + toIntervalDay(365)
         action: delete
-    keys:
-      sorting:
-        purpose: layout
-        fields:
-          - "#/tables/orders/properties/customer_id"
-          - "#/tables/orders/properties/id"
-        validation:
-          mode: none
-    constraints:
-      positive:
-        kind: check
-        expression: total >= 0
-        validation:
-          mode: native
+        $at: created + toIntervalDay(365)
+    propertyOrder:
+      - id
+      - created
+      - customer_id
+      - state
+      - total
+      - memo
+      - obsolete
+      - tags
+      - tax
     indexes:
       by_customer:
         method: minmax
         keys:
-          - expression: customer_id
-        extension:
-          language: sql
-          value: GRANULARITY 4
+          - customer_id
         purpose: skipping
+        $ext: GRANULARITY 4
+    $ext: SETTINGS index_granularity = 4096, auto_statistics_types = '', default_compression_codec = 'LZ4'
+    constraints:
+      checks:
+        positive:
+          $check: total >= 0

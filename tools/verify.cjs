@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),Y=require('yaml')
 const Ajv=require('ajv/dist/2020')
-const {resolve,escape,load,normalizeConstraints}=require('./references.cjs')
-const {flag,compact}=require('./flags.cjs')
+const {resolve,escape,load}=require('./references.cjs')
+const {compact}=require('./flags.cjs')
 function bind(x,ctx){
  if(typeof x==='string'&&(x.startsWith('#')||x.startsWith('/'))){
    assert(/^#\/runtime\/(operations\/[^/]+\/parameters|workflows\/[^/]+\/(inputs|variables|steps\/[^/]+\/outputs))(\/|$)/.test(x),'Expected a global runtime pointer: '+x)
@@ -35,9 +35,11 @@ function requestSchema(ctx,parameters,lookup=ref=>resolve(ctx,ref)){
   assert(parameters&&typeof parameters==='object'&&!Array.isArray(parameters))
   const required=[]
   const properties=Object.fromEntries(Object.entries(parameters).map(([name,p])=>{
-    assert(/^(?:[^#]+)?#\/components\/schemas\//.test(p.schema),'Expected global schema pointer')
-    if(flag(p,'required'))required.push(name)
-    return [name,lookup(p.schema)]
+    const param=typeof p==='string'?{schema:p}:p
+    assert(/^(?:[^#]+)?#\/components\/schemas\//.test(param.schema),'Expected global schema pointer')
+    assert(!['required','position','slot'].some(k=>Object.hasOwn(param,k)),'Unexpected binding key')
+    if(!param.optional&&!Object.hasOwn(param,'default'))required.push(name)
+    return [name,lookup(param.schema)]
   }))
   return {type:'object',additionalProperties:false,required,properties}
 }
@@ -46,11 +48,11 @@ function sqlArgs(c,values){
   const entries=Object.entries(c.parameters)
   const positions=new Set()
   const args=[]
-  for(const [name,{slot,position}] of entries){
-    assert(slot&&c.statement.includes(slot),'Unknown driver slot')
-    const index=slot==='?'?(position??(entries.length===1?1:0))-1:
-      /^\$[1-9][0-9]*$/.test(slot)||/^:[1-9][0-9]*$/.test(slot)?Number(slot.slice(1))-1:
-      entries.map(([,p])=>c.statement.indexOf(p.slot)).sort((a,b)=>a-b).indexOf(c.statement.indexOf(slot))
+  for(const [name] of entries){
+    const anonymous=/^[1-9]\d*$/.test(name)
+    assert(anonymous?Number(name)<=c.statement.split('?').length-1:c.statement.includes(name),'Unknown driver slot')
+    const index=anonymous?Number(name)-1:/^[$:][1-9]\d*$/.test(name)?Number(name.slice(1))-1:
+      entries.map(([key])=>c.statement.indexOf(key)).sort((a,b)=>a-b).indexOf(c.statement.indexOf(name))
     assert(Number.isInteger(index)&&index>=0&&index<entries.length&&!positions.has(index),'Invalid SQL position')
     positions.add(index)
     args[index]=values[name]
@@ -60,23 +62,26 @@ function sqlArgs(c,values){
 assert.throws(()=>requestSchema(example,{x:{schema:'order_id',required:true}}),/global schema/)
 const ctxForFlags={components:{schemas:{Name:{type:'string'}}}}
 const param={schema:'#/components/schemas/Name'}
-const optional=requestSchema(ctxForFlags,{name:param})
-assert.deepEqual(optional,requestSchema(ctxForFlags,{name:{...param,required:false}}))
-assert(new Ajv().compile(optional)({}))
-assert(!new Ajv().compile(optional)({name:null}))
-assert.throws(()=>requestSchema(ctxForFlags,{name:{...param,required:'false'}}),/boolean required/)
-assert.throws(()=>requestSchema(ctxForFlags,{name:{...param,required:null}}),/boolean required/)
+const required=requestSchema(ctxForFlags,{name:param.schema})
+assert.deepEqual(required,requestSchema(ctxForFlags,{name:param}))
+assert(!new Ajv().compile(required)({}))
+for(const options of [{optional:true},{default:''}]){
+ const optional=requestSchema(ctxForFlags,{name:{...param,...options}})
+ assert(new Ajv().compile(optional)({}))
+ assert(!new Ajv().compile(optional)({name:null}))
+}
+for(const key of ['required','slot','position'])assert.throws(()=>requestSchema(ctxForFlags,{name:{...param,[key]:false}}),/Unexpected binding key/)
 const flagsFixture={
- tables:{T:{properties:{label:{nullable:false,required:false,default:{literal:false}}},
-   keys:{Primary:{unique:false}},options:{nativeSwitch:false}}},
+ tables:{T:{properties:{label:{nullable:false,required:false,default:false}},
+   indexes:{Primary:{keys:['label'],unique:false}},$ext:{nativeSwitch:false}}},
  components:{schemas:{Closed:{type:'object',additionalProperties:false}}},
- operations:{save:{command:{body:{flag:false},parameters:{label:{required:false}}}}}
+ operations:{save:{command:{body:{flag:false},parameters:{label:{type:'text',optional:false}}}}}
 }
 const clean=compact(flagsFixture)
-assert.deepEqual(clean.tables.T.properties.label,{default:{literal:false}})
-assert.deepEqual(clean.tables.T.keys.Primary,{})
-assert.deepEqual(clean.operations.save.command.parameters.label,{})
-assert.equal(clean.tables.T.options.nativeSwitch,false)
+assert.deepEqual(clean.tables.T.properties.label,{default:false})
+assert.deepEqual(clean.tables.T.indexes.Primary,{keys:['label']})
+assert.deepEqual(clean.operations.save.command.parameters.label,{type:'text'})
+assert.equal(clean.tables.T.$ext.nativeSwitch,false)
 assert.equal(clean.components.schemas.Closed.additionalProperties,false)
 assert.equal(clean.operations.save.command.body.flag,false)
 assert.deepEqual(compact(clean),clean)
@@ -93,7 +98,7 @@ function checkSchema(d,lookup){
  function links(value){
    if(typeof value==='string' && value.startsWith('#/'))lookup(value)
    else if(value && typeof value==='object'){
-     for(const [k,v] of Object.entries(value))if(!['extension','options','literal','extensions'].includes(k))links(v)
+     for(const [k,v] of Object.entries(value))if(!/^\$/.test(k)&&!['default','extensions'].includes(k))links(v)
    }
  }
  for(const [group,entities] of Object.entries(d)){
@@ -105,15 +110,17 @@ function checkSchema(d,lookup){
    }
    if(!['tables','materializedViews'].includes(group))continue
    for(const [key,e] of Object.entries(entities)){
-     const fields=Object.keys(e.properties).map(n=>'#/'+group+'/'+escape(key)+'/properties/'+escape(n))
+     const fields=Object.keys(e.properties)
      assert.deepEqual([...e.propertyOrder].sort(),fields.sort())
      assert(!e.options?.orderBy && !e.options?.rowSecurity)
-     for(const c of Object.values(e.constraints||{})){
-       if(c.kind==='primaryKey')for(const p of c.fields)assert(!lookup(p).nullable)
-     }
-     for(const c of require('./foreign-keys.mjs').foreignKeys(e,'#/'+group+'/'+escape(key))){
-       const parent=lookup(c.target)
-       for(const ref of c.targets)assert(Object.values(parent.properties).includes(lookup(ref)))
+     const primary=e.constraints?.primaryKey??{}
+     for(const pk of Array.isArray(primary)?[primary]:Object.values(primary))
+       for(const p of pk.fields??pk)assert.equal(!!e.properties[p].nullable,false)
+     for(const p of Object.values(e.properties)){
+       for(const fk of Object.values(p.foreignKeys??{})){
+         const target=typeof fk==='string'?fk:fk.references
+         if(typeof target==='string')assert(target.includes('#/')?lookup(target):e.properties[target])
+       }
      }
    }
  }
@@ -121,6 +128,17 @@ function checkSchema(d,lookup){
 async function main(){
  const root=path.join(__dirname,'../examples')
  const spec=fs.readFileSync(path.join(root,'../SPEC.md'),'utf8')
+ const {expand,compact:short}=require('./compact.mjs')
+ const profiles=fs.readdirSync(root,{recursive:true}).filter(f=>f.endsWith('schema.dbapi.yaml'))
+ assert.equal(profiles.length,require('../analytics/inventory.json').databases.length)
+ for(const file of profiles){
+   const raw=Y.parse(fs.readFileSync(path.join(root,file),'utf8'))
+   const expanded=expand(raw)
+   assert.deepEqual(expand(expanded),expanded,file)
+   assert.deepEqual(short(expanded),raw,file)
+   assert.deepEqual(load(path.join(root,file)).document,expanded,file)
+ }
+ console.log(profiles.length+' compact profile round trips passed')
  for(const id of ['postgresql','clickhouse']){
    const file=path.join(root,id,'schema.dbapi.yaml')
    assert(spec.includes(fs.readFileSync(file,'utf8')))
@@ -128,16 +146,16 @@ async function main(){
    checkSchema(document,lookup)
    assert.equal(document.database.type,id)
    if(id==='postgresql'){
-     assert.equal(lookup('#/tables/Orders/properties/id/generation/cache'),50)
-     assert.equal(lookup('#/tables/Orders/properties/customer_id/foreignKeys/customer_fk').references,'#/tables/Customers/properties/id')
-     assert.equal(lookup(lookup('#/tables/Orders/indexes/recent_paid/include/0')).type,'numeric(12,2)')
+     assert.equal(lookup('#/tables/orders/properties/id/generation/cache'),50)
+     assert.equal(lookup('#/tables/orders/properties/customer_id/foreignKeys/customer_fk').references,'#/tables/customers/properties/id')
+     assert.equal(document.tables.orders.properties[lookup('#/tables/orders/indexes/recent_paid/include/0')].type,'numeric(12,2)')
    }else{
-     assert.deepEqual(document.tables.Events.lifecycleOrder.map(p=>lookup(p).action),['move','delete'])
-     assert.equal(document.materializedViews.Totals.materialization.refresh,'onInsert')
+     assert.deepEqual(document.tables.events.lifecycleOrder.map(p=>document.tables.events.lifecycle[p].action),['move','delete'])
+     assert.equal(document.materializedViews.totals.materialization.refresh,'onInsert')
    }
  }
  console.log('PostgreSQL and ClickHouse schema checks passed')
- const names=fs.readdirSync(root,{withFileTypes:true}).filter(e=>e.isDirectory()&&e.name!=='split'&&!e.name.startsWith('.')).map(e=>e.name).sort()
+ const names=fs.readdirSync(root,{withFileTypes:true}).filter(e=>e.isDirectory()&&fs.existsSync(path.join(root,e.name,'orders.dbapi.yaml'))&&!e.name.startsWith('.')).map(e=>e.name).sort()
  assert.equal(names.length,13)
  for(const [id,useSplit] of [...names.map(n=>[n,false]),['sqlite',true]]){
   const read=f=>fs.readFileSync(path.join(root,id,f),'utf8')
@@ -146,13 +164,12 @@ async function main(){
   const w=Y.parse(read('workflow.yaml'))
   const {document:d,lookup}=load(useSplit?path.join(__dirname,'../examples/split/dbapi.yaml'):path.join(root,id,w.source))
   if(useSplit){
-    const original=normalizeConstraints(Y.parse(raw))
+    const original=require('./compact.mjs').expand(Y.parse(raw))
     const expanded=structuredClone(d)
     for(const [name,op] of Object.entries(expanded.operations)){
-      const param=op.command.parameters.order_id
-      const old=original.operations[name].command.parameters.order_id
-      assert.deepEqual(lookup(param.schema),resolve(original,old.schema))
-      param.schema=old.schema
+      const old=original.operations[name].command.parameters['1']
+      assert.deepEqual(lookup(op.command.parameters['1']),resolve(original,old))
+      op.command.parameters['1']=old
     }
     assert.deepEqual(expanded,original)
     assert.throws(()=>lookup('./shared.yaml#/missing'),/Unresolved/)
@@ -165,36 +182,35 @@ async function main(){
   const entity=lookup(d.operations.saveOrder.writes[0])
   if(d.tables){
     const ddl=read('setup.sql')
-    const ordered=entity.propertyOrder.map(p=>p.split('/').pop())
+    const ordered=entity.propertyOrder
     const actual=[...ddl.matchAll(/^  (\w+)\s+/gm)].map(m=>m[1]).filter(k=>k!=='CONSTRAINT'&&k!=='PRIMARY')
-    assert.deepEqual(ordered,actual)
+    assert.deepEqual(ordered,id==='oracle'?actual.map(k=>k.toUpperCase()):actual)
     if(id==='clickhouse'){
-      assert.equal(entity.layout.orderBy[0].field,entity.keys.ById.fields[0])
-      assert(!entity.keys.ById.unique)
-    }else assert.equal(lookup(entity.keys.ById.validation.via[0]),entity.constraints.Primary)
+      assert.equal(entity.layout.orderBy[0].field,'order_id')
+      assert.equal(entity.layout.primaryKey[0].field,'order_id')
+      assert(!entity.constraints.primaryKey)
+    }else if(id==='bigquery')assert(entity.properties.order_id.primaryKey)
+    else assert.deepEqual(Object.values(entity.constraints.primaryKey),[[id==='oracle'?'ORDER_ID':'order_id']])
     if(id==='supabase')assert.equal(entity.rowSecurity.mode,'enabled')
-    if(id==='bigquery')assert.equal(entity.constraints.Primary.validation.enforcement,'disabled')
   }else{
     const setup=Y.parse(read('setup.yaml'))
     if(id==='mongodb'){
-      assert.deepEqual(entity.constraints.Validator.extension.value,setup.commands[0].validator)
-      assert.equal(lookup(entity.keys.ById.validation.via[0]),entity.indexes.ById)
+      assert.deepEqual(entity.$ext.validator,setup.commands[0].validator)
+      assert(entity.indexes.by_id.unique)
     }
     if(id==='dynamodb'){
-      assert.deepEqual(entity.extension.value,setup)
+      assert.deepEqual({action:"CreateTable",TableName:entity.name??d.operations.saveOrder.writes[0].split('/').at(-1),...entity.$ext},setup)
       assert.deepEqual(Object.keys(entity.properties).filter(k=>entity.properties[k].type),setup.AttributeDefinitions.map(d=>d.AttributeName))
-      assert.equal(lookup(entity.partitioning.terms[0].field),entity.properties.order_id)
+      assert.equal(entity.properties[entity.partitioning.terms[0].field],entity.properties.order_id)
     }
-    if(id==='elasticsearch')assert.deepEqual(entity.extension.value,setup.body)
+    if(id==='elasticsearch')assert.deepEqual({...entity.$ext.mappings,properties:Object.fromEntries(Object.entries(entity.properties).map(([k,{type}])=>[k,{type}]))},setup.body.mappings)
     if(id==='redis')assert(entity.parameters.order_id.required)
   }
   for(const p of Object.values(entity.properties))if(p.document){
     lookup(p.document.schema)
     for(const k of p.document.validation.via)lookup(k)
   }
-  for(const k of [...Object.values(entity.keys),...Object.values(entity.constraints||{})])
-    for(const p of [...k.fields||[],...k.partition||[]])lookup(p)
-  for(const ix of Object.values(entity.indexes||{}))for(const k of ix.keys)lookup(k.field)
+  for(const ix of Object.values(entity.indexes||{}))for(const k of ix.keys??[])assert(entity.properties[k.field??k])
   const ajv=new Ajv({strict:true})
   const calls=[]
   for(const step of w.steps){

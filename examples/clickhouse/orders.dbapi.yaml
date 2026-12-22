@@ -7,52 +7,35 @@ database:
   version: "25.3"
   name: sales
   defaultNamespace: sales
+  language: sql
 tables:
-  Orders:
-    name: orders
+  orders:
     properties:
       order_id:
         type: String
-        default:
-          literal: ""
+        default: ""
       buyer:
         type: String
-        default:
-          literal: ""
+        default: ""
       state:
         type: String
-        default:
-          literal: ""
-        constraints:
-          State:
-            name: orders_state
-            kind: check
-            expression: state IN ('new','paid')
-            validation:
-              mode: native
-              enforcement: newWritesOnly
-    keys:
-      ById:
-        purpose: layout
-        fields:
-          - "#/tables/Orders/properties/order_id"
-        validation:
-          mode: none
+        default: ""
     id: sales.orders
     actions: []
-    shape: closed
     propertyOrder:
-      - "#/tables/Orders/properties/order_id"
-      - "#/tables/Orders/properties/buyer"
-      - "#/tables/Orders/properties/state"
+      - order_id
+      - buyer
+      - state
     layout:
       orderBy:
-        - field: "#/tables/Orders/properties/order_id"
+        - order_id
       primaryKey:
-        - field: "#/tables/Orders/properties/order_id"
-    extension:
-      language: sql
-      value: ENGINE = MergeTree
+        - order_id
+    $ext: ENGINE = MergeTree
+    constraints:
+      checks:
+        orders_state:
+          $check: state IN ('new','paid')
 components:
   schemas:
     Order:
@@ -81,41 +64,27 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: INSERT INTO sales.orders (order_id, buyer, state) VALUES ({order_id:String}, {buyer:String},
         {state:String})
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: "{order_id:String}"
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-          slot: "{buyer:String}"
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
-          slot: "{state:String}"
+        "{order_id:String}": "#/components/schemas/Order/properties/order_id"
+        "{buyer:String}": "#/components/schemas/Order/properties/buyer"
+        "{state:String}": "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: SELECT order_id, buyer, state FROM sales.orders WHERE order_id = {order_id:String}
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: "{order_id:String}"
+        "{order_id:String}": "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: many
       schema: "#/components/schemas/Order"

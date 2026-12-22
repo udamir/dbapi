@@ -1,9 +1,9 @@
 // Compose two ordinary DBAPI documents. Only explicitly reviewed contract data can fill gaps.
 const assert=require('node:assert/strict')
 const {isDeepStrictEqual:same}=require('node:util')
-const {load,resolve,escape,normalizeConstraints}=require('./references.cjs')
+const {load,resolve,escape}=require('./references.cjs')
 const {compact}=require('./flags.cjs')
-const {inspect}=require('./native.cjs')
+const {expand,compact:short}=require('./compact.mjs')
 const own=(o,k)=>Object.hasOwn(o,k)
 const entities=['tables','collections','keyPatterns','foreignTables','views','materializedViews','nodeTypes','edgeTypes','types','domains','enums','functions','aggregates','procedures']
 const E=Object.entries
@@ -29,7 +29,15 @@ function checkSQL(doc,op,at,lookup){
   for(const x of Object.values(v))visit(x)
  }
  visit(stmts[0])
- assert.deepEqual(refs,new Set(Object.values(op.command.parameters||{}).map(x=>x.slot)),at+' SQL parameters differ')
+ assert.deepEqual(refs,new Set(Object.keys(op.command.parameters||{})),at+' SQL parameters differ')
+}
+function parameter(value){
+ const p=typeof value==='string'?(/^#|^[^#]+#\//.test(value)?{schema:value}:{type:value}):value
+ assert(p&&typeof p==='object'&&Object.keys(p).every(k=>['type','schema','optional','nullable','default'].includes(k))&&own(p,'type')!==own(p,'schema'),'Expected type or schema binding')
+ for(const k of ['optional','nullable'])if(own(p,k))assert(typeof p[k]==='boolean','Expected boolean '+k)
+ const declaration=p.schema??p.type
+ assert(typeof declaration==='string'&&declaration.trim(),'Expected type or schema')
+ return p
 }
 function pointers(doc,lookup){
  const seen=new Set()
@@ -44,23 +52,33 @@ function pointers(doc,lookup){
   const at='#/operations/'+escape(key)
   for(const p of [...op.reads||[],...op.writes||[]])link(p,at)
   if(op.result?.schema)link(op.result.schema,at)
-  const slots=new Set()
-  for(const [name,p] of E(op.command?.parameters||{})){
-   link(p.schema,at+'/command/parameters/'+escape(name))
-   if(p.slot!==undefined){
-    const slot=p.slot==='?'?'?'+(p.position??1):p.slot
-    if(p.position!==undefined)assert(Number.isInteger(p.position)&&p.position>=1&&p.position<=Object.keys(op.command.parameters).length,at+' invalid position')
-    assert(!slots.has(slot),at+' duplicate parameter slot')
-    slots.add(slot)
-    if(op.command.statement)assert(op.command.statement.includes(p.slot),at+' missing parameter slot')
+  for(const [name,value] of E(op.command?.parameters||{})){
+   const p=parameter(value),path=at+'/command/parameters/'+escape(name)
+   if(p.type&&/^[^#]*#\//.test(p.type))link(p.type,path)
+   if(own(p,'default')&&p.default===null)assert(p.nullable,path+' null default requires nullable')
+   if(p.schema) {
+    if(p.schema.includes('#/'))link(p.schema,path)
+    else assert(lookup(p.schema)!==undefined,path+' unresolved schema')
    }
+   if(op.command.statement){
+    assert(!p.optional||own(p,'default'),path+' cannot omit a placeholder')
+    assert(/^\d+$/.test(name)?Number(name)>0&&Number(name)<=op.command.statement.split('?').length-1:op.command.statement.includes(name),path+' missing parameter slot')
+   }
+  }
+  // Anonymous slots use a dense, one-based sequence. Skip quoted literals,
+  // quoted identifiers and comments in the supported positional dialects.
+  if(['sqlite','mysql','mariadb','duckdb','db2','access','h2','snowflake','redshift','cassandra'].includes(doc.database.type)&&op.command?.statement){
+   const code=op.command.statement.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|--[^\n]*|\/\*[\s\S]*?\*\//g,' ')
+   const count=code.match(/\?(?![0-9])/g)?.length||0
+   const names=Object.keys(op.command.parameters||{})
+   if(count&&names.every(k=>/^\d+$/.test(k)))assert(count===names.length&&names.every((k,i)=>k===String(i+1)),at+' positional parameters differ')
   }
   function visit(o){
    if(typeof o==='string'&&o.startsWith('#/runtime/')){
     const prefix='#/runtime/operations/'+escape(key)+'/parameters/'
     assert(o.startsWith(prefix),at+' foreign runtime binding')
     link(at+'/command/parameters/'+o.slice(prefix.length),at)
-   }else if(o&&typeof o==='object')for(const [k,v] of E(o))if(!['literal','extension','parameters'].includes(k))visit(v)
+   }else if(o&&typeof o==='object')for(const [k,v] of E(o))if(!['literal','$ext'].includes(k)&&!(o===op.command&&k==='parameters'))visit(v)
   }
   visit(op.command)
   if(['postgresql','supabase'].includes(doc.database.type)&&op.command?.language==='sql'&&op.command.statement)
@@ -70,14 +88,14 @@ function pointers(doc,lookup){
   for(const p of node.dependsOn||[])link(p,at)
   if(typeof node.document?.schema==='string')link(node.document.schema,at)
   for(const v of [node.validation,node.document?.validation])for(const p of v?.via||[])link(p,at)
-  for(const g of ['properties','constraints','keys','indexes'])for(const [k,item] of E(node[g]||{}))check(item,at+'/'+g+'/'+escape(k))
+  for(const g of ['properties','foreignKeys','indexes'])for(const [k,item] of E(node[g]||{}))check(item,at+'/'+g+'/'+escape(k))
  }
  for(const g of entities)for(const [k,e] of E(doc[g]||{}))check(e,'#/'+g+'/'+escape(k))
  return seen.size
 }
 function compose(inventory,approved,external,supplied=[]){
  assert(inventory.dbapi==='0.1.0'&&approved.dbapi===inventory.dbapi,'Expected two DBAPI 0.1.0 documents')
- const live=compact(normalizeConstraints(inventory)),a=compact(normalizeConstraints(approved))
+ const live=compact(expand(inventory)),a=compact(expand(approved))
  const restored=[],blocked=[],verify=[]
  assert(Array.isArray(supplied)&&new Set(supplied).size===supplied.length,'Duplicate supplied path')
  const restore=(o,k,v,path)=>{Object.defineProperty(o,k,{value:structuredClone(v),enumerable:true,writable:true,configurable:true});restored.push(path+'/'+escape(k))}
@@ -105,13 +123,13 @@ function compose(inventory,approved,external,supplied=[]){
     const {via,...settings}=r.document.validation
     if(Object.keys(l.document.validation).length&&!same(l.document.validation,settings))blocked.push(path+'/document/validation')
     else{
-     for(const ref of via)assert(/^#\/[^/]+\/[^/]+\/constraints\/[^/]+$/.test(ref)&&same(resolve(live,ref),resolve(a,ref)),path+' missing equivalent enforcer')
+     for(const ref of via)assert(/^#\/[^/]+\/[^/]+\/constraints\/checks\/[^/]+$/.test(ref)&&same(resolve(live,ref),resolve(a,ref)),path+' missing equivalent enforcer')
      restore(l.document,'validation',r.document.validation,path+'/document')
      verify.push(path+'/document/validation/via')
     }
    }
   }
-  for(const group of ['properties','constraints','indexes','keys','values']){
+  for(const group of ['properties','indexes','foreignKeys']){
    for(const [name,item] of E(r[group]||{})){
     const p=path+'/'+group+'/'+escape(name)
     if(!own(l[group]||{},name)){blocked.push(p);continue}
@@ -130,15 +148,14 @@ function compose(inventory,approved,external,supplied=[]){
   assert(keys.every(k=>k&&!['__proto__','constructor','prototype'].includes(k)),'Unsupported key')
   const [g,k,h]=keys,owner=live[g]?.[k]
   const pattern=g==='keyPatterns'&&(keys.length===2||keys.length===3&&['address','parameters','storageType','validation','lifecycle','properties'].includes(h)&&owner)
-  const opened=['tables','collections'].includes(g)&&owner?.shape==='open'&&h==='properties'&&keys.length===4
-  const body=['aggregates','functions'].includes(g)&&keys.length===3&&owner&&['body','extension'].includes(h)
-  const policy=keys.length===4&&h==='constraints'&&owner&&value.kind==='native'&&value.validation?.mode==='external'&&value.validation.scope==='operation'&&Object.keys(value).every(k=>['kind','validation'].includes(k))
+  const opened=['tables','collections'].includes(g)&&owner?.additionalProperties===true&&h==='properties'&&keys.length===4
+  const body=['aggregates','functions'].includes(g)&&keys.length===3&&owner&&['$body','$ext'].includes(h)
   const sparse=g==='tables'&&h==='properties'&&keys.length===5&&keys[4]==='nullable'&&value===true&&
    ['cassandra','hbase','influxdb3'].includes(live.database.type)&&
    owner?.properties?.[keys[3]]&&!own(inventory.tables[k].properties[keys[3]],'nullable')&&
    Object.values(a.operations||{}).some(op=>op.writes?.includes('#/tables/'+escape(k))&&['cql','hbase-java','line-protocol'].includes(op.command?.language))
   const resource=g==='extensions'&&keys.length===3&&!['channels','largeObjects'].includes(k)
-  assert(pattern||opened||body||resource||policy||sparse,'Cannot supply physical fact '+ref)
+  assert(pattern||opened||body||resource||sparse,'Cannot supply physical fact '+ref)
   let parent=live
   for(const key of keys.slice(0,-1)){
    if(!own(parent,key))Object.defineProperty(parent,key,{value:{},writable:true,configurable:true,enumerable:true})
@@ -166,11 +183,11 @@ function compose(inventory,approved,external,supplied=[]){
   if(!same(live[k],a[k]))blocked.push('#/'+escape(k))
  assert(!blocked.length,'Review required at '+[...new Set(blocked)].join(', '))
  const lookup=p=>p.startsWith('#')?resolve(live,p):external?external(p):resolve(live,p)
- inspect(live,{lookup})
+ require('./validation.cjs').bindings(live,lookup)
  const references=pointers(live,lookup)
  return {document:live,restored,references,verify}
 }
-module.exports={compose,pointers}
+module.exports={compose,pointers,parameter}
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path')
  const [input,review,out,...supplied]=process.argv.slice(2)
@@ -182,6 +199,6 @@ if(require.main===module){
   return !!v&&typeof v==='object'&&Object.values(v).some(externalRef)
  }
  if(externalRef(result.document))assert([input,review].every(f=>path.dirname(path.resolve(f))===path.dirname(path.resolve(out))),'Keep relative references beside both source documents')
- fs.writeFileSync(out,require('yaml').stringify(result.document),{flag:'wx'})
+ fs.writeFileSync(out,require('yaml').stringify(short(result.document)),{flag:'wx'})
  console.log('Restored',result.restored,'References checked',result.references,'Review evidence',result.verify)
 }

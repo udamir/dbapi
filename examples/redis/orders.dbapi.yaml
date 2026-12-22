@@ -7,11 +7,11 @@ database:
   version: "7.2"
   name: "0"
   defaultNamespace: "0"
+  language: redis
 keyPatterns:
   Orders:
     id: sales.orders
     actions: []
-    shape: open
     properties:
       buyer:
         type: bytes
@@ -21,8 +21,7 @@ keyPatterns:
         type: bytes
         serialization:
           encoding: utf8
-    address:
-      template: orders:{order_id}
+    address: orders:{order_id}
     parameters:
       order_id:
         type: bytes
@@ -30,15 +29,8 @@ keyPatterns:
         serialization:
           encoding: utf8
     storageType: hash
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/keyPatterns/Orders/parameters/order_id"
-        unique: true
-        validation:
-          mode: native
     description: Application-defined UTF-8 hash fields. Redis stores bytes and permits missing fields.
+    additionalProperties: true
 components:
   schemas:
     Order:
@@ -80,21 +72,13 @@ operations:
         - state
         - "#/runtime/operations/saveOrder/parameters/state"
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
+        buyer: "#/components/schemas/Order/properties/buyer"
+        state: "#/components/schemas/Order/properties/state"
     effect:
       mode: merge
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
       - "#/keyPatterns/Orders"
@@ -108,9 +92,7 @@ operations:
         - buyer
         - state
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"

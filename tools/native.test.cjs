@@ -3,8 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const {inspect}=require('./native.cjs')
 const {load,resolve}=require('./references.cjs')
 const {compact}=require('./flags.cjs')
-const json=value=>({language:'json',value})
-const doc={dbapi:'0.1.0',tables:{T:{properties:{extensions:{type:'text',extension:json(false)}}}},extensions:{
+const json=expression=>({$definition:{language:'json',expression}})
+const doc={dbapi:'0.1.0',tables:{T:{properties:{extensions:{type:'text',$ext:json(false).$definition}}}},extensions:{
  securityLabels:{'A/B':{...json(null),target:'#/tables/T/properties/extensions'}},
  synonyms:{A:{...json(''),dependsOn:['#/tables/T']}},
  'module.kinds':{A:json({include:'x',nullable:false,options:{},ref:'#/unresolved'})}
@@ -15,18 +15,25 @@ const linked=structuredClone(doc)
 linked.tables.T.properties.extensions.foreignKeys={'fk/link':{references:'#/tables/T/properties/extensions'}}
 linked.extensions.synonyms.A.target='#/tables/T/properties/extensions/foreignKeys/fk~1link'
 inspect(linked,{lookup:p=>resolve(linked,p)})
-assert.equal(resolve(doc,'#/extensions/securityLabels/A~1B/value'),null)
-const sql={language:'sql',value:'CODEC(Delta, ZSTD)\nTTL created_at + INTERVAL 30 DAY'}
-const check=x=>inspect({dbapi:'0.1.0',tables:{T:x}})
-check({extension:sql})
+assert.equal(resolve(doc,'#/extensions/securityLabels/A~1B/$definition/expression'),null)
+const sql={language:'sql',expression:'CODEC(Delta, ZSTD)\nTTL created_at + INTERVAL 30 DAY'}
+const check=x=>inspect({dbapi:'0.1.0',database:{type:'postgresql'},tables:{T:x}})
+check({$ext:sql})
 for(const value of ['CREATE MATERIALIZED VIEW x AS SELECT 1','/* source */ CREATE INDEX i ON t(x)','-- comment\nALTER TABLE t ADD COLUMN x int']){
- assert.throws(()=>check({indexes:{I:{extension:{language:'sql',value}}}}),/vendor clauses/)
+ assert.throws(()=>check({indexes:{I:{$ext:{language:'sql',expression:value}}}}),/vendor clauses/)
 }
-inspect({dbapi:'0.1.0',extensions:{synonyms:{S:{language:'sql',value:'CREATE SYNONYM s FOR t'}}}})
-check({extension:{language:'bson+base64',value:'AA=='}})
-for(const native of [{},{language:'sql'},null,{...sql,mode:'fragment'},{...sql,text:'x'},{language:'bson+base64',value:'!'},[sql],{Definition:sql}])
- assert.throws(()=>check({extension:native}))
+inspect({dbapi:'0.1.0',extensions:{synonyms:{S:{$definition:{language:'sql',expression:'CREATE SYNONYM s FOR t'}}}}})
+check({$ext:{language:'bson+base64',expression:'AA=='}})
+for(const native of [{},{language:'sql'},null,{...sql,mode:'fragment'},{...sql,text:'x'},{language:'bson+base64',expression:'!'},[sql],{Definition:sql}])
+ assert.throws(()=>check({$ext:native}))
 assert.throws(()=>check({native:sql}))
+assert.throws(()=>check({extension:sql}))
+assert.throws(()=>check({shape:'closed'}))
+assert.throws(()=>check({$expr:'unknown'}))
+assert.throws(()=>check({indexes:{ix:{keys:['id'],$keys:['id']}}}))
+assert.throws(()=>check({indexes:{ix:{$keys:['id',{}]}}}))
+check({indexes:{ix:{$keys:['id','lower(name) DESC']}}})
+check({properties:{$expr:{type:'text'},$keys:{type:'int'},shape:{type:'int'},extension:{type:'int'}}})
 assert.throws(()=>check({properties:{A:{extensions:{rules:{A:sql}}}}}))
 assert.throws(()=>inspect({...doc,extension:sql}))
 assert.throws(()=>inspect({...doc,extensions:{securityLabels:{A:sql}}}))
@@ -44,12 +51,12 @@ try{
  write('main.json',{dbapi:'0.1.0',extensions:{custom:{A:{include:'parts/outer.json'}}}})
  const file=path.join(dir,'main.json')
  const {lookup}=load(file)
- assert.equal(lookup('#/extensions/custom/A/value/include'),'not-a-file')
+ assert.equal(lookup('#/extensions/custom/A/$definition/expression/include'),'not-a-file')
  write('external.json',doc)
- assert.equal(lookup('./external.json#/extensions/module.kinds/A/value/ref'),'#/unresolved')
- write('label.json',{dbapi:'0.1.0',extensions:{securityLabels:{Label:{...sql,target:'./external.json#/tables/T'}}}})
+ assert.equal(lookup('./external.json#/extensions/module.kinds/A/$definition/expression/ref'),'#/unresolved')
+ write('label.json',{dbapi:'0.1.0',extensions:{securityLabels:{Label:{$definition:sql,target:'./external.json#/tables/T'}}}})
  load(path.join(dir,'label.json'))
- write('bad.json',{dbapi:'0.1.0',extensions:{securityLabels:{Label:{...sql,target:'#/tables/Missing'}}}})
+ write('bad.json',{dbapi:'0.1.0',extensions:{securityLabels:{Label:{$definition:sql,target:'#/tables/Missing'}}}})
  assert.throws(()=>load(path.join(dir,'bad.json')))
  write('parts/basic.json',{include:'outer.json'})
  assert.throws(()=>load(file),/Circular/)

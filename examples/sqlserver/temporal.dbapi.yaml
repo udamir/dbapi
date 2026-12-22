@@ -1,29 +1,43 @@
 dbapi: 0.1.0
-info: {title: Versioned orders, version: "1.0"}
-database: {type: sqlserver, version: "16", name: trading, defaultNamespace: dbo}
+info:
+  title: Versioned orders
+  version: "1.0"
+database:
+  type: sqlserver
+  version: "16"
+  name: trading
+  defaultNamespace: dbo
+  language: sql
 tables:
-  Orders:
-    name: orders
+  orders:
     properties:
-      id:
-        type: bigint
-        constraints:
-          orders_pk: {kind: primaryKey, validation: {mode: native}}
+      id: bigint
       valid_from:
         type: datetime2
-        extension: {language: sql, value: GENERATED ALWAYS AS ROW START}
+        $ext: GENERATED ALWAYS AS ROW START
       valid_to:
         type: datetime2
-        extension: {language: sql, value: GENERATED ALWAYS AS ROW END}
-    propertyOrder: ["#/tables/Orders/properties/id", "#/tables/Orders/properties/valid_from", "#/tables/Orders/properties/valid_to"]
+        $ext: GENERATED ALWAYS AS ROW END
+    propertyOrder:
+      - id
+      - valid_from
+      - valid_to
     temporal:
       mode: systemVersioned
-      period: ["#/tables/Orders/properties/valid_from", "#/tables/Orders/properties/valid_to"]
-      history: "#/tables/History"
-  History:
-    name: orders_history
+      period:
+        - valid_from
+        - valid_to
+      history: "#/tables/orders_history"
+    constraints:
+      primaryKey:
+        orders_pk:
+          - id
+  orders_history:
     properties:
-      id: {type: bigint}
-      valid_from: {type: datetime2}
-      valid_to: {type: datetime2}
-    propertyOrder: ["#/tables/History/properties/id", "#/tables/History/properties/valid_from", "#/tables/History/properties/valid_to"]
+      id: bigint
+      valid_from: datetime2
+      valid_to: datetime2
+    propertyOrder:
+      - id
+      - valid_from
+      - valid_to

@@ -1,0 +1,77 @@
+dbapi: 0.1.0
+info:
+  title: Redis / loadCart, refreshCart
+  version: 1.0.0
+  description: An approved cart key template with UTF-8 fields and explicit refresh of a 30-minute expiry.
+database:
+  type: redis
+  language: resp
+  name: "0"
+keyPatterns:
+  Cart:
+    address: cart:{buyer}
+    parameters:
+      buyer:
+        type: bytes
+        required: true
+        serialization:
+          encoding: utf8
+    storageType: hash
+    additionalProperties: true
+    properties:
+      currency:
+        type: bytes
+        serialization:
+          encoding: utf8
+      item_count:
+        type: bytes
+        serialization:
+          format: integer-string
+    lifecycle:
+      IdleTimeout:
+        action: expire
+        duration:
+          value: 1800
+          unit: seconds
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  loadCart:
+    reads:
+      - "#/keyPatterns/Cart"
+    command:
+      language: resp
+      parameters:
+        buyer: "#/components/schemas/Identifier"
+      argv:
+        - HGETALL
+        - key: "#/keyPatterns/Cart"
+          parameters:
+            buyer: "#/runtime/operations/loadCart/parameters/buyer"
+    result:
+      cardinality: zeroOrOne
+      decode: hash
+  refreshCart:
+    writes:
+      - "#/keyPatterns/Cart"
+    command:
+      language: resp
+      parameters:
+        buyer: "#/components/schemas/Identifier"
+      argv:
+        - EXPIRE
+        - key: "#/keyPatterns/Cart"
+          parameters:
+            buyer: "#/runtime/operations/refreshCart/parameters/buyer"
+        - "1800"
+    effect:
+      mode: update
+      completion: acknowledged
+    result:
+      cardinality: one
+      decode: integer

@@ -27,8 +27,15 @@ async function isolated(engine,task){
    execFileSync('initdb',['-D','data','-U',user,'-A','trust','--no-locale','-E','UTF8'],opts)
    child=spawn('postgres',['-D','data','-h',host,'-p',String(port),'-k',''],{...opts,stdio:['ignore',log,log]})
   }else{
+   // Separate paths on the temporary filesystem model the storage volumes
+   // of the retention example. Existing tables keep the default policy.
+   const cold=path.join(dir,'cold')
+   fs.mkdirSync(cold)
+   const diskPath=cold.replaceAll('&','&amp;').replaceAll('<','&lt;')
    const xml='<clickhouse><logger><level>warning</level><console>1</console></logger>'+
     '<listen_host>127.0.0.1</listen_host><http_port>'+port+'</http_port><path>./data/</path><tmp_path>./tmp/</tmp_path>'+
+    '<storage_configuration><disks><archive><path>'+diskPath+'/</path></archive></disks>'+
+    '<policies><hot_cold><volumes><hot><disk>default</disk></hot><cold><disk>archive</disk></cold></volumes></hot_cold></policies></storage_configuration>'+
     '<users_config>users.xml</users_config><mark_cache_size>67108864</mark_cache_size><max_server_memory_usage>2147483648</max_server_memory_usage></clickhouse>'
    fs.writeFileSync(path.join(dir,'config.xml'),xml)
    fs.writeFileSync(path.join(dir,'users.xml'),'<clickhouse><profiles><default/></profiles><users><default><password></password><networks><ip>127.0.0.1</ip></networks><profile>default</profile><quota>default</quota></default></users><quotas><default/></quotas></clickhouse>')
@@ -36,8 +43,10 @@ async function isolated(engine,task){
   }
   let failure
   child.once('error',e=>{failure=e})
-  const ch=async sql=>{
-    const res=await fetch('http://'+endpoint+'/',{method:'POST',body:sql,signal:AbortSignal.timeout(15000)})
+  const ch=async (sql,parameters={})=>{
+    const url=new URL('http://'+endpoint+'/')
+    for(const [key,value] of Object.entries(parameters))url.searchParams.set('param_'+key,value)
+    const res=await fetch(url,{method:'POST',body:sql,signal:AbortSignal.timeout(15000)})
     const data=await res.text()
     if(!res.ok)throw Error(data.slice(0,800))
     return data
@@ -52,7 +61,7 @@ async function isolated(engine,task){
     break
    }catch(e){if(i>120)throw e;await delay(150)}
   }
-  const query=pg?async sql=>(await client.query(sql)).rows:async sql=>JSON.parse(await ch(sql+' FORMAT JSON')).data
+  const query=pg?async sql=>(await client.query(sql)).rows:async (sql,params)=>JSON.parse(await ch(sql+' FORMAT JSON',params)).data
   function flyway(location,...commands){
    const url='jdbc:'+engine+'://'+endpoint+'/'+database+(pg?'':'?clickhouse.jdbc.v1=true&compress=0')
    const args=['-url='+url,'-user='+user,'-password=','-locations=filesystem:'+path.resolve(location),

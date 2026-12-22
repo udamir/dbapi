@@ -34,6 +34,12 @@
         "reason": "Column alteration needs an explicit conversion and backfill policy"
       }
     ],
+    "reordered columns": [
+      {
+        "path": "#/tables/orders/propertyOrder",
+        "reason": "Order must follow existing columns, renames and appended columns"
+      }
+    ],
     "alter type": [
       {
         "path": "#/tables/orders/properties/id",
@@ -44,6 +50,10 @@
       {
         "path": "#/tables/orders/properties/memo",
         "reason": "Ambiguous rename. Supply stable IDs"
+      },
+      {
+        "path": "#/tables/orders/propertyOrder",
+        "reason": "Order must follow existing columns, renames and appended columns"
       }
     ],
     "access contract": [
@@ -62,6 +72,10 @@
       {
         "path": "#/tables/orders/properties/extra",
         "reason": "Unsupported column or missing population policy"
+      },
+      {
+        "path": "#/tables/orders/propertyOrder",
+        "reason": "Order must follow existing columns, renames and appended columns"
       }
     ],
     "constraint removal": [

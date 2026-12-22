@@ -20,10 +20,11 @@ function generate(d,previous,reviewed=[]){
  const clause=(o,re)=>{assert(o?.language==='sql'&&typeof o.value==='string'&&re.test(o.value),'Unsupported SQL extension');return expr(o.value)}
  const literal=v=>v===null?'NULL':typeof v==='string'?quote(v):typeof v==='object'?quote(JSON.stringify(v)):String(v)
 
- d=normalizeConstraints(d)
- if(previous)previous=normalizeConstraints(previous)
+ const {sqlPayload,legacy}=require("../../tools/format.mjs")
+ d=normalizeConstraints(legacy(d))
+ if(previous)previous=normalizeConstraints(legacy(previous))
  assert.equal(d.dbapi,'0.1.0')
- require('../../tools/native.cjs').inspect(d,{lookup:p=>resolve(d,p)})
+ require('../../tools/native.cjs').inspect(d,{internal:true,lookup:p=>resolve(d,p)})
  for(const x of [d,previous].filter(Boolean))assert(!require('../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length,'External validation requires a separate verified writer migration')
  if(previous)assert.equal(previous.dbapi,d.dbapi)
  assert(['clickhouse','postgresql'].includes(d.database.type))
@@ -31,10 +32,12 @@ function generate(d,previous,reviewed=[]){
  const pg=d.database.type==='postgresql'
  const ident=name=>identifier(name,pg)
  const prefix=ident(namespace)
- supported(d,'dbapi components info database namespaces enums tables views materializedViews')
- if(d.namespaces)assert.deepEqual(d.namespaces,{[namespace]:{name:namespace}})
+ supported(d,'dbapi components info database namespaces enums tables views materializedViews operations functions')
+ if(d.namespaces)assert.deepEqual(d.namespaces,{[namespace]:{}})
  const table=k=>prefix+'.'+ident(d.tables[k]?.name||k)
  const lines=[],views=[],reviews=[]
+ const sql=v=>expr(sqlPayload(v,d.database.language,d.database.type))
+ if(d.operations)reviews.push({kind:'operations',message:'Application commands are excluded from schema DDL.',keys:Object.keys(d.operations)})
  const field=(k,ref)=>{
    const key=pointerKey(ref)
    assert.equal(ref,'#/tables/'+escape(k)+'/properties/'+escape(key))
@@ -48,7 +51,7 @@ function generate(d,previous,reviewed=[]){
    if(native.includes('#/')){
      assert(pg && /^#\/enums\/[A-Za-z_][a-z0-9_]*$/.test(native),'Expected local enum pointer in catalog profile')
      const target=resolve(d,native)
-     native=prefix+'.'+ident(target.name)
+     native=prefix+'.'+ident(target.name??pointerKey(native))
    }
    let sql=ident(p.name||n)+' '+expr(native)
    assert(!(p.generation&&p.default))
@@ -70,17 +73,20 @@ function generate(d,previous,reviewed=[]){
    return sql
  }
  function constraint(k,n,c){
-   supported(c,'name id kind validation fields include expression targets target match onUpdate onDelete deleteFields initially deferrable')
-   if(c.kind!=='primaryKey')assert(!c.include)
+   supported(c,'name id kind implicit anonymous validation fields include nullsNotDistinct expression targets target match onUpdate onDelete deleteFields initially deferrable')
+   if(!['primaryKey','unique'].includes(c.kind))assert(!c.include)
    if(c.kind!=='foreignKey')assert(!c.deleteFields)
-   const lead=c.name||n?'CONSTRAINT '+ident(c.name||n)+' ':''
-   if(c.kind!=='foreignKey'||c.validation)assert(c.validation.mode==='native' && [undefined,'validated'].includes(c.validation.state)&&[undefined,'enabled',...pg?[]:['newWritesOnly']].includes(c.validation.enforcement),'Unsupported validation state')
-   if(c.kind==='check')return lead+'CHECK ('+expr(c.expression)+')'
+   if(c.kind!=='unique')assert(!c.nullsNotDistinct)
+   const lead=!c.anonymous&&(c.name||n)?'CONSTRAINT '+ident(c.name||n)+' ':''
+   const pending=pg&&['foreignKey','check'].includes(c.kind)&&c.validation?.state==='unvalidated'
+   const suffix=pending?' NOT VALID':''
+   if(c.kind!=='foreignKey'||c.validation)assert(c.validation.mode==='native' && (pending||[undefined,'validated'].includes(c.validation.state))&&[undefined,'enabled',...pg?[]:['newWritesOnly']].includes(c.validation.enforcement),'Unsupported validation state')
+   if(c.kind==='check')return lead+'CHECK ('+expr(c.expression)+')'+suffix
    assert(pg)
    assert(c.fields.length)
    const local=' ('+c.fields.map(p=>field(k,p)).join(', ')+')'
    const timing=c.deferrable?' DEFERRABLE INITIALLY '+expr(c.initially||'immediate'):''
-   if(c.kind==='primaryKey')return lead+'PRIMARY KEY'+local+(c.include?' INCLUDE ('+c.include.map(p=>field(k,p)).join(', ')+')':'')+timing
+   if(['primaryKey','unique'].includes(c.kind))return lead+(c.kind==='primaryKey'?'PRIMARY KEY':c.nullsNotDistinct?'UNIQUE NULLS NOT DISTINCT':'UNIQUE')+local+(c.include?' INCLUDE ('+c.include.map(p=>field(k,p)).join(', ')+')':'')+timing
    assert.equal(c.kind,'foreignKey')
    assert(c.targets.length===c.fields.length,'Foreign key arity mismatch')
    const target=pointerKey(c.target)
@@ -91,11 +97,13 @@ function generate(d,previous,reviewed=[]){
     assert(['SET NULL','SET DEFAULT'].includes(c.onDelete)&&c.deleteFields.length&&c.deleteFields.every(p=>c.fields.includes(p)))
     selective=' ('+c.deleteFields.map(p=>field(k,p)).join(', ')+')'
    }
-   return lead+'FOREIGN KEY'+local+' REFERENCES '+table(target)+' ('+c.targets.map(p=>field(target,p)).join(', ')+') MATCH '+expr(c.match||'simple')+' ON UPDATE '+expr(c.onUpdate||'NO ACTION')+' ON DELETE '+expr(c.onDelete||'NO ACTION')+selective+timing
+   const targetColumns=c.implicit?'':' ('+c.targets.map(p=>field(target,p)).join(', ')+')'
+   return lead+'FOREIGN KEY'+local+' REFERENCES '+table(target)+targetColumns+' MATCH '+expr(c.match||'simple')+' ON UPDATE '+expr(c.onUpdate||'NO ACTION')+' ON DELETE '+expr(c.onDelete||'NO ACTION')+selective+timing+suffix
  }
  function index(k,n,i){
-   supported(i,'method unique keys where include nullsNotDistinct')
+   supported(i,'name id method unique keys where include nullsNotDistinct')
    const keys=i.keys.map(term=>{
+     if(term.nativeTerm)return expr(term.nativeTerm)
      supported(term,'field path expression extension direction nulls')
      assert.equal([term.field,term.expression,term.path].filter(Boolean).length,1)
      if(term.path){
@@ -108,15 +116,20 @@ function generate(d,previous,reviewed=[]){
      if(term.nulls)s+=' NULLS '+expr(term.nulls)
      return s
    })
-   return 'CREATE '+(i.unique?'UNIQUE ':'')+'INDEX '+ident(n)+' ON '+table(k)+' USING '+ident(i.method)+' ('+keys.join(', ')+')'+
+   return 'CREATE '+(i.unique?'UNIQUE ':'')+'INDEX '+ident(i.name??n)+' ON '+table(k)+' USING '+ident(i.method??'btree')+' ('+keys.join(', ')+')'+
      (i.include?' INCLUDE ('+i.include.map(p=>field(k,p)).join(', ')+')':'')+(i.nullsNotDistinct?' NULLS NOT DISTINCT':'')+(i.where?' WHERE '+expr(i.where):'')
  }
  function storage(k,t){
    clause(t.storage.extension,/^ENGINE = MergeTree$/)
-   const terms=ts=>'('+ts.map(term=>field(k,term.field)).join(', ')+')'
+   const term=v=>v.nativeTerm?expr(v.nativeTerm):field(k,v.field)
+   const terms=ts=>'('+ts.map(term).join(', ')+')'
    let tail=' ENGINE = MergeTree'
-   if(t.partitioning)tail+=' PARTITION BY '+expr(t.partitioning.expression)
-   if(!same(t.layout.primaryKey,t.layout.orderBy))tail+=' PRIMARY KEY '+terms(t.layout.primaryKey)
+   if(t.partitioning){
+     const list=t.partitioning.terms
+     assert(list?.length,'Expected partition terms')
+     tail+=' PARTITION BY '+(list.length===1?term(list[0]):terms(list))
+   }
+   if(t.layout.primaryKey&&!same(t.layout.primaryKey,t.layout.orderBy))tail+=' PRIMARY KEY '+terms(t.layout.primaryKey)
    tail+=' ORDER BY '+terms(t.layout.orderBy)
    if(t.lifecycle){
      const rules=t.lifecycleOrder?.map(p=>resolve(d,p))||Object.values(t.lifecycle)
@@ -143,9 +156,29 @@ function generate(d,previous,reviewed=[]){
    for(const g of ['views','materializedViews'])for(const [k,v] of Object.entries(previous[g]||{}))
      assert.deepEqual(d[g]?.[k],v,'Modified or removed views require review')
  }
+ // This profile supports self-contained SQL functions with named IN arguments.
+ if(!previous)for(const [key,f] of Object.entries(d.functions??{})){
+   assert(pg)
+   supported(f,'id name parameters parameterOrder returns volatility security $body')
+   supported(f.returns,'type cardinality')
+   assert.equal(f.returns.cardinality,'one')
+   assert.equal(f.security,'invoker')
+   assert(['immutable','stable','volatile'].includes(f.volatility))
+   assert.deepEqual([...f.parameterOrder].sort(),Object.keys(f.parameters).sort())
+   const args=f.parameterOrder.map(n=>{
+     const p=f.parameters[n]
+     supported(p,'type mode name')
+     assert.equal(p.mode,'in')
+     return ident(p.name??n)+' '+expr(p.type)
+   })
+   const body=sql(f.$body)
+   assert(/^SELECT\s/i.test(body),'Expected SQL SELECT function')
+   lines.push('CREATE FUNCTION '+prefix+'.'+ident(f.name??key)+'('+args.join(', ')+') RETURNS '+expr(f.returns.type)+
+     ' LANGUAGE SQL '+f.volatility.toUpperCase()+' SECURITY INVOKER AS '+quote(body))
+ }
  const fks=[],indexes=[]
  for(const [k,t] of Object.entries(d.tables)){
-   supported(t,'id name shape properties propertyOrder keys constraints indexes owner actions layout partitioning lifecycle lifecycleOrder storage extension')
+   supported(t,'id name properties propertyOrder keys constraints indexes owner actions policies rowSecurity layout partitioning lifecycle lifecycleOrder storage extension')
    ident(t.name||k)
    if(pg)assert(!t.extension&&!t.storage&&!t.layout&&!t.lifecycle&&!t.partitioning)
    assert(!t.actions?.length)
@@ -159,9 +192,22 @@ function generate(d,previous,reviewed=[]){
    if(!pg)assert(!relations.size,'ClickHouse does not support enforced foreign keys')
    if(a)assert.deepEqual(relations,foreignKeyMap(a,root),'Foreign key alteration outside delta profile')
    if(!a){
+     if(t.policies||t.rowSecurity){
+       assert(pg&&t.rowSecurity?.mode==='enabled','Expected enabled PostgreSQL row security')
+       supported(t.rowSecurity,'mode')
+       fks.push('ALTER TABLE '+table(k)+' ENABLE ROW LEVEL SECURITY')
+       for(const [name,p] of Object.entries(t.policies??{})){
+         supported(p,'name command mode roles $using')
+         assert(p.command==='select'&&p.mode==='permissive','Expected permissive SELECT policy')
+         assert.deepEqual(p.roles,[{principal:'PUBLIC'}])
+         fks.push('CREATE POLICY '+ident(p.name??name)+' ON '+table(k)+' AS PERMISSIVE FOR SELECT TO PUBLIC USING ('+sql(p.$using)+')')
+       }
+     }
      const members=order.map(n=>column(n,t.properties[n]))
      for(const [n,c] of Object.entries(t.constraints||{})){
-       members.push(constraint(k,n,c))
+       const text=constraint(k,n,c)
+       if(c.validation?.state==='unvalidated')fks.push('ALTER TABLE '+table(k)+' ADD '+text)
+       else members.push(text)
      }
      for(const fk of relations.values()){
        fks.push('ALTER TABLE '+table(k)+' ADD '+constraint(k,null,{...fk,kind:'foreignKey'}))
@@ -169,7 +215,7 @@ function generate(d,previous,reviewed=[]){
      if(!pg)for(const [n,i] of Object.entries(t.indexes||{})){
        assert.equal(i.purpose,'skipping')
        assert.equal(i.keys.length,1)
-       members.push('INDEX '+ident(n)+' '+(i.keys[0].field?field(k,i.keys[0].field):expr(i.keys[0].expression))+' TYPE '+expr(i.method)+' '+clause(i.extension,/^GRANULARITY [1-9][0-9]*$/))
+       members.push('INDEX '+ident(i.name??n)+' '+(i.keys[0].field?field(k,i.keys[0].field):expr(i.keys[0].nativeTerm))+' TYPE '+expr(i.method)+' '+clause(i.extension,/^GRANULARITY [1-9][0-9]*$/))
      }
      lines.push('CREATE TABLE '+table(k)+' (\n  '+members.join(',\n  ')+'\n)'+(pg?'':storage(k,t)))
    }else{
@@ -210,9 +256,12 @@ function generate(d,previous,reviewed=[]){
  lines.push(...fks,...indexes)
  for(const group of ['materializedViews','views'])for(const [k,v] of Object.entries(d[group]||{})){
    ident(v.name||k)
-   for(const p of v.dependsOn){assert(p.startsWith('#/tables/'));resolve(d,p)}
+   for(const p of v.dependsOn){assert(p.startsWith('#/tables/')||pg&&p.startsWith('#/functions/'));resolve(d,p)}
    const query=expr(v.query.trim().replace(/;$/,''))
-   if(group==='views' && !previous?.views?.[k])views.push('CREATE OR REPLACE VIEW '+table(v.name||k)+' AS '+query)
+   if(group==='views' && !previous?.views?.[k]){
+     assert(!v.security||pg&&['invoker','definer'].includes(v.security),'Unsupported view security')
+     views.push('CREATE OR REPLACE VIEW '+table(v.name||k)+(v.security==='invoker'?' WITH (security_invoker = true)':'')+' AS '+query)
+   }
    else if(group==='materializedViews'&&!previous?.[group]?.[k]){
      assert(!pg)
      const engine=require('../../tools/clickhouse.cjs').renderStorage(v,k,ident,expr)

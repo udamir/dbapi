@@ -7,9 +7,9 @@ database:
   version: "8.0"
   name: sales
   defaultNamespace: sales
+  language: json
 collections:
-  Orders:
-    name: orders
+  orders:
     properties:
       order_id:
         type: string
@@ -21,55 +21,34 @@ collections:
         type: string
         required: true
     indexes:
-      ById:
-        name: by_id
+      by_id:
         keys:
-          - field: "#/collections/Orders/properties/order_id"
+          - field: order_id
             direction: asc
         unique: true
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/collections/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
-          via:
-            - "#/collections/Orders/indexes/ById"
     id: sales.orders
     actions: []
-    shape: open
-    constraints:
-      Validator:
-        kind: native
-        validation:
-          mode: native
-          enforcement: enabled
-        extension:
-          language: json
-          value:
-            $jsonSchema:
-              bsonType: object
-              required:
-                - order_id
-                - buyer
-                - state
-              properties:
-                order_id:
-                  bsonType: string
-                buyer:
-                  bsonType: string
-                state:
-                  bsonType: string
-                  enum:
-                    - new
-                    - paid
-    extension:
-      language: json
-      value:
-        validationLevel: strict
-        validationAction: error
+    $ext:
+      validationLevel: strict
+      validationAction: error
+      validator:
+        $jsonSchema:
+          bsonType: object
+          required:
+            - order_id
+            - buyer
+            - state
+          properties:
+            order_id:
+              bsonType: string
+            buyer:
+              bsonType: string
+            state:
+              bsonType: string
+              enum:
+                - new
+                - paid
+    additionalProperties: true
 components:
   schemas:
     Order:
@@ -98,7 +77,7 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: mongo
       command:
@@ -108,24 +87,16 @@ operations:
             buyer: "#/runtime/operations/saveOrder/parameters/buyer"
             state: "#/runtime/operations/saveOrder/parameters/state"
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
+        buyer: "#/components/schemas/Order/properties/buyer"
+        state: "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: mongo
       command:
@@ -138,9 +109,7 @@ operations:
           buyer: 1
           state: 1
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
+        order_id: "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"

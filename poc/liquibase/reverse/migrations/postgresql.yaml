@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: rename-f5566316eb65a5b6
+      id: rename-02119920ad9fbcfd
       author: dbapi
       dbms: postgresql
       changes:
@@ -8,15 +8,15 @@ databaseChangeLog:
             splitStatements: false
             sql: ALTER TABLE sales.orders RENAME COLUMN memo TO note
   - changeSet:
-      id: index-35c505514fe400bf
+      id: index-6c62567378844b0d
       author: dbapi
       dbms: postgresql
       changes:
         - sql:
             splitStatements: false
-            sql: "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[])) text_ops) WHERE (status = 'paid'::sales.status)"
+            sql: "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[]))) WHERE (status = 'paid'::sales.status)"
   - changeSet:
-      id: index-4a5097f6b4aaeecc
+      id: index-4748e16e20db2f0c
       author: dbapi
       dbms: postgresql
       changes:
@@ -24,7 +24,7 @@ databaseChangeLog:
             splitStatements: false
             sql: CREATE INDEX payload_idx ON sales.orders USING gin (payload jsonb_path_ops)
   - changeSet:
-      id: view-a56a61a5b57ea55b
+      id: view-08205d686f394333
       author: dbapi
       dbms: postgresql
       changes:

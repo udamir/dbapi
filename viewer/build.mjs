@@ -23,7 +23,7 @@ ${read('style.css')}</style></head>
 <button id="latest">Latest</button><button id="compare">Compare previous</button>
 <button id="review">DB impact</button><button id="snapshot">YAML</button></header>
 <div id="error" role="alert"></div><main id="viewer"></main>
-<dialog id="details"><header><strong id="heading"></strong><button id="download">Download</button><form method="dialog"><button>Close</button></form></header><pre id="body"></pre></dialog>
+<dialog id="details"><header><strong id="heading"></strong><select id="syntax" aria-label="Declaration form" hidden><option value="yaml">Source YAML</option><option value="expandedYaml">Expanded YAML</option></select><button id="download">Download</button><form method="dialog"><button>Close</button></form></header><pre id="body"></pre></dialog>
 <script type="application/json" id="events">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>
 <script>${bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')}</script></body></html>`
 mkdirSync(out,{recursive:true})

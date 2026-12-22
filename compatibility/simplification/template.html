@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBAPI 0.1 · Compatibility matrix</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142d40;font:14px/1.5 system-ui}main{max-width:1700px;margin:auto;padding:22px}header{color:white;background:#123548;padding:20px 24px;border-radius:12px}h1{font-size:clamp(20px,3vw,30px);margin:2px 0}header a{color:#8fefe0}label{font-weight:600;display:grid;gap:4px}nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}input,select,button{padding:9px;border-radius:6px;border:1px solid #b5c6cf;background:white;color:inherit;font:inherit;max-width:100%}button{align-self:end;cursor:pointer;background:#135e67;color:white}section{overflow:auto;max-height:62vh;border:1px solid #c2d0da;border-radius:8px;background:white}table{border-collapse:separate;border-spacing:0;font:13px system-ui}td,th{padding:9px 7px;border-right:1px solid #e6ecf0;border-bottom:1px solid #dfe7ed;text-align:center}th{position:sticky;top:0;background:#deebf2;z-index:2;min-width:84px;font-size:12px}th:first-child,td:first-child{position:sticky;left:0;min-width:min(360px,53vw);max-width:385px;overflow-wrap:anywhere;text-align:left;background:white;z-index:1}th:first-child{z-index:3;background:#deebf2}td:first-child{font-family:monospace}td:nth-child(2){min-width:265px;text-align:left}td pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:320px;font-size:12px;margin:6px 0 0}td div{font-weight:700;color:#07586c}td small{font-size:12px;line-height:1.35;color:#465e6e}.N{background:#d7f4e8;color:#084b3b}.E{background:#e2ebff;color:#1b3c90}.X{background:#f9edcb;color:#765309}.miss{background:#ffdcd8;color:#872015}.na{color:#91a2ae}b{padding:3px 6px;border-radius:4px}#summary{font-weight:650}p{margin:10px 0}tr:hover td{box-shadow:inset 0 0 0 1px #268391}a{color:#006777}
+</style>
+<main><header>DBAPI 0.1 · COMPATIBILITY<h1>DBAPI declarations across 37 databases</h1>
+37 database profiles · 461 existing tests · <a href="report.html">Design notes</a> · <a href="../scopes.md">Scope report</a> · <a href="measurements.md">Measured savings</a></header>
+<nav><label>Find a path<input id="q" type="search" placeholder="properties, order, G03…"></label><label>Root<select id="root"></select></label><label>Declaration<select id="action"></select></label><label>Current measure<select id="stage"><option>Representation</option><option>Discovery</option><option>Generation</option></select></label><label>Applicable profiles<select id="limit"><option value="37">All counts</option><option value="5">Up to five</option><option value="3">Up to three</option><option value="1">One only</option></select></label><label>Profile<select id="profile"></select></label><button id="reset">Reset</button></nav>
+<p id="summary"></p>
+<p><b class="N">N</b> Native　<b class="E">E</b> Expression　<b class="X">X</b> Extension　<b class="miss">!</b> Not fit　<b class="na">–</b> NA</p>
+<section><table><thead></thead><tbody></tbody></table></section>
+<p>Cells reproduce the original compatibility audit, including historical tests. Declarations are separate design decisions. Reach sums project weights for applicable profiles, with PostgreSQL at 60%. It measures exposure, not adoption. Selecting a profile filters rows and moves its column first. The counts still cover all 37.</p></main>
+<script>
+const [db,weights,rows]=/*DATA*/;
+const el=id=>document.getElementById(id);
+function menu(id,values){for(const x of ['All',...values])el(id).add(new Option(x,x))}
+menu('root',[...new Set(rows.map(r=>r[0]))].sort());menu('action',[...new Set(rows.map(r=>r[2]))].sort());menu('profile',db)
+function show(){
+ const ix=el('stage').selectedIndex, cap=+el('limit').value, picked=db.indexOf(el('profile').value), body=document.querySelector('tbody'),head=document.querySelector('thead')
+ const order=db.map((_,i)=>i).sort((a,b)=>(b===picked)-(a===picked))
+ head.replaceChildren();body.replaceChildren()
+ const tr=head.insertRow()
+ for(const label of ['Path or test','Declaration','Profiles','Reach','Weighted fit',...order.map(i=>db[i])]){
+ const th=document.createElement('th');th.textContent=label;tr.append(th)}
+ let hits=0,gaps=0
+ for(const [root,path,change,note,masks,example] of rows){
+ const mask=masks[ix],count=mask.replaceAll('-','').length
+ if(!path.toLowerCase().includes(el('q').value.trim().toLowerCase())||el('root').selectedIndex&&root!==el('root').value||el('action').selectedIndex&&change!==el('action').value||cap<37&&(!count||count>cap)||picked>=0&&mask[picked]==='-')continue
+ const applicable=weights.reduce((a,w,i)=>a+(mask[i]==="-"?0:w),0)
+ hits+=count;gaps+=mask.split('!').length-1
+ const row=body.insertRow();row.insertCell().textContent=path
+ const c=row.insertCell();for(const [tag,v] of [['div',change],['small',note],['pre',example]]){let t=document.createElement(tag);t.textContent=v;c.append(t)}
+ row.insertCell().textContent=count
+ row.insertCell().textContent=(100*weights.reduce((a,w,i)=>a+(mask[i]==='-'?0:w),0)).toFixed(2)+'%'
+ row.insertCell().textContent=applicable?(100*weights.reduce((a,w,i)=>a+("NEX".includes(mask[i])?w:0),0)/applicable).toFixed(2)+'%':'NA'
+ for(const i of order){const t=row.insertCell(),s=mask[i];t.textContent=s==='-'?'–':s;t.className=s==='!'?'miss':s==='-'?'na':s;t.title=db[i]+' · '+path}
+ }
+ el('summary').textContent=body.rows.length+(body.rows.length===1?' row':' rows')+'  /  '+hits+' applicable pairs  /  '+gaps+' gaps'
+ document.querySelector('section').scrollTo(0,0)
+}
+document.querySelectorAll('input,select').forEach(e=>e.oninput=show)
+el('reset').onclick=()=>{el('q').value='';document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);show()};show()
+</script></html>

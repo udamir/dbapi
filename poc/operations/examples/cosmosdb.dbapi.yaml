@@ -6,10 +6,10 @@ database:
   type: cosmosdb
   version: NoSQL
   name: app
+  language: json
 collections:
-  Orders:
-    name: orders
-    shape: open
+  orders:
+    additionalProperties: true
     properties: {}
     document:
       validation:
@@ -20,20 +20,16 @@ collections:
 operations:
   save:
     writes:
-      - "#/collections/Orders"
+      - "#/collections/orders"
     command:
       language: cosmosdb
       action: CreateItem
       parameters:
-        document:
-          required: true
-          schema: "#/components/schemas/Record"
+        document: "#/components/schemas/Record"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
 components:
   schemas:
     Record:
@@ -41,9 +37,8 @@ components:
 extensions:
   validators:
     Totals:
-      target: "#/collections/Orders"
-      language: json
-      value:
+      target: "#/collections/orders"
+      $definition:
         type: object
         properties:
           total:

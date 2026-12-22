@@ -1,18 +1,16 @@
 // Generate executable application migrations. No new DBAPI document type.
 // Input must be a trusted, composed DBAPI snapshot, just as for SQL generation.
 const assert=require('node:assert/strict')
-const {load,resolve,normalizeConstraints}=require('./references.cjs')
-const {inspect}=require('./native.cjs')
+const {load,resolve}=require('./references.cjs')
 const {bindings}=require('./validation.cjs')
-const {pointers}=require('./discovery.cjs')
+const {pointers,parameter}=require('./discovery.cjs')
 const {isDeepStrictEqual:same}=require('node:util')
 const Ajv=require('ajv')
 
 function compile(input){
- const doc=normalizeConstraints(input)
+ const doc=require('./compact.mjs').expand(input)
  assert(doc.dbapi==='0.1.0'&&doc.database?.type&&doc.info?.version,'Expected DBAPI 0.1.0 and release')
  const lookup=p=>resolve(doc,p)
- inspect(doc,{lookup})
  pointers(doc,lookup)
  const checks=bindings(doc,lookup)
  const provider=doc.database.type
@@ -37,9 +35,14 @@ function compile(input){
    checked.add(b)
   }
   assert(cmd?.language&&op.effect?.mode,'Expected command and effect')
-  assert(entity.name,'Writer requires a physical name')
+  const physical=entity.name??decodeURIComponent(target.split('/').at(-1)).replaceAll('~1','/').replaceAll('~0','~')
+  assert(physical,'Writer requires a physical name')
   assert(!op.reads?.length&&op.result?.cardinality==='none'&&op.effect.completion==='acknowledged','Unsupported operation result or dependency')
-  const parameters=Object.entries(cmd.parameters||{}).map(([key,p])=>({key,schema:lookup(p.schema),required:!!p.required}))
+  const parameters=Object.entries(cmd.parameters||{}).map(([key,value])=>{
+   const p=parameter(value)
+   assert(p.schema&&!p.nullable,'Writer requires a non-nullable schema binding')
+   return {key,schema:lookup(p.schema),required:!p.optional&&!Object.hasOwn(p,'default')}
+  })
   assert(parameters.length&&parameters.every(p=>p.required),'Writer parameters must be required')
   const sparse=['cql','hbase-java','line-protocol'].includes(cmd.language)
   if(sparse){
@@ -51,19 +54,19 @@ function compile(input){
    const keys=parameters.map(p=>p.key).sort().join(',')
    if(provider==='cassandra'){
     assert(entity.properties.id&&entity.properties.value.type==='text','Expected sample id and text value')
-    assert(keys==='record'&&/^INSERT INTO [a-z_][a-z0-9_]* JSON \? DEFAULT (NULL|UNSET)$/.test(cmd.statement))
-    assert(cmd.statement.split(' ')[2]===entity.name&&cmd.statement.endsWith('UNSET'),'Omitted CQL fields must remain unchanged')
+    assert(keys==='1'&&/^INSERT INTO [a-z_][a-z0-9_]* JSON \? DEFAULT (NULL|UNSET)$/.test(cmd.statement))
+    assert(cmd.statement.split(' ')[2]===physical&&cmd.statement.endsWith('UNSET'),'Omitted CQL fields must remain unchanged')
    }else if(provider==='hbase'){
     assert(keys===(mode==='delete'?'row':'row,value')&&cmd.action===(mode==='delete'?'Delete.addColumns':'Put.addColumn'))
     assert(cmd.family&&cmd.qualifier)
-   }else assert(keys==='reading,time'&&cmd.measurement===entity.name&&/^[a-z_][a-z0-9_]*$/.test(cmd.measurement))
+   }else assert(keys==='reading,time'&&cmd.measurement===physical&&/^[a-z_][a-z0-9_]*$/.test(cmd.measurement))
   }else{
    assert(rules.length&&op.effect.mode==='insert','Expected a full-document write')
    assert(parameters.length===1&&parameters[0].key==='document'&&parameters[0].required,'Expected the decoded final document')
    const action={dynamodb:'PutItem',cosmosdb:'CreateItem',qdrant:'UpsertPoints',hbase:'Put',cassandra:'INSERT'}[provider]
    assert(action&&cmd.language===provider&&cmd.action===action,'Expected supported full-document action')
   }
-  operations.push({name,command:cmd,target,physical:entity.name,parameters,rules,mode:op.effect.mode})
+  operations.push({name,command:cmd,target,physical,parameters,rules,mode:op.effect.mode})
  }
  assert(checked.size===checks.length,'An external check has no explicit writer')
  assert(operations.length,'No scoped writes')
@@ -93,7 +96,7 @@ function install(registry,plan,previous){
    const cmd=structuredClone(op.command)
    delete cmd.parameters
    let request
-   if(cmd.language==='cql')request={statement:cmd.statement,params:[JSON.stringify(op.mode==='delete'?{...args.record,value:null}:args.record)]}
+   if(cmd.language==='cql')request={statement:cmd.statement,params:[JSON.stringify(op.mode==='delete'?{...args['1'],value:null}:args['1'])]}
    else if(cmd.language==='hbase-java'){
     request={table:op.physical,method:cmd.action,row:Buffer.from(args.row),family:Buffer.from(cmd.family),qualifier:Buffer.from(cmd.qualifier)}
     if(op.mode!=='delete')request.value=Buffer.from(args.value)

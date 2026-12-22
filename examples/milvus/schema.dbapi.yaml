@@ -1,0 +1,66 @@
+dbapi: 0.1.0
+info:
+  title: Milvus / nearest
+  version: 1.0.0
+  description: Fixed Milvus fields, explicit identifier, float embeddings and an HNSW index with cosine distance.
+database:
+  type: milvus
+  language: json
+collections:
+  products:
+    properties:
+      id:
+        type: Int64
+        primaryKey: true
+      title:
+        type: VarChar
+        $ext:
+          max_length: 128
+      embedding:
+        type: FloatVector
+        $ext:
+          dim: 3
+    indexes:
+      semantic:
+        method: HNSW
+        keys:
+          - embedding
+        $ext:
+          metricType: COSINE
+          params:
+            M: 16
+            efConstruction: 128
+    $ext:
+      autoId: false
+      enableDynamicField: false
+components:
+  schemas:
+    Vectors:
+      type: array
+      minItems: 1
+      items:
+        type: array
+        minItems: 3
+        maxItems: 3
+        items:
+          type: number
+operations:
+  nearest:
+    reads:
+      - "#/collections/products"
+    command:
+      language: http
+      method: POST
+      path: /v2/vectordb/entities/search
+      body:
+        collectionName: products
+        annsField: embedding
+        data: "#/runtime/operations/nearest/parameters/vectors"
+        outputFields:
+          - title
+        limit: 5
+      parameters:
+        vectors: "#/components/schemas/Vectors"
+    result:
+      cardinality: many
+      decode: data

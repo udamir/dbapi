@@ -33,7 +33,9 @@ function publish(raw){
    }
   }
  }
- require('./native.cjs').inspect(d,{lookup:p=>resolve(d,p)})
- return d
+ require('./native.cjs').inspect(d,{internal:true,lookup:p=>resolve(d,p)})
+ // Catalog-specific names and database versions are physical evidence only.
+ // Never promote migration identifiers or sandbox names to release metadata.
+ return require('./format.mjs').modernize(d)
 }
 module.exports={publish}

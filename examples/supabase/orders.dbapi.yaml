@@ -7,79 +7,45 @@ database:
   version: PostgreSQL 17
   name: postgres
   defaultNamespace: sales
+  language: sql
 tables:
-  Orders:
-    name: orders
+  orders:
     properties:
-      order_id:
-        type: text
-        constraints:
-          Primary:
-            kind: primaryKey
-            name: orders_pk
-            validation:
-              mode: native
-              enforcement: enabled
-      buyer:
-        type: text
-      state:
-        type: text
-        constraints:
-          State:
-            name: orders_state
-            kind: check
-            expression: state IN ('new','paid')
-            validation:
-              mode: native
-              enforcement: enabled
+      order_id: text
+      buyer: text
+      state: text
       payload:
         type: jsonb
         default:
-          literal:
-            channel: web
+          channel: web
         document:
           schema: "#/components/schemas/Payload"
           validation:
             mode: native
             via:
-              - "#/tables/Orders/constraints/PayloadCheck"
-        constraints:
-          PayloadCheck:
-            name: payload_check
-            kind: check
-            expression: (jsonb_typeof(payload) = 'object' AND jsonb_typeof(payload->'channel') = 'string') IS TRUE
-            validation:
-              mode: native
-              enforcement: enabled
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/tables/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
-          via:
-            - "#/tables/Orders/constraints/Primary"
+              - "#/tables/orders/constraints/checks/payload_check"
     indexes:
-      Payload:
-        name: orders_payload
+      orders_payload:
         method: gin
-        keys:
-          - field: "#/tables/Orders/properties/payload"
-            extension:
-              language: sql
-              value: jsonb_path_ops
+        $keys:
+          - payload jsonb_path_ops
     id: sales.orders
     actions: []
-    shape: closed
     propertyOrder:
-      - "#/tables/Orders/properties/order_id"
-      - "#/tables/Orders/properties/buyer"
-      - "#/tables/Orders/properties/state"
-      - "#/tables/Orders/properties/payload"
-    rowSecurity:
-      mode: enabled
+      - order_id
+      - buyer
+      - state
+      - payload
+    rowSecurity: enabled
+    constraints:
+      primaryKey:
+        orders_pk:
+          - order_id
+      checks:
+        orders_state:
+          $check: state IN ('new','paid')
+        payload_check:
+          $check: (jsonb_typeof(payload) = 'object' AND jsonb_typeof(payload->'channel') = 'string') IS TRUE
 components:
   schemas:
     Order:
@@ -116,44 +82,29 @@ components:
 operations:
   saveOrder:
     writes:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: INSERT INTO sales.orders (order_id, buyer, state) VALUES ($1, $2, $3)
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: $1
-        buyer:
-          schema: "#/components/schemas/Order/properties/buyer"
-          required: true
-          slot: $2
-        state:
-          schema: "#/components/schemas/Order/properties/state"
-          required: true
-          slot: $3
+        $1: "#/components/schemas/Order/properties/order_id"
+        $2: "#/components/schemas/Order/properties/buyer"
+        $3: "#/components/schemas/Order/properties/state"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   findOrder:
     reads:
-      - "#/tables/Orders"
+      - "#/tables/orders"
     command:
       language: sql
       statement: SELECT order_id, buyer, state FROM sales.orders WHERE order_id = $1
       parameters:
-        order_id:
-          schema: "#/components/schemas/Order/properties/order_id"
-          required: true
-          slot: $1
+        $1: "#/components/schemas/Order/properties/order_id"
     result:
       cardinality: zeroOrOne
       schema: "#/components/schemas/Order"
       decode: rows
 namespaces:
-  sales:
-    name: sales
+  sales: {}

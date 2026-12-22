@@ -6,10 +6,10 @@ database:
   type: hbase
   version: "2.5"
   name: app
+  language: json
 tables:
-  Measurements:
-    name: measurements
-    shape: open
+  measurements:
+    additionalProperties: true
     properties:
       payload:
         type: bytes
@@ -19,9 +19,8 @@ tables:
             scope: operation
             via:
               - "#/extensions/validators/Totals"
-  Samples:
-    name: samples
-    shape: open
+  samples:
+    additionalProperties: true
     properties:
       value:
         type: bytes
@@ -29,59 +28,45 @@ tables:
 operations:
   save:
     writes:
-      - "#/tables/Measurements"
+      - "#/tables/measurements"
     command:
       language: hbase
       action: Put
       parameters:
-        document:
-          required: true
-          schema: "#/components/schemas/Record"
+        document: "#/components/schemas/Record"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   update:
     writes:
-      - "#/tables/Samples"
+      - "#/tables/samples"
     command:
       language: hbase-java
       action: Put.addColumn
       family: info
       qualifier: value
       parameters:
-        row:
-          required: true
-          schema: "#/components/schemas/Row"
-        value:
-          required: true
-          schema: "#/components/schemas/Value"
+        row: "#/components/schemas/Row"
+        value: "#/components/schemas/Value"
     effect:
       mode: update
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
   delete:
     writes:
-      - "#/tables/Samples"
+      - "#/tables/samples"
     command:
       language: hbase-java
       action: Delete.addColumns
       family: info
       qualifier: value
       parameters:
-        row:
-          required: true
-          schema: "#/components/schemas/Row"
+        row: "#/components/schemas/Row"
     effect:
       mode: delete
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
 components:
   schemas:
     Record:
@@ -94,9 +79,8 @@ components:
 extensions:
   validators:
     Totals:
-      target: "#/tables/Measurements/properties/payload"
-      language: json
-      value:
+      target: "#/tables/measurements/properties/payload"
+      $definition:
         type: object
         properties:
           total:

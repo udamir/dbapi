@@ -43,8 +43,8 @@ try{
  write('entry.json',{dbapi:'0.1.0',tables:{'A/B':{include:'table.json'}}})
  write('client.json',{dbapi:'0.1.0'})
  const entry=load(path.join(dir,'entry.json'))
- assert.deepEqual(entry.lookup('#/tables/A~1B/constraints/Named'),t.constraints.Named)
+ assert.deepEqual(entry.lookup('#/tables/A~1B/properties/a%20~0/constraints/Named'),fixture.tables['A/B'].properties['a ~'].constraints.Named)
  const client=load(path.join(dir,'client.json'))
- assert.deepEqual(client.lookup('./entry.json#/tables/A~1B/constraints/Named'),t.constraints.Named)
+ assert.deepEqual(client.lookup('./entry.json#/tables/A~1B/properties/a%20~0/constraints/Named'),fixture.tables['A/B'].properties['a ~'].constraints.Named)
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
 console.log('Mixed constraints, collisions, canonical pointers, includes and external references passed')

@@ -1,0 +1,49 @@
+dbapi: 0.1.0
+info:
+  title: Azure Cosmos DB for NoSQL / byTenant
+  version: 1.0.0
+  description: Order container with a tenant partition path, unique per-tenant reference and automatic item expiry.
+database:
+  type: cosmosdb
+  language: json
+  name: sales
+collections:
+  orders:
+    additionalProperties: true
+    properties:
+      id:
+        type: string
+        required: true
+      tenant: string
+      reference: string
+      total: number
+    $ext:
+      partitionKey:
+        paths:
+          - /tenant
+        kind: Hash
+        version: 2
+      uniqueKeyPolicy:
+        uniqueKeys:
+          - paths:
+              - /reference
+      defaultTtl: 604800
+components:
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 96
+      pattern: ^[a-zA-Z0-9_-]+$
+operations:
+  byTenant:
+    reads:
+      - "#/collections/orders"
+    command:
+      language: cosmos-sql
+      statement: SELECT c.id, c.reference, c.total FROM c WHERE c.tenant = @tenant
+      parameters:
+        "@tenant": "#/components/schemas/Identifier"
+    result:
+      cardinality: many
+      decode: Documents

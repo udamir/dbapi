@@ -1,0 +1,96 @@
+dbapi: 0.1.0
+info:
+  title: H2 / paidByTenant
+  version: 1.0.0
+  description: H2 order tables and an independent sequence for receipt numbers.
+database:
+  type: h2
+  language: sql
+tables:
+  CUSTOMERS:
+    properties:
+      TENANT_ID: BIGINT
+      CUSTOMER_ID: BIGINT
+      DISPLAY_NAME: VARCHAR(80)
+      EMAIL:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - TENANT_ID
+      - CUSTOMER_ID
+      - DISPLAY_NAME
+      - EMAIL
+    constraints:
+      primaryKey:
+        CUSTOMERS_PK:
+          - TENANT_ID
+          - CUSTOMER_ID
+      unique:
+        CUSTOMER_EMAIL:
+          - TENANT_ID
+          - EMAIL
+  ORDERS:
+    properties:
+      TENANT_ID:
+        type: BIGINT
+        foreignKeys:
+          ORDERS_CUSTOMER:
+            references:
+              - TENANT_ID: "#/tables/CUSTOMERS/properties/TENANT_ID"
+              - CUSTOMER_ID: "#/tables/CUSTOMERS/properties/CUSTOMER_ID"
+      ORDER_ID: BIGINT
+      CUSTOMER_ID: BIGINT
+      STATUS_CODE: VARCHAR(80)
+      AMOUNT: DECIMAL(14,2)
+      MEMO:
+        type: VARCHAR(80)
+        nullable: true
+    propertyOrder:
+      - TENANT_ID
+      - ORDER_ID
+      - CUSTOMER_ID
+      - STATUS_CODE
+      - AMOUNT
+      - MEMO
+    constraints:
+      primaryKey:
+        ORDERS_PK:
+          - TENANT_ID
+          - ORDER_ID
+      checks:
+        AMOUNT_NONNEGATIVE:
+          $check: amount >= 0
+    indexes:
+      ORDERS_CUSTOMER_IDX:
+        - TENANT_ID
+        - CUSTOMER_ID
+views:
+  PAID_ORDERS:
+    properties:
+      TENANT_ID: BIGINT
+      ORDER_ID: BIGINT
+      AMOUNT: DECIMAL(14,2)
+    propertyOrder:
+      - TENANT_ID
+      - ORDER_ID
+      - AMOUNT
+    dependsOn:
+      - "#/tables/ORDERS"
+    $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
+sequences:
+  RECEIPT_NO:
+    type: BIGINT
+    start: 100
+    increment: 1
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/PAID_ORDERS"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
+      parameters:
+        "1": BIGINT
+    result:
+      cardinality: many
+      decode: rows

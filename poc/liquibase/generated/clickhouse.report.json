@@ -12,7 +12,7 @@
     "ch.sql::ch-read::demo"
   ],
   "sqlSha256": "ff39ead56e5cf36a9123f1798ed8fcd7132aab87f2c0010c0d598fad80772015",
-  "pointers": 9,
+  "pointers": 2,
   "issues": [
     {
       "code": "CONTRACT",

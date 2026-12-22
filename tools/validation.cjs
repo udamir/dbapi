@@ -12,15 +12,18 @@ function bindings(doc,lookup){
    assert(Array.isArray(v.via)&&v.via.length&&new Set(v.via).size===v.via.length,where+' requires distinct validator pointers')
    for(const p of v.via){
     assert(typeof p==='string'&&/^[^#]*#\/extensions\/validators\/[^/]+$/.test(p),where+' expected validator reference')
-    const validator=lookup(p)
-    assert(validator&&typeof validator.language==='string'&&Object.hasOwn(validator,'value'),where+' invalid validator')
+    const resource=lookup(p)
+    const expression=resource?.$definition
+    const expanded=expression && typeof expression==='object' && Object.hasOwn(expression,'language') && Object.hasOwn(expression,'expression') && Object.keys(expression).length===2
+    const validator={target:resource?.target,language:expanded?expression.language:doc.database.language,value:expanded?expression.expression:expression}
+    assert(typeof validator.language==='string'&&validator.value!==undefined,where+' invalid validator')
     if(validator.target!==undefined)assert(validator.target===path||validator.target===owner,where+' wrong validator owner')
     found.push({where,owner,path,validator,ref:p,scope:v.scope})
    }
   }
-  for(const g of ['properties','constraints','foreignKeys','keys','indexes'])for(const [k,item] of Object.entries(o[g]||{})){
+  for(const g of ['properties','foreignKeys','indexes'])for(const [k,item] of Object.entries(o[g]||{})){
    const pointer=path+'/'+g+'/'+escape(k)
-   visit(item,pointer,g==='constraints'||g==='foreignKeys'?path:pointer)
+   visit(item,pointer,g==='foreignKeys'?path:pointer)
   }
  }
  for(const g of ['tables','foreignTables','collections','keyPatterns','views','materializedViews','nodeTypes','edgeTypes','types','domains'])

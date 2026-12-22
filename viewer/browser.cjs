@@ -11,6 +11,10 @@ const assert=require('node:assert/strict')
  const base=pathToFileURL(__dirname+'/index.html').href
  await page.goto(base)
  assert.equal(await page.locator('#host strong').textContent(),'DBAPI 0.1.0')
+ await page.locator('#snapshot').click()
+ await page.getByLabel('Declaration form').selectOption('expandedYaml')
+ assert((await page.locator('#body').innerText()).includes('enum:'))
+ await page.locator('dialog button').last().click()
  const data=JSON.parse(await page.locator('#events').textContent())
  for(const [id,rows] of Object.entries(data)){
    const defs=rows.at(-1).doc.projection.$defs
@@ -21,13 +25,15 @@ const assert=require('node:assert/strict')
     await heading.filter({hasText:defs[key].dbTitle}).waitFor()
     const content=await page.locator('.lb-pane').first().innerText()
     assert.equal(await page.locator('#error').textContent(),'')
-    if(key.startsWith('extensions.'))assert(content.includes(id.endsWith('-writers')?'Language':id==='redis-search'?'FT.CREATE':'CREATE SYNONYM'))
+    if(key.startsWith('extensions.'))assert(content.includes('Language')&&content.includes('Definition'),content)
     if(id==='dynamodb-writers'&&key.startsWith('collections.'))assert(content.includes('Document scope')&&content.includes('operation'))
     if(key==='tables.id-sales-orders'){
       assert(content.includes('FK customers.id'))
       assert(content.includes('DESC NULLS LAST'))
       assert(content.includes('buyer.id'))
       assert(content.includes('CASCADE'))
+      assert(content.includes('payload jsonb_path_ops'))
+      assert(content.includes('total * 0.20'))
       assert(content.indexOf('customer_fk')>content.indexOf('FK customers.id'))
       assert.equal(content.split('customer_fk').length,2)
       assert(content.includes('numeric('))
@@ -37,7 +43,7 @@ const assert=require('node:assert/strict')
     if(id==='split-orders'&&key.endsWith('findOrder'))assert(content.includes('string'))
     if(['postgresql','clickhouse','split-orders'].includes(id)){
       console.log(key,content.slice(0,170).replaceAll('\n',' '))
-      if(['sales-orders','Events','findOrder'].some(s=>key.endsWith(s)))await page.screenshot({path:__dirname+'/'+id+'.png'})
+      if(['sales-orders','events','findOrder'].some(s=>key.endsWith(s)))await page.screenshot({path:__dirname+'/'+id+'.png'})
     }
    }
  }

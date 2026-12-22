@@ -1,0 +1,94 @@
+dbapi: 0.1.0
+info:
+  title: CockroachDB / paidByTenant
+  version: 1.0.0
+  description: Tenant-scoped orders with a covering secondary index and a view.
+database:
+  type: cockroachdb
+  language: sql
+tables:
+  customers:
+    properties:
+      tenant_id: INT8
+      customer_id: INT8
+      display_name: STRING
+      email:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - customer_id
+      - display_name
+      - email
+    constraints:
+      primaryKey:
+        customers_pk:
+          - tenant_id
+          - customer_id
+      unique:
+        customer_email:
+          - tenant_id
+          - email
+  orders:
+    properties:
+      tenant_id:
+        type: INT8
+        foreignKeys:
+          orders_customer:
+            references:
+              - tenant_id: "#/tables/customers/properties/tenant_id"
+              - customer_id: "#/tables/customers/properties/customer_id"
+      order_id: INT8
+      customer_id: INT8
+      status_code: STRING
+      amount: DECIMAL(14,2)
+      memo:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - customer_id
+      - status_code
+      - amount
+      - memo
+    constraints:
+      primaryKey:
+        orders_pk:
+          - tenant_id
+          - order_id
+      checks:
+        amount_nonnegative:
+          $check: amount >= 0
+    indexes:
+      orders_customer_idx:
+        keys:
+          - tenant_id
+          - customer_id
+        include:
+          - amount
+views:
+  paid_orders:
+    properties:
+      tenant_id: INT8
+      order_id: INT8
+      amount: DECIMAL(14,2)
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - amount
+    dependsOn:
+      - "#/tables/orders"
+    $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/paid_orders"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = $1 ORDER BY order_id
+      parameters:
+        $1: INT8
+    result:
+      cardinality: many
+      decode: rows

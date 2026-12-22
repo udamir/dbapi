@@ -13,7 +13,7 @@
     "pg.sql::pg-review::demo"
   ],
   "sqlSha256": "0132e2b98589514134efb7bf788186ce4044100b383cd72226d6a89a582e0ecd",
-  "pointers": 13,
+  "pointers": 3,
   "issues": [
     {
       "code": "CONTRACT",

@@ -1,0 +1,55 @@
+dbapi: 0.1.0
+info:
+  title: Apache Cassandra / recent
+  version: 1.0.0
+  description: Daily events with a composite partition, descending clustering time and provider-side
+    default TTL. Requires the sales keyspace.
+database:
+  type: cassandra
+  language: cql
+  defaultNamespace: sales
+tables:
+  events:
+    properties:
+      tenant: text
+      day: date
+      ts: timestamp
+      event_id: uuid
+      message:
+        type: text
+        nullable: true
+      labels:
+        type: set<text>
+        nullable: true
+    propertyOrder:
+      - tenant
+      - day
+      - ts
+      - event_id
+      - message
+      - labels
+    partitioning:
+      method: hash
+      terms:
+        - tenant
+        - day
+    layout:
+      clusterBy:
+        - field: ts
+          direction: desc
+        - field: event_id
+          direction: asc
+    $ext: WITH default_time_to_live = 604800
+operations:
+  recent:
+    reads:
+      - "#/tables/events"
+    command:
+      language: cql
+      statement: SELECT ts,event_id,message FROM sales.events WHERE tenant = ? AND day = ? LIMIT 20
+      parameters:
+        "1": text
+        "2": date
+    result:
+      cardinality: many
+      decode: rows

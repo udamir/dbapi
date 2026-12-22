@@ -33,10 +33,19 @@ try {
         ),
       );
       assert(!input.coverage && !input.info && !input.database.name);
+      const { expand, compact } = require("../tools/compact.mjs");
+      assert.deepEqual(compact(expand(input)), input);
+      for (const [name, t] of Object.entries(input.tables)) {
+        assert.notEqual(t.name, name);
+        assert(!("shape" in t));
+      }
       const source = path.join(temp, "input.json"),
         target = path.join(temp, "schema.sql");
       fs.writeFileSync(source, JSON.stringify(input));
-      fs.writeFileSync(target, cli("to-sql", source, "--catalog"));
+      const generated = cli("to-sql", source, "--catalog");
+      fs.writeFileSync(source, JSON.stringify(expand(input)));
+      assert.equal(cli("to-sql", source, "--catalog"), generated);
+      fs.writeFileSync(target, generated);
       const output = JSON.parse(cli("from-sql", db, target, ...opts));
       assert.deepEqual(input, output);
       console.log(db, command, "catalog round trip passed");

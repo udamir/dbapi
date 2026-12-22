@@ -18,7 +18,7 @@
       "title": "Inherited versus explicit nullability",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.extension",
+      "path": "tables.*.$ext",
       "review": "Changing a domain can unexpectedly relax or retain a column restriction.",
       "acceptance": "Inspect attnotnull and typnotnull before relaxing the domain. Compare the joined view separately.",
       "source": "https://www.postgresql.org/docs/17/sql-createdomain.html"
@@ -29,7 +29,7 @@
       "title": "Append versus replace on refresh",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "materializedViews.*.extension",
+      "path": "materializedViews.*.$ext",
       "review": "Repeated refreshes can silently duplicate or replace historical output.",
       "acceptance": "Refresh twice with the same input. Compare row counts, then repeat without APPEND.",
       "source": "https://clickhouse.com/docs/sql-reference/statements/create/view"
@@ -40,7 +40,7 @@
       "title": "Ordered compound indexes",
       "severity": "Control",
       "status": "Control",
-      "path": "collections.*.indexes.*.keys",
+      "path": "collections.*.indexes.*.keys / $keys",
       "review": "Keep the key array ordered",
       "acceptance": "Compare ordered listIndexes keys and explain a tenant-filtered time sort. The probe tests object equality only.",
       "source": "https://www.mongodb.com/docs/manual/core/indexes/index-types/index-compound/sort-order/"
@@ -51,7 +51,7 @@
       "title": "Search index spanning key patterns",
       "severity": "High",
       "status": "Regression tested",
-      "path": "extensions.searchIndexes.*",
+      "path": "extensions.searchIndexes.*.$definition",
       "review": "Standalone index accepts multiple dependencies",
       "acceptance": "Create matching hashes under both prefixes and a control prefix. Compare indexed counts.",
       "source": "https://redis.io/docs/latest/commands/ft.create/"
@@ -62,7 +62,7 @@
       "title": "Nullable primary key on a rowid table",
       "severity": "High",
       "status": "Regression tested",
-      "path": "tables.*.properties.*.constraints.*",
+      "path": "tables.*.properties.*.primaryKey",
       "review": "Nullable TEXT rowid key accepted. STRICT and WITHOUT ROWID remain guarded",
       "acceptance": "Insert two null keys and compare table_info and stored rows. Repeat on the stricter variants.",
       "source": "https://sqlite.org/lang_createtable.html"
@@ -73,7 +73,7 @@
       "title": "Invisible column changes SELECT star",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.properties.*.extension",
+      "path": "tables.*.properties.*.$ext",
       "review": "Wildcard reads can expose a previously hidden column.",
       "acceptance": "Compare SELECT * with SELECT id,internal_id and inspect column metadata.",
       "source": "https://dev.mysql.com/doc/refman/8.4/en/invisible-columns.html"
@@ -106,7 +106,7 @@
       "title": "Public synonym through a database link",
       "severity": "High",
       "status": "Root entity",
-      "path": "extensions.synonyms.*",
+      "path": "extensions.synonyms.*.$definition",
       "review": "Resolution under a different scope can silently read a different object.",
       "acceptance": "Resolve the name as two users, including one with a local object of the same name.",
       "source": "https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/CREATE-SYNONYM.html"
@@ -117,7 +117,7 @@
       "title": "Mask definition and activation",
       "severity": "Critical",
       "status": "Root entity",
-      "path": "extensions.columnMasks.*",
+      "path": "extensions.columnMasks.*.$definition",
       "review": "Target the property and capture activation separately",
       "acceptance": "Read the same row under two principals. Check both mask enablement and table-level activation.",
       "source": "https://www.ibm.com/docs/en/db2/11.5.x?topic=security-row-column-access-control-rcac"
@@ -128,7 +128,7 @@
       "title": "Table macro expansion",
       "severity": "Moderate",
       "status": "Root entity",
-      "path": "extensions.tableMacros.*",
+      "path": "extensions.tableMacros.*.$definition",
       "review": "An unsupported macro prevents reconstruction of dependent queries.",
       "acceptance": "Call it in FROM and compare the bound output columns and result for two input values.",
       "source": "https://duckdb.org/docs/current/sql/statements/create_macro"
@@ -139,7 +139,7 @@
       "title": "Java alias with a classpath dependency",
       "severity": "Moderate",
       "status": "Root entity",
-      "path": "extensions.aliases.*",
+      "path": "extensions.aliases.*.$definition",
       "review": "Verify external class availability",
       "acceptance": "Resolve the method on a clean target with the pinned classpath. Test missing and changed overloads.",
       "source": "https://h2database.com/html/commands.html"
@@ -150,7 +150,7 @@
       "title": "Omitting nulls from an index",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.indexes.*.extension",
+      "path": "tables.*.indexes.*.$ext",
       "review": "Confusing excluded null rows with prohibited nulls changes valid writes.",
       "acceptance": "Inspect the index IgnoreNulls setting and confirm a null row is still accepted.",
       "source": "https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/create-index-statement-microsoft-access-sql"
@@ -161,7 +161,7 @@
       "title": "Regional rows and generated locality",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.extension",
+      "path": "tables.*.$ext",
       "review": "Locality and generated partitions may drift across regions.",
       "acceptance": "Add an index in a test region setup and inspect the resulting implicit partitioning.",
       "source": "https://docs.cockroachlabs.com/docs/stable/table-localities"
@@ -172,7 +172,7 @@
       "title": "Exposed schema versus SQL grants",
       "severity": "Critical",
       "status": "Root entity",
-      "path": "extensions.apiExposures.*",
+      "path": "extensions.apiExposures.*.$definition",
       "review": "Service configuration must be supplied",
       "acceptance": "Compare a direct SQL read and a Data API read for the same role with exposure toggled.",
       "source": "https://supabase.com/docs/guides/api/using-custom-schemas"
@@ -183,7 +183,7 @@
       "title": "Informational primary key",
       "severity": "Control",
       "status": "Control",
-      "path": "constraints.*.validation",
+      "path": "constraints.primaryKey.*.$ext",
       "review": "Check informational mode and enforcement",
       "acceptance": "Inspect the constraint and run an independent duplicate scan. Do not use the key itself as proof.",
       "source": "https://docs.cloud.google.com/bigquery/docs/primary-foreign-keys"
@@ -194,7 +194,7 @@
       "title": "Downstream-driven dynamic tables",
       "severity": "High",
       "status": "Root entity",
-      "path": "extensions.dynamicTables.*",
+      "path": "extensions.dynamicTables.*.$definition",
       "review": "A fabricated clock changes refresh dependencies and staleness.",
       "acceptance": "Compare refresh behavior with and without a downstream consumer having an explicit time target.",
       "source": "https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag"
@@ -216,7 +216,7 @@
       "title": "Late-bound view with a missing target",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "views.*.extension",
+      "path": "views.*.$ext",
       "review": "A valid late-bound view can be rejected or its dependency can disappear from review.",
       "acceptance": "Create the view before the table. Check failure on use, then create the target and retry.",
       "source": "https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_VIEW.html"
@@ -227,7 +227,7 @@
       "title": "Library owns multiple functions",
       "severity": "High",
       "status": "Root entity",
-      "path": "extensions.functionLibraries.*",
+      "path": "extensions.functionLibraries.*.$definition",
       "review": "Replacing one function can remove sibling registrations.",
       "acceptance": "List registrations and compare library code after replacing only one function in the source.",
       "source": "https://valkey.io/commands/function-load/"
@@ -249,7 +249,7 @@
       "title": "Collection group versus collection query",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.indexes.*.extension",
+      "path": "collections.*.indexes.*.$ext",
       "review": "A collection-scoped index may fail a collection-group query.",
       "acceptance": "Create orders under two parents. Compare a local query and a collection-group query.",
       "source": "https://firebase.google.com/docs/firestore/reference/rest/Shared.Types/QueryScope"
@@ -260,7 +260,7 @@
       "title": "Inherited rules on a JSON tree",
       "severity": "Critical",
       "status": "Root entity",
-      "path": "extensions.rulesets.*",
+      "path": "extensions.rulesets.*.$definition",
       "review": "Keep the whole inherited ruleset",
       "acceptance": "Evaluate parent and child reads under the same identity in an emulator. Repeat after changing the parent rule.",
       "source": "https://firebase.google.com/docs/database/security/core-syntax"
@@ -271,7 +271,7 @@
       "title": "Partition-scoped uniqueness on a path",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.extension",
+      "path": "collections.*.$ext",
       "review": "Incorrect partition scope admits or rejects the wrong combinations.",
       "acceptance": "Try a duplicate in one partition and across two. Then try two missing emails in the same partition.",
       "source": "https://learn.microsoft.com/azure/cosmos-db/unique-keys"
@@ -282,7 +282,7 @@
       "title": "Locked versus empty API rule",
       "severity": "Critical",
       "status": "Inline DSL",
-      "path": "collections.*.extension",
+      "path": "collections.*.$ext",
       "review": "Literal test passed, API behavior untested",
       "acceptance": "Compare an anonymous list request under each rule and round-trip both values through the serializer.",
       "source": "https://pocketbase.io/docs/api-rules-and-filters/"
@@ -293,7 +293,7 @@
       "title": "Distinct versus all array entries",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.indexes.*.extension",
+      "path": "collections.*.indexes.*.$keys",
       "review": "Element multiplicity and membership can change.",
       "acceptance": "Inspect the reconstructed index expression and explain a matching array query over repeated elements.",
       "source": "https://docs.couchbase.com/cloud/n1ql/n1ql-language-reference/indexing-arrays.html"
@@ -304,7 +304,7 @@
       "title": "Map and reduce in one design document",
       "severity": "High",
       "status": "Root entity",
-      "path": "extensions.designDocuments.*",
+      "path": "extensions.designDocuments.*.$definition",
       "review": "Writing a single view can overwrite siblings or remove a reducer.",
       "acceptance": "Modify one map and verify its reduce function and all sibling views remain present.",
       "source": "https://docs.couchdb.org/en/stable/ddocs/ddocs.html"
@@ -326,7 +326,7 @@
       "title": "Dynamic column qualifiers",
       "severity": "Moderate",
       "status": "Evidence",
-      "path": "tables.*.shape / extensions",
+      "path": "tables.*.additionalProperties / extensions",
       "review": "Keep qualifier sets open",
       "acceptance": "Compare the descriptor before and after inserting a previously unseen qualifier.",
       "source": "https://hbase.apache.org/docs/datamodel/"
@@ -337,7 +337,7 @@
       "title": "Node key versus composite uniqueness",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "nodeTypes.*.constraints.*.extension",
+      "path": "nodeTypes.*.constraints.*.$ext",
       "review": "Uniqueness alone permits missing members, while per-field uniqueness rejects valid combinations.",
       "acceptance": "Try a missing property, a duplicate pair and a repeated tenant with a distinct code on an edition supporting node keys.",
       "source": "https://neo4j.com/docs/cypher-manual/current/schema/constraints/create-constraints/"
@@ -348,7 +348,7 @@
       "title": "Derived composite tuple",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "types.*.properties.*.extension",
+      "path": "types.*.properties.*.$ext",
       "review": "Reordered or writable tuple components change identity and lookup behavior.",
       "acceptance": "Change one source attribute and inspect the derived tuple. Compare the order and missing-slot behavior.",
       "source": "https://docs.datomic.com/schema/schema-reference.html"
@@ -359,7 +359,7 @@
       "title": "First matching dynamic template wins",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.extension",
+      "path": "collections.*.$ext",
       "review": "Future fields may receive the wrong mapping without any change to existing fields.",
       "acceptance": "Index a new product_id field into two fresh indexes with reversed templates. Compare the mapped type.",
       "source": "https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-templates"
@@ -370,7 +370,7 @@
       "title": "Alias routes reads and writes differently",
       "severity": "Critical",
       "status": "Root entity",
-      "path": "extensions.aliases.*",
+      "path": "extensions.aliases.*.$definition",
       "review": "Test read filter and write routing separately",
       "acceptance": "Write through the alias, identify the receiving index and test the search filter separately.",
       "source": "https://docs.opensearch.org/latest/api-reference/alias/create-alias/"
@@ -381,7 +381,7 @@
       "title": "Multiple named vector spaces",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.extension",
+      "path": "collections.*.$ext",
       "review": "A query can use the wrong metric or reject its vector dimensions.",
       "acceptance": "Query both names with valid dimensions and then exchange vector lengths. Compare each metric after recreation.",
       "source": "https://qdrant.tech/documentation/manage-data/collections/"
@@ -392,7 +392,7 @@
       "title": "Dynamic fields in a reserved JSON container",
       "severity": "Moderate",
       "status": "Inline DSL",
-      "path": "collections.*.extension",
+      "path": "collections.*.$ext",
       "review": "An omitted setting rejects extra fields or creates an invalid reserved column.",
       "acceptance": "Insert an extra scalar field with the switch on and off and compare the resulting schema and read behavior.",
       "source": "https://milvus.io/docs/v2.5.x/enable-dynamic-field.md"
@@ -414,7 +414,7 @@
       "title": "Real-time continuous aggregates",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "materializedViews.*.extension",
+      "path": "materializedViews.*.$ext",
       "review": "Queries may omit recent data despite identical refresh schedules.",
       "acceptance": "Insert a recent row beyond the materialization watermark and query before the next refresh under each setting.",
       "source": "https://www.tigerdata.com/docs/learn/continuous-aggregates/real-time-aggregates"
@@ -425,7 +425,7 @@
       "title": "Primary-key name and covering columns discarded",
       "severity": "High",
       "status": "Regression tested",
-      "path": "constraints.*.name / include",
+      "path": "constraints.primaryKey.*.include",
       "review": "Physical key name and included fields survived replay",
       "acceptance": "Run both DDL variants and compare pg_constraint and pg_get_constraintdef. The probe did this with PGlite.",
       "source": "https://www.postgresql.org/docs/17/sql-createtable.html"
@@ -436,7 +436,7 @@
       "title": "Single-property checks can under-report dependencies",
       "severity": "High",
       "status": "Regression tested",
-      "path": "properties.a.constraints.valid",
+      "path": "properties.a.checks / checks",
       "review": "Parser rejects a cross-column check on one property",
       "acceptance": "Compare normalized fields with pg_constraint.conkey. Attempt removing b in a disposable copy.",
       "source": "https://www.postgresql.org/docs/17/sql-createtable.html"
@@ -447,8 +447,8 @@
       "title": "Pending validation upgraded silently",
       "severity": "High",
       "status": "Regression tested",
-      "path": "constraints.*.validation.state",
-      "review": "Pending state rejected before SQL generation",
+      "path": "constraints.checks.*.$ext",
+      "review": "NOT VALID survives PostgreSQL replay and discovery",
       "acceptance": "Change just the validation state and compare emitted SQL. Verify convalidated when supported.",
       "source": "https://www.postgresql.org/docs/17/sql-createtable.html"
     },
@@ -469,9 +469,9 @@
       "title": "Composite FK with selective SET NULL",
       "severity": "Critical",
       "status": "Regression tested",
-      "path": "tables.*.constraints.*.deleteFields",
+      "path": "tables.*.properties.*.foreignKeys.*.deleteFields",
       "review": "Only customer_id cleared. Tenant 2 preserved",
-      "acceptance": "The two-column probe failed with SQLSTATE 23502 under generated SQL. The correct clause preserved tenant 2 and cleared customer_id.",
+      "acceptance": "Replay the two-column key and delete the referenced row. Verify tenant 2 is preserved and only customer_id is cleared.",
       "source": "https://www.postgresql.org/docs/17/sql-createtable.html"
     },
     {
@@ -504,7 +504,7 @@
       "status": "Regression tested",
       "path": "properties.*.type / nullable",
       "review": "LowCardinality nullable wrapper accepted",
-      "acceptance": "ClickHouse local accepted a null cast and returned the nested type. The generator rejected that same declaration.",
+      "acceptance": "Accept LowCardinality(Nullable(String)) with column nullability. Reject treating Array(Nullable(String)) as nullable at the column level.",
       "source": "https://clickhouse.com/docs/reference/data-types/lowcardinality"
     },
     {
@@ -513,7 +513,7 @@
       "title": "Unrecognized settings dialect still emitted",
       "severity": "High",
       "status": "Regression tested",
-      "path": "tables.*.native.language",
+      "path": "tables.*.$ext.language",
       "review": "Unknown settings language rejected",
       "acceptance": "Mutate only the language marker. Require a diagnostic before any SQL is emitted.",
       "source": "https://clickhouse.com/docs/concepts/best-practices/use-materialized-views"
@@ -524,7 +524,7 @@
       "title": "Creation time changes materialized rows",
       "severity": "High",
       "status": "Outside schema",
-      "path": "materializedViews.*.materialization",
+      "path": "materializedViews.*.refresh / storage",
       "review": "Historical population needs independent evidence",
       "acceptance": "Compare the bundled ClickHouse report across original, fresh and upgrade paths. This is prior live evidence.",
       "source": "https://clickhouse.com/docs/concepts/best-practices/use-materialized-views"
@@ -535,7 +535,7 @@
       "title": "Missing values in a unique index",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "collections.*.indexes.*.extension",
+      "path": "collections.*.indexes.*.$ext",
       "review": "An ordinary unique index can reject a second missing value unexpectedly.",
       "acceptance": "Insert two documents without email and compare with two explicitly null values under each definition.",
       "source": "https://www.mongodb.com/docs/manual/core/index-unique/"
@@ -546,7 +546,7 @@
       "title": "Deliberately untyped columns",
       "severity": "Moderate",
       "status": "Inline DSL",
-      "path": "tables.*.extension",
+      "path": "tables.*.$ext",
       "review": "Retain untyped SQLite DDL",
       "acceptance": "Inspect PRAGMA table_info and typeof after inserting integer, real and null values.",
       "source": "https://sqlite.org/lang_createtable.html"
@@ -557,7 +557,7 @@
       "title": "Conditional uniqueness",
       "severity": "Control",
       "status": "Control",
-      "path": "indexes.*.where",
+      "path": "indexes.*.$where",
       "review": "Keep index predicate",
       "acceptance": "Two non-leaders may coexist. A second leader for the same team must fail.",
       "source": "https://www.sqlite.org/partialindex.html"
@@ -568,7 +568,7 @@
       "title": "Table kind changes enforcement",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.extension",
+      "path": "tables.*.$ext",
       "review": "The same PK can change from informational to enforced when recreated on a different table kind.",
       "acceptance": "Compare table kind, key metadata and observed duplicate rejection in disposable tables.",
       "source": "https://docs.snowflake.com/en/sql-reference/constraints"
@@ -579,7 +579,7 @@
       "title": "Optimizer reliance is independent of enforcement",
       "severity": "High",
       "status": "Inline DSL",
-      "path": "tables.*.constraints.*.extension",
+      "path": "tables.*.constraints.*.$ext",
       "review": "An optimizer may rely on a condition that has never been verified.",
       "acceptance": "Compare reconstructed constraint text and metadata on a supported runtime. Validate data before enabling reliance.",
       "source": "https://docs.databricks.com/aws/en/tables/constraints"

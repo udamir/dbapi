@@ -1,31 +1,28 @@
 const assert=require('node:assert/strict')
 const {PGlite}=require('@electric-sql/pglite')
-const {load,resolve,normalizeConstraints}=require('./references.cjs')
-const {inspect}=require('./native.cjs')
+const {validateFile,validateDocument:verify}=require('../lib/validate.cjs')
 const {generate}=require('../poc/flyway/generate.cjs')
 const {discover}=require('../poc/flyway/discover.cjs')
 const {plan}=require('../poc/liquibase/reverse/generate.cjs')
-const read=file=>load(require('node:path').join(__dirname,'..',file)).document
-const pg=read('examples/postgresql/schema.dbapi.yaml')
-const ch=read('examples/clickhouse/schema.dbapi.yaml')
+const {expand,compact}=require('./compact.mjs')
+const read=file=>expand(validateFile(require('node:path').join(__dirname,'..',file)))
+const pg=read('poc/flyway/results/postgresql/head.dbapi.yaml')
+const ch=read('poc/flyway/results/clickhouse/head.dbapi.yaml')
 const test=(doc,modify)=>{const copy=structuredClone(doc);modify(copy);return copy}
-const verify=d=>inspect(d,{lookup:p=>resolve(d,p)})
-const T='#/tables/Orders/properties/'
-const temporal=test(pg,d=>d.tables.Orders.temporal={mode:'systemVersioned',period:[T+'id',T+'customer_id'],history:'#/tables/Customers'})
-verify(temporal)
-verify(read("examples/sqlserver/temporal.dbapi.yaml"))
+const temporal=read('examples/sqlserver/temporal.dbapi.yaml')
+const temporalTable=d=>Object.values(d.tables).find(t=>t.temporal)
 verify(read("examples/redis/search.dbapi.yaml"))
-assert.throws(()=>verify(test(temporal,d=>d.tables.Orders.temporal.period[0]=T+'customer_id')))
-assert.throws(()=>verify(test(temporal,d=>d.tables.Orders.temporal.history='#/tables/Orders')))
-assert.throws(()=>verify(test(pg,d=>d.extensions={securityLabels:{X:{language:'sql',value:'x',target:'#/tables/Orders/properties'}}})))
-const sqlite={dbapi:'0.1.0',database:{type:'sqlite'},tables:{T:{properties:{a:{type:'TEXT',nullable:true,constraints:{pk:{kind:'primaryKey'}}}}}}}
-normalizeConstraints(sqlite)
-for(const value of ['STRICT','WITHOUT ROWID'])assert.throws(()=>normalizeConstraints(test(sqlite,d=>d.tables.T.extension={language:'sql',value})))
-assert.throws(()=>normalizeConstraints(test(sqlite,d=>d.tables.T.properties.a.type='INTEGER')))
-assert.throws(()=>generate(test(pg,d=>d.tables.Orders.constraints.orders_pk.validation.state='pending')))
-assert.throws(()=>generate(test(ch,d=>d.tables.Events.extension.language='invalid')))
-assert.match(generate(test(ch,d=>d.tables.Events.properties.comment.type='LowCardinality(Nullable(String))')).files['V1__schema.sql'],/LowCardinality/)
-assert.throws(()=>generate(test(ch,d=>d.tables.Events.properties.comment.type='Array(Nullable(String))')))
+assert.throws(()=>verify(test(temporal,d=>{const period=temporalTable(d).temporal.period;period[0]=period[1]})))
+assert.throws(()=>verify(test(temporal,d=>{const name=Object.keys(d.tables).find(n=>d.tables[n].temporal);temporalTable(d).temporal.history='#/tables/'+name})))
+assert.throws(()=>verify(test(pg,d=>d.extensions={securityLabels:{X:{language:'sql',expression:'x',target:'#/tables/orders/properties'}}})))
+const sqlite={dbapi:'0.1.0',database:{type:'sqlite'},tables:{T:{properties:{a:{type:'TEXT',nullable:true,primaryKey:true}}}}}
+verify(sqlite)
+for(const value of ['STRICT','WITHOUT ROWID'])assert.throws(()=>verify(test(sqlite,d=>d.tables.T.$ext=value)))
+assert.throws(()=>verify(test(sqlite,d=>d.tables.T.properties.a.type='INTEGER')))
+assert.throws(()=>generate(test(pg,d=>d.tables.orders.constraints.primaryKey.orders_pkey={fields:['id'],$ext:'NOT VALID'})))
+assert.throws(()=>generate(test(ch,d=>d.tables.orders.$ext={language:'invalid',expression:'SETTINGS x=1'})))
+assert.match(generate(test(ch,d=>d.tables.orders.properties.note.type='LowCardinality(Nullable(String))')).files['V1__schema.sql'],/LowCardinality/)
+assert.throws(()=>generate(test(ch,d=>d.tables.orders.properties.note.type='Array(Nullable(String))')))
 const versions=['v1','v2'].map(v=>read('poc/liquibase/reverse/versions/clickhouse.'+v+'.yaml'))
 const approvals=['#/tables/orders/properties/obsolete','#/tables/orders/properties/memo->#/tables/orders/properties/note']
 const verified=['#/tables/orders/properties']
@@ -38,35 +35,100 @@ async function run(){
  const db=new PGlite()
  try{
   const fresh=d=>generate(d).files['V1__schema.sql']
+  const source=compact(pg)
+  assert.deepEqual(generate(source),generate(pg))
+  assert.deepEqual(plan(pg,source).changes,[])
+  const nativeIndex=test(source,d=>d.tables.orders.indexes.by_combo={
+    $keys:{language:'sql',expression:['customer_id', 'lower(currency)', 'id DESC NULLS LAST']},
+    include:['total']
+  })
+  const expected=/customer_id, lower\(currency\), id DESC NULLS LAST\) INCLUDE \(total\)/
+  assert.match(fresh(nativeIndex),expected)
+  assert.match(plan(source,nativeIndex).changes[0].sql,expected)
+  assert.throws(()=>generate(test(nativeIndex,d=>d.tables.orders.indexes.by_combo.keys=['id'])))
+  assert.throws(()=>generate(test(nativeIndex,d=>d.tables.orders.indexes.by_combo.$keys.language='clickhouse')))
+  const layout={}
+  require('./clickhouse.cjs').storage(layout,{
+    name:'orders',engine:'MergeTree',sorting_key:"customer_id, coalesce(total, 0), id",
+    primary_key:"customer_id",partition_key:"toStartOfInterval(created, INTERVAL 1 DAY)"
+  })
+  const projection=require('./format.mjs').modernize({database:{type:'clickhouse'},tables:{orders:layout}})
+  const t=projection.tables.orders
+  assert.deepEqual(t.layout.$orderBy,['customer_id','coalesce(total, 0)','id'])
+  assert.deepEqual(t.layout.primaryKey,['customer_id'])
+  assert.deepEqual(t.partitioning.$terms,['toStartOfInterval(created, INTERVAL 1 DAY)'])
+  const custom=test(ch,d=>Object.assign(d.tables.orders,t))
+  assert.match(fresh(custom),/PARTITION BY toStartOfInterval\(created, INTERVAL 1 DAY\) PRIMARY KEY \(customer_id\) ORDER BY \(customer_id, coalesce\(total, 0\), id\)/)
+  const noIndex=test(pg,d=>delete d.tables.orders.indexes.recent_paid)
+  const addedIndex=plan(noIndex,pg)
+  assert(addedIndex.changelog)
+  assert.match(addedIndex.changes[0].sql,/customer_id, id desc NULLS last\) INCLUDE \(total\) WHERE/)
+  const append=test(pg,d=>{
+    const orders=d.tables.orders
+    orders.properties.flag={type:'boolean',default:false}
+    orders.properties.label={type:'text',default:"O'Brien"}
+    orders.propertyOrder.push('label','flag')
+  })
+  const appended=plan(pg,append)
+  assert(appended.changelog)
+  assert.match(appended.changes[0].sql,/label text DEFAULT 'O''Brien'/)
+  assert.match(appended.changes[1].sql,/flag boolean DEFAULT false/)
+  const anonymous=test(pg,d=>{
+   const t=d.tables.customers
+   t.properties.id.primaryKey=true
+   delete t.constraints
+   d.tables.orders.properties.customer_id.foreignKeys={customers:'#/tables/customers'}
+  })
+  verify(anonymous)
+  const ddl=fresh(anonymous)
+  assert.doesNotMatch(ddl,/CONSTRAINT anonymous_|CONSTRAINT customers_pkey/)
+  assert.match(ddl,/ADD FOREIGN KEY \(customer_id\) REFERENCES sales\.customers MATCH/)
+  await db.exec(ddl)
+  await db.exec('DROP SCHEMA sales CASCADE')
   await db.exec(fresh(pg))
   await db.exec('DROP SCHEMA sales CASCADE')
+  const pending=test(pg,d=>d.tables.orders.constraints.checks.orders_total_check.$ext='NOT VALID')
+  const pendingSql=fresh(pending)
+  assert.match(pendingSql,/ADD CONSTRAINT orders_total_check CHECK .* NOT VALID/)
+  await db.exec(pendingSql)
+  const pendingState=await db.query("SELECT convalidated FROM pg_constraint WHERE conname='orders_total_check'")
+  assert.deepEqual(pendingState.rows,[{convalidated:false}])
+  const captured=await discover('postgresql',async q=>(await db.query(q)).rows,1)
+  assert.equal(captured.doc.tables.orders.constraints.checks.orders_total_check.$ext,'NOT VALID')
+  await db.exec('DROP SCHEMA sales CASCADE')
   const d=test(pg,d=>{
-   const t=d.tables.Orders
-   t.constraints.orders_pk.name='real_pk'
-   t.constraints.orders_pk.include=[T+'total']
+   const t=d.tables.orders
+   t.constraints.primaryKey={real_pk:{fields:['id'],include:['total']}}
    t.properties.note.name='remark'
-   t.properties.note.default={literal:"O'Brien"}
+   t.properties.note.default="O'Brien"
   })
   await db.exec(fresh(d))
   const rows=async q=>(await db.query(q)).rows
   assert.match((await rows("select pg_get_constraintdef(oid) ddl from pg_constraint where conname='real_pk'"))[0].ddl,/INCLUDE \(total\)/)
   assert.match((await rows("select column_default d from information_schema.columns where table_schema='sales' and column_name='remark'"))[0].d,/O''Brien/)
   await db.exec(`DROP SCHEMA sales CASCADE; CREATE SCHEMA sales;
-    CREATE TABLE sales.customers(tenant int,id int,x int,CONSTRAINT customer_pk PRIMARY KEY(tenant,id) INCLUDE(x));
+    CREATE TABLE sales.customers(tenant int,id int,x int,CONSTRAINT customer_x UNIQUE NULLS NOT DISTINCT (x),CONSTRAINT customer_pk PRIMARY KEY(tenant,id) INCLUDE(x));
     CREATE TABLE sales.orders(customer_id int,tenant int NOT NULL,CONSTRAINT fk FOREIGN KEY(tenant,customer_id) REFERENCES sales.customers ON DELETE SET NULL(customer_id))`)
   const before=await discover('postgresql',rows,1)
   const order=before.doc.tables.orders
   assert.equal(order.constraints,undefined)
   const fk=order.properties.tenant.foreignKeys.fk
   assert(!Object.hasOwn(fk,'name'))
-  assert.equal(fk.references,'#/tables/customers/properties/tenant')
-  assert.equal(order.properties.customer_id.foreignKeys.fk.references,'#/tables/customers/properties/id')
-  assert.deepEqual(fk.fieldOrder,['#/tables/orders/properties/tenant','#/tables/orders/properties/customer_id'])
+  assert.deepEqual(fk.references,[{tenant:'#/tables/customers/properties/tenant'},{customer_id:'#/tables/customers/properties/id'}])
+  assert.equal(order.properties.customer_id.foreignKeys,undefined)
+  const implicit=test(before.doc,d=>{
+    const ref=d.tables.orders.properties.tenant.foreignKeys.fk
+    ref.references='#/tables/customers'
+    ref.fields=['tenant','customer_id']
+  })
+  verify(implicit)
+  assert.match(fresh(implicit),/REFERENCES sales\.customers MATCH/)
   const changed=test(before.doc,d=>d.tables.orders.properties.tenant.foreignKeys.fk.onUpdate='CASCADE')
   assert.throws(()=>generate(changed,before.doc),/Foreign key alteration/)
   assert.equal(plan(before.doc,changed).changelog,null)
-  assert.deepEqual(fk.deleteFields,['#/tables/orders/properties/customer_id'])
-  assert.deepEqual(before.doc.tables.customers.constraints.customer_pk.include,['#/tables/customers/properties/x'])
+  assert.deepEqual(fk.deleteFields,['customer_id'])
+  assert.equal(before.doc.tables.customers.constraints.unique.customer_x.nullsNotDistinct,true)
+  assert.deepEqual(before.doc.tables.customers.constraints.primaryKey.customer_pk.include,['x'])
   await db.exec('DROP SCHEMA sales CASCADE')
   await db.exec(fresh(before.doc))
   assert.deepEqual((await discover('postgresql',rows,1)).doc,before.doc)

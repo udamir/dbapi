@@ -1,12 +1,11 @@
 dbapi: 0.1.0
 info: {title: Orders validation boundary, version: "1.0"}
-database: {type: dynamodb, version: "2012-08-10", name: example}
+database: {type: dynamodb, language: json, version: "2012-08-10", name: example}
 collections:
-  Orders:
-    name: orders
-    shape: open
+  orders:
+    additionalProperties: true
     properties:
-      pk: {type: S}
+      pk: S
     document:
       validation:
         mode: external
@@ -15,9 +14,8 @@ collections:
 extensions:
   validators:
     OrderInput:
-      target: "#/collections/Orders"
-      language: json
-      value:
+      target: "#/collections/orders"
+      $definition:
         type: object
         required: [pk, total]
         properties:

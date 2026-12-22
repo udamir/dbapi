@@ -1,83 +1,58 @@
 dbapi: 0.1.0
-info:
-  title: Sales catalog • postgresql
-  version: 0.9.0
 database:
   type: postgresql
-  version: "17.5"
-  name: postgres
   defaultNamespace: sales
+  version: "17.5"
 enums:
   status:
-    name: status
-    values:
-      draft:
-        value: draft
-      paid:
-        value: paid
-      cancelled:
-        value: cancelled
-    order:
-      - "#/enums/status/values/draft"
-      - "#/enums/status/values/paid"
-      - "#/enums/status/values/cancelled"
+    - draft
+    - paid
+    - cancelled
 tables:
   customers:
-    name: customers
-    shape: closed
     properties:
-      id:
-        type: bigint
+      id: bigint
       email:
         nullable: true
         type: text
     actions: []
-    keys:
-      customers_pkey:
-        purpose: identity
-        fields:
-          - "#/tables/customers/properties/id"
-        unique: true
-        validation:
-          mode: native
+    owner:
+      principal: postgres
+    propertyOrder:
+      - id
+      - email
     constraints:
-      customers_pkey:
-        kind: primaryKey
-        fields:
-          - "#/tables/customers/properties/id"
-        validation:
-          mode: native
-          state: validated
+      primaryKey:
+        customers_pkey:
+          - id
   orders:
-    name: orders
-    shape: closed
     properties:
       id:
         type: bigint
         generation:
           kind: identity
           mode: always
+          name: orders_id_seq
+          start: "1"
+          increment: "1"
+          min: "1"
+          max: "9223372036854775807"
+          cache: "1"
       customer_id:
         type: bigint
         foreignKeys:
           orders_customer_id_fkey:
             references: "#/tables/customers/properties/id"
-            validation:
-              mode: native
-              state: validated
             onDelete: CASCADE
             onUpdate: NO ACTION
             match: simple
       status:
         type: "#/enums/status"
-        default:
-          expression: "'draft'::sales.status"
-      total:
-        type: numeric(12,2)
+        default: draft
+      total: numeric(12,2)
       payload:
         type: jsonb
-        default:
-          expression: "'{}'::jsonb"
+        $default: "'{}'::jsonb"
       memo:
         nullable: true
         type: text
@@ -87,37 +62,28 @@ tables:
         generation:
           kind: computed
           mode: stored
-          expression: (total * 0.2)
+          $compute: (total * 0.2)
     actions: []
-    keys:
-      orders_pkey:
-        purpose: identity
-        fields:
-          - "#/tables/orders/properties/id"
-        unique: true
-        validation:
-          mode: native
+    owner:
+      principal: postgres
+    propertyOrder:
+      - id
+      - customer_id
+      - status
+      - total
+      - payload
+      - memo
+      - tax
     constraints:
-      orders_pkey:
-        kind: primaryKey
-        fields:
-          - "#/tables/orders/properties/id"
-        validation:
-          mode: native
-          state: validated
-      orders_total_check:
-        kind: check
-        fields:
-          - "#/tables/orders/properties/total"
-        validation:
-          mode: native
-          state: validated
-        expression: (total >= (0)::numeric)
-      payload_object:
-        kind: check
-        fields:
-          - "#/tables/orders/properties/payload"
-        validation:
-          mode: native
-          state: validated
-        expression: (jsonb_typeof(payload) = 'object'::text)
+      primaryKey:
+        orders_pkey:
+          - id
+      checks:
+        orders_total_check:
+          fields:
+            - total
+          $check: (total >= (0)::numeric)
+        payload_object:
+          fields:
+            - payload
+          $check: (jsonb_typeof(payload) = 'object'::text)

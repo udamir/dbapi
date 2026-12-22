@@ -3,3 +3,6 @@ node_modules/
 viewer/local/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+dist/
+release/

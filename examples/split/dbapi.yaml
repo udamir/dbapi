@@ -7,51 +7,27 @@ database:
   version: "3.45"
   name: main
   defaultNamespace: main
+  language: sql
 tables:
-  Orders:
-    name: orders
+  orders:
     properties:
-      order_id:
-        type: TEXT
-        constraints:
-          Primary:
-            kind: primaryKey
-            name: orders_pk
-            validation:
-              mode: native
-              enforcement: enabled
-      buyer:
-        type: TEXT
-      state:
-        type: TEXT
-        constraints:
-          State:
-            name: orders_state
-            kind: check
-            expression: state IN ('new','paid')
-            validation:
-              mode: native
-              enforcement: enabled
-    keys:
-      ById:
-        purpose: identity
-        fields:
-          - "#/tables/Orders/properties/order_id"
-        unique: true
-        validation:
-          mode: native
-          via:
-            - "#/tables/Orders/constraints/Primary"
+      order_id: TEXT
+      buyer: TEXT
+      state: TEXT
     id: sales.orders
     actions: []
-    shape: closed
     propertyOrder:
-      - "#/tables/Orders/properties/order_id"
-      - "#/tables/Orders/properties/buyer"
-      - "#/tables/Orders/properties/state"
-    extension:
-      language: sql
-      value: STRICT
+      - order_id
+      - buyer
+      - state
+    $ext: STRICT
+    constraints:
+      primaryKey:
+        orders_pk:
+          - order_id
+      checks:
+        orders_state:
+          $check: state IN ('new','paid')
 components:
   schemas:
     Order:

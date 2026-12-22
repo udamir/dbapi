@@ -1,0 +1,77 @@
+dbapi: 0.1.0
+info:
+  title: BigQuery / paidByTenant
+  version: 1.0.0
+  description: Clustered orders in an existing sales dataset. BigQuery primary keys are informational.
+database:
+  type: bigquery
+  language: sql
+  defaultNamespace: sales
+tables:
+  customers:
+    properties:
+      tenant_id: INT64
+      customer_id: INT64
+      display_name: STRING
+      email:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - customer_id
+      - display_name
+      - email
+    constraints:
+      primaryKey:
+        - tenant_id
+        - customer_id
+  orders:
+    properties:
+      tenant_id: INT64
+      order_id: INT64
+      customer_id: INT64
+      status_code: STRING
+      amount: NUMERIC
+      memo:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - customer_id
+      - status_code
+      - amount
+      - memo
+    constraints:
+      primaryKey:
+        - tenant_id
+        - order_id
+    layout:
+      clusterBy:
+        - tenant_id
+        - customer_id
+views:
+  paid_orders:
+    properties:
+      tenant_id: INT64
+      order_id: INT64
+      amount: NUMERIC
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - amount
+    dependsOn:
+      - "#/tables/orders"
+    $query: SELECT tenant_id, order_id, amount FROM `sales.orders` WHERE status_code = 'paid'
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/paid_orders"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM sales.paid_orders WHERE tenant_id = @tenant ORDER BY order_id
+      parameters:
+        "@tenant": INT64
+    result:
+      cardinality: many
+      decode: rows

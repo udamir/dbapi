@@ -1,0 +1,66 @@
+dbapi: 0.1.0
+info:
+  title: Databricks SQL / paidByTenant
+  version: 1.0.0
+  description: Delta tables and a paid orders view in an existing catalog schema.
+database:
+  type: databricks
+  language: sql
+tables:
+  customers:
+    properties:
+      tenant_id: BIGINT
+      customer_id: BIGINT
+      display_name: STRING
+      email:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - customer_id
+      - display_name
+      - email
+    $ext: USING DELTA
+  orders:
+    properties:
+      tenant_id: BIGINT
+      order_id: BIGINT
+      customer_id: BIGINT
+      status_code: STRING
+      amount: DECIMAL(14,2)
+      memo:
+        type: STRING
+        nullable: true
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - customer_id
+      - status_code
+      - amount
+      - memo
+    $ext: USING DELTA
+views:
+  paid_orders:
+    properties:
+      tenant_id: BIGINT
+      order_id: BIGINT
+      amount: DECIMAL(14,2)
+    propertyOrder:
+      - tenant_id
+      - order_id
+      - amount
+    dependsOn:
+      - "#/tables/orders"
+    $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
+operations:
+  paidByTenant:
+    reads:
+      - "#/views/paid_orders"
+    command:
+      language: sql
+      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = :tenant ORDER BY order_id
+      parameters:
+        :tenant: BIGINT
+    result:
+      cardinality: many
+      decode: rows

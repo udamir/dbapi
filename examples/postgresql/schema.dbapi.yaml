@@ -1,31 +1,23 @@
 dbapi: 0.1.0
 info: {title: Sales, version: "2.1.0"}
-database: {type: postgresql, version: "17", name: trading, defaultNamespace: sales}
+database: {type: postgresql, language: sql, version: "17", name: trading, defaultNamespace: sales}
 namespaces:
-  sales: {name: sales}
+  sales: {}
 enums:
-  State:
-    name: order_state
-    values:
-      New: {value: new}
-      Paid: {value: paid}
-    order: ["#/enums/State/values/New", "#/enums/State/values/Paid"]
+  order_state: [new, paid]
 tables:
-  Customers:
-    name: customers
-    shape: closed
+  customers:
     properties:
-      id:
-        type: bigint
-        constraints:
-          customers_pk:
-            kind: primaryKey
-            validation: {mode: native, state: validated}
-    propertyOrder: ["#/tables/Customers/properties/id"]
-  Orders:
+      id: bigint
+      email:
+        type: text
+        unique: true
+    constraints:
+      primaryKey:
+        customers_pk: [id]
+    propertyOrder: [id, email]
+  orders:
     id: sales-orders
-    name: orders
-    shape: closed
     properties:
       id:
         type: bigint
@@ -38,85 +30,144 @@ tables:
           min: 1
           max: "9223372036854775807"
           cache: 50
-        constraints:
-          orders_pk:
-            kind: primaryKey
-            validation: {mode: native, state: validated}
       customer_id:
         type: bigint
         foreignKeys:
           customer_fk:
-            references: "#/tables/Customers/properties/id"
+            references: "#/tables/customers/properties/id"
             match: simple
             onDelete: CASCADE
             onUpdate: NO ACTION
             deferrable: true
             initially: deferred
-            validation: {mode: native, state: validated, enforcement: enabled}
+      reference: text
       state:
-        type: "#/enums/State"
-        default: {literal: new}
+        type: "#/enums/order_state"
+        default: new
       created_at:
         type: timestamp with time zone
-        default: {expression: CURRENT_TIMESTAMP}
-      total: {type: "numeric(12,2)"}
+        $default: CURRENT_TIMESTAMP
+      total:
+        type: "numeric(12,2)"
+        checks:
+          - total >= 0
+      discount:
+        type: "numeric(12,2)"
+        default: 0
+        checks:
+          - discount >= 0
       tax:
         type: "numeric(12,2)"
         nullable: true
-        generation: {kind: computed, mode: stored, expression: "total * 0.20"}
+        generation: {kind: computed, mode: stored, $compute: "total * 0.20"}
       payload:
         type: jsonb
-        constraints:
-          payload_object:
-            kind: check
-            expression: "jsonb_typeof(payload) = 'object'"
-            validation: {mode: native, state: validated}
-        default: {literal: {}}
+        default: {}
         document:
           schema: "#/components/schemas/Payload"
           validation:
             mode: native
-            via: ["#/tables/Orders/constraints/payload_object"]
+            via: ["#/tables/orders/constraints/checks/payload_object"]
       note: {id: order-comment, type: text, nullable: true}
-    propertyOrder:
-      - "#/tables/Orders/properties/id"
-      - "#/tables/Orders/properties/customer_id"
-      - "#/tables/Orders/properties/state"
-      - "#/tables/Orders/properties/created_at"
-      - "#/tables/Orders/properties/total"
-      - "#/tables/Orders/properties/tax"
-      - "#/tables/Orders/properties/payload"
-      - "#/tables/Orders/properties/note"
-    keys:
-      ById:
-        purpose: identity
-        fields: ["#/tables/Orders/properties/id"]
-        unique: true
-        validation: {mode: native, via: ["#/tables/Orders/constraints/orders_pk"]}
+    propertyOrder: [id, customer_id, reference, state, created_at, total, discount, tax, payload, note]
+    constraints:
+      primaryKey:
+        orders_pk: [id]
+      unique:
+        orders_customer_reference_key: [customer_id, reference]
+      checks:
+        payload_object:
+          $check: "jsonb_typeof(payload) = 'object'"
+          fields: [payload]
+    checks:
+      - discount <= total
     indexes:
       recent_paid:
         method: btree
         keys:
-          - field: "#/tables/Orders/properties/customer_id"
-          - field: "#/tables/Orders/properties/created_at"
+          - customer_id
+          - field: created_at
             direction: desc
             nulls: last
-        include: ["#/tables/Orders/properties/total"]
-        where: "state = 'paid'"
+        include: [total]
+        $where: "state = 'paid'"
       payload_search:
         method: gin
-        keys:
-          - field: "#/tables/Orders/properties/payload"
-            extension: {language: sql, value: jsonb_path_ops}
+        $keys: ["payload jsonb_path_ops"]
       buyer_id:
         method: btree
         keys:
           - path:
-              field: "#/tables/Orders/properties/payload"
+              field: payload
               segments: [buyer, id]
               result: text
+    rowSecurity: enabled
+    policies:
+      paid_read:
+        command: select
+        roles: [{principal: PUBLIC}]
+        mode: permissive
+        $using: "state = 'paid'"
+  order_lines:
+    properties:
+      order_id:
+        type: bigint
+        foreignKeys:
+          orders:
+            references: "#/tables/orders/properties/id"
+            onDelete: CASCADE
+      line_no:
+        type: integer
+        checks: ["line_no > 0"]
+      sku: text
+    propertyOrder: [order_id, line_no, sku]
+    constraints:
+      primaryKey: [order_id, line_no]
+      unique:
+        order_id_sku: [order_id, sku]
+functions:
+  net_amount:
+    parameters:
+      gross: numeric
+      rebate: numeric
+    parameterOrder: [gross, rebate]
+    returns: numeric
+    volatility: immutable
+    security: invoker
+    $body: SELECT gross - rebate
+views:
+  receipts:
+    security: invoker
+    dependsOn: ["#/tables/orders", "#/functions/net_amount"]
+    $query: |
+      SELECT customer_id, reference, sales.net_amount(total, discount) AS net
+      FROM sales.orders WHERE state = 'paid'
+    properties:
+      customer_id: bigint
+      reference: text
+      net: numeric
+    propertyOrder: [customer_id, reference, net]
+operations:
+  findReceipt:
+    reads: ["#/views/receipts"]
+    command:
+      language: sql
+      statement: |
+        SELECT reference, net::text AS amount
+        FROM sales.receipts WHERE customer_id = $1 AND reference = $2
+      parameters:
+        $1: bigint
+        $2: text
+    result: {cardinality: zeroOrOne, decode: rows, schema: "#/components/schemas/Receipt"}
 components:
   schemas:
+    Receipt:
+      type: object
+      required: [reference, amount]
+      properties:
+        reference: {type: string}
+        amount: {type: string}
+      additionalProperties: false
     Payload:
       type: object
       additionalProperties: true

@@ -1,7 +1,5 @@
 {
   "db": "postgresql",
-  "from": "0.9.0",
-  "to": "1.0.0",
   "changes": [
     {
       "path": "#/tables/orders/properties/memo",
@@ -13,7 +11,7 @@
     {
       "path": "#/tables/orders/indexes/buyer_idx",
       "kind": "index",
-      "sql": "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[])) text_ops) WHERE (status = 'paid'::sales.status)"
+      "sql": "CREATE INDEX buyer_idx ON sales.orders USING btree (((payload #>> '{buyer,id}'::text[]))) WHERE (status = 'paid'::sales.status)"
     },
     {
       "path": "#/tables/orders/indexes/payload_idx",

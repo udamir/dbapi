@@ -6,36 +6,29 @@ database:
   type: influxdb3
   version: "3"
   name: app
+  language: json
 tables:
-  Samples:
-    name: samples
-    shape: open
+  samples:
+    additionalProperties: true
     properties:
-      base:
-        type: Int64
+      base: Int64
       value:
         type: Int64
         nullable: true
 operations:
   append:
     writes:
-      - "#/tables/Samples"
+      - "#/tables/samples"
     command:
       language: line-protocol
       measurement: samples
       parameters:
-        time:
-          required: true
-          schema: "#/components/schemas/Time"
-        reading:
-          required: true
-          schema: "#/components/schemas/Reading"
+        time: "#/components/schemas/Time"
+        reading: "#/components/schemas/Reading"
     effect:
       mode: insert
       completion: acknowledged
-    result:
-      cardinality: none
-      decode: discardAfterSuccess
+    result: none
 components:
   schemas:
     Time:

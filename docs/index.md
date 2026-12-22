@@ -6,7 +6,7 @@ hero:
   tagline: Describe a schema in YAML or JSON. Trace a dependency, compare revisions and see which changes affect callers.
   actions:
     - theme: brand
-      text: Try SQL conversion
+      text: Try native conversion
       link: /playground
     - theme: alt
       text: Review a change
@@ -15,6 +15,9 @@ hero:
       text: Read the specification
       link: /spec
 features:
+  - title: Browse database examples
+    details: Explore each provider by declaration and download complete YAML examples.
+    link: /examples
   - title: Define a contract
     details: Describe logical names, native types, constraints and operations in one DBAPI 0.1 document.
     link: /spec#document

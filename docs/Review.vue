@@ -1,13 +1,18 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import { parse } from "yaml";
+import { normalize } from "../src/normalize.ts";
 import pg1 from "../poc/flyway/results/postgresql/v1.dbapi.yaml?raw";
 import pg2 from "../poc/flyway/results/postgresql/head.dbapi.yaml?raw";
 import ch1 from "../poc/flyway/results/clickhouse/v1.dbapi.yaml?raw";
 import ch2 from "../poc/flyway/results/clickhouse/head.dbapi.yaml?raw";
+import lbPg1 from "../poc/liquibase/reverse/versions/postgresql.v1.yaml?raw";
+import lbPg2 from "../poc/liquibase/reverse/versions/postgresql.v2.yaml?raw";
+import lbCh1 from "../poc/liquibase/reverse/versions/clickhouse.v1.yaml?raw";
+import lbCh2 from "../poc/liquibase/reverse/versions/clickhouse.v2.yaml?raw";
 import "api-diff-viewer/style.css";
 import "./workbench.css";
-const samples = { postgresql: [pg1, pg2], clickhouse: [ch1, ch2] };
+const samples = { postgresql: [pg1, pg2], clickhouse: [ch1, ch2], lbPostgresql: [lbPg1, lbPg2], lbClickhouse: [lbCh1, lbCh2] };
 const dialect = ref("postgresql"),
   container = ref(),
   items = ref([]),
@@ -23,7 +28,9 @@ let viewer,
   closed = false;
 function render() {
   try {
-    const args = [before.value, after.value].map((s) => parse(s, { maxAliasCount: 0 }));
+    const args = [before.value, after.value].map((source) =>
+      normalize(parse(source, { maxAliasCount: 0 })),
+    );
     if (!args.every((d) => d?.dbapi)) throw Error("Expected two composed DBAPI documents");
     viewer?.destroy();
     error.value = "";
@@ -69,7 +76,7 @@ function jump(p) {
     <small>DBAPI 0.1.0 &nbsp; / &nbsp; Change review</small>
     <h1>Compare revisions</h1>
     <p>
-      Explore Flyway snapshots or paste two composed documents. Review missing objects before treating them as deletions.
+      Explore Flyway and Liquibase snapshots or paste two composed documents. Review expands compact declarations before comparing them. Check the discovery scope before treating missing objects as deletions.
     </p>
     <details>
       <summary>Edit revisions</summary>
@@ -83,8 +90,10 @@ function jump(p) {
     </details>
     <div class="bar">
       <select v-model="dialect" aria-label="Sample" @change="select">
-        <option value="postgresql">PostgreSQL</option>
-        <option value="clickhouse">ClickHouse</option>
+        <option value="postgresql">PostgreSQL · Flyway</option>
+        <option value="clickhouse">ClickHouse · Flyway</option>
+        <option value="lbPostgresql">PostgreSQL · Liquibase</option>
+        <option value="lbClickhouse">ClickHouse · Liquibase</option>
       </select>
       <select v-model="mode" aria-label="Layout" @change="viewer.setMode(mode)">
         <option value="side-by-side">Side by side</option>

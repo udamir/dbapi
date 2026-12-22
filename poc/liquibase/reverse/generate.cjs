@@ -19,7 +19,8 @@ function expr(s) {
   return s
 }
 function plan(before,after,approvals=[],verifiedScopes=[]) {
-  const a=compact(before), b=compact(after), db=b.database.type, pg=db==='postgresql'
+  const {legacy}=require('../../../tools/format.mjs')
+  const a=compact(legacy(before)), b=compact(legacy(after)), db=b.database.type, pg=db==='postgresql'
   if(!['postgresql','clickhouse'].includes(db)||a.dbapi!=='0.1.0'||a.dbapi!==b.dbapi||
      !eq(a.database,b.database)||!b.database.defaultNamespace) throw Error('Incompatible dialect, scope or DBAPI version')
   for(const x of [a,b])if(require('../../../tools/validation.cjs').bindings(x,p=>resolve(x,p)).length)throw Error('External validation requires a separate verified writer migration')
@@ -38,7 +39,7 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
     if(!t||!u){block(path,'Table creation, removal or move needs a separate plan');continue}
     const table=qualified(u.name||key)
     if(t.namespace||u.namespace){block(path,'Namespace override outside this profile');continue}
-    const clean=x=>omit(x,['properties','indexes'])
+    const clean=x=>omit(x,['properties','indexes','propertyOrder'])
     for(const k of union(clean(t),clean(u))) if(!eq(clean(t)[k],clean(u)[k]))
       block(path+'/'+escape(k),'Unsupported table change')
     if(!eq(foreignKeyMap(t,path),foreignKeyMap(u,path))){
@@ -51,10 +52,15 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
     }
     const removed=Object.keys(old).filter(k=>!Object.hasOwn(next,k))
     const added=Object.keys(next).filter(k=>!Object.hasOwn(old,k))
+    if(u.propertyOrder){
+      const rank=new Map(u.propertyOrder.map((ref,i)=>[ref,i]))
+      const pos=n=>rank.get(path+'/properties/'+escape(n))
+      added.sort((a,b)=>pos(a)-pos(b))
+    }
     const physical=(k,p)=>p.name||k
     const match=(x,y)=>(x.id||y.id)?!!x.id&&x.id===y.id:sameShape(x,y)
     const used=new Set()
-    let renamed=false
+    const renamed=new Map()
     for(const k of Object.keys(old)) {
       const col=old[k], p=path+'/properties/'+escape(k)
       let dest=k
@@ -70,9 +76,9 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
       const target=next[dest]
       if(!sameShape(col,target)||col.id!==target.id){block(p,'Column alteration needs an explicit conversion and backfill policy');continue}
       const from=physical(k,col), to=physical(dest,target)
+      renamed.set(k,dest)
       if(from!==to) {
         if(!col.id&&k!==dest&&!approvals.includes(p+'->'+path+'/properties/'+escape(dest))){block(p,'Review inferred rename');continue}
-        renamed=true
         add(p,'rename',`ALTER TABLE ${table} RENAME COLUMN ${ident(from)} TO ${ident(to)}`,
           {to:path+'/properties/'+escape(dest),basis:col.id?'stable ID':k===dest?'same key':'unique identical definition'})
       }
@@ -85,33 +91,51 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
     }
     for(const k of added.filter(k=>!used.has(k))){
       const c=next[k], p=path+'/properties/'+escape(k)
-      if(!c.type||Object.keys(omit(c,['name','id','type','nullable','default'])).length||
-         (c.default && (typeof c.default.expression!=='string'||Object.keys(c.default).length!==1))||
+      const literal=c.default?.literal
+      const scalar=typeof literal==='string'||typeof literal==='boolean'||Number.isFinite(literal)
+      if(!c.type||c.type.startsWith('#/')||Object.keys(omit(c,['name','id','type','nullable','default'])).length||
+         (c.default && ((!scalar && typeof c.default.expression!=='string')||Object.keys(c.default).length!==1))||
          (!pg&&!!c.nullable!==/^Nullable\(/.test(c.type))||(!c.nullable&&!c.default)){
         block(p,'Unsupported column or missing population policy');continue
       }
-      const def=c.default?' DEFAULT '+expr(c.default.expression):''
+      const value=typeof literal==='string'?"'"+literal.replaceAll("'","''")+"'":String(literal)
+      const def=c.default?' DEFAULT '+(scalar?value:expr(c.default.expression)):''
       add(p,'add',`ALTER TABLE ${table} ADD COLUMN ${ident(physical(k,c))} ${expr(c.type)}${def}${pg&&!c.nullable?' NOT NULL':''}`)
+    }
+    if(t.propertyOrder||u.propertyOrder){
+      const ids=props=>Object.keys(props).map(n=>path+'/properties/'+escape(n)).sort()
+      const valid=(order,props)=>Array.isArray(order)&&eq([...order].sort(),ids(props))
+      const names=new Map(Object.keys(old).map(n=>[path+'/properties/'+escape(n),n]))
+      const expected=(t.propertyOrder??[]).map(p=>names.get(p)).map(n=>renamed.get(n)??n)
+        .filter(n=>Object.hasOwn(next,n)).concat(added.filter(n=>!used.has(n))).map(n=>path+'/properties/'+escape(n))
+      if(!valid(t.propertyOrder,old)||!valid(u.propertyOrder,next)||!eq(expected,u.propertyOrder))
+        block(path+'/propertyOrder','Order must follow existing columns, renames and appended columns')
     }
     for(const n of union(t.indexes,u.indexes)){
       const i=u.indexes?.[n],p=path+'/indexes/'+escape(n)
       if(eq(t.indexes?.[n],i))continue
       if(!pg||t.indexes?.[n]||!i?.keys?.length){block(p,'Unsupported index operation');continue}
-      if(Object.keys(omit(i,['name','id','method','keys','unique','where'])).length||
-         i.keys.some(term=>Object.keys(omit(term,['field','expression','extension'])).length||
-           !!term.field===!!term.expression||(term.extension&&term.extension.language!=='sql'))){
+      if(Object.keys(omit(i,['name','id','method','keys','unique','where','include','nullsNotDistinct'])).length||
+         (i.nullsNotDistinct&&!i.unique)||
+         i.keys.some(term=>term.nativeTerm?Object.keys(term).length!==1:Object.keys(omit(term,['field','direction','nulls'])).length||
+           (term.direction&&!['asc','desc'].includes(term.direction))||
+           (term.nulls&&!['first','last'].includes(term.nulls))||
+           !term.field)){
         block(p,'Unsupported index term or option');continue
       }
+      const field=ref=>{
+        if(!ref.startsWith(path+'/properties/')||ref.split('/').length!==5)throw Error('Nonlocal index field')
+        const column=resolve(b,ref)
+        return ident(column.name||decodeURIComponent(ref.split('/').pop()).replaceAll('~1','/').replaceAll('~0','~'))
+      }
       const keys=i.keys.map(term=>{
-        let value
-        if(term.field) {
-          if(!term.field.startsWith(path+'/properties/')||term.field.split('/').length!==5)throw Error('Nonlocal index field')
-          const column=resolve(b,term.field)
-          value=ident(column.name||decodeURIComponent(term.field.split('/').pop()).replaceAll('~1','/').replaceAll('~0','~'))
-        } else value='('+expr(term.expression)+')'
-        return value+(term.extension?.value?' '+ident(term.extension.value):'')
+        if(term.nativeTerm)return expr(term.nativeTerm)
+        return field(term.field)+
+          (term.direction?' '+term.direction:'')+(term.nulls?' NULLS '+term.nulls:'')
       })
-      add(p,'index',`CREATE ${i.unique?'UNIQUE ':''}INDEX ${ident(i.name||n)} ON ${table} USING ${ident(i.method||'btree')} (${keys.join(', ')})${i.where?' WHERE '+expr(i.where):''}`)
+      const include=i.include?.length?' INCLUDE ('+i.include.map(field).join(', ')+')':''
+      const nulls=i.nullsNotDistinct?' NULLS NOT DISTINCT':''
+      add(p,'index',`CREATE ${i.unique?'UNIQUE ':''}INDEX ${ident(i.name||n)} ON ${table} USING ${ident(i.method||'btree')} (${keys.join(', ')})${include}${nulls}${i.where?' WHERE '+expr(i.where):''}`)
     }
   }
   for(const group of ['views','materializedViews'])for(const k of union(a[group],b[group])){
@@ -121,7 +145,7 @@ function plan(before,after,approvals=[],verifiedScopes=[]) {
        v.dependsOn.some(p=>!p.startsWith('#/tables/')||!resolve(b,p))){
       block(path,'Only new views with table dependencies are supported');continue
     }
-    if(v.actions?.length || Object.keys(omit(v,['name','id','query','dependsOn','properties','actions','shape',...(group==='materializedViews'?['extension','materialization']:[])])).length ||
+    if(v.actions?.length || (v.owner && (!pg||v.owner.principal!=='postgres')) || Object.keys(omit(v,['name','id','owner','query','dependsOn','properties','propertyOrder','actions',...(group==='materializedViews'?['extension','materialization']:[])])).length ||
       (v.extension&&v.extension.language!=='sql')){
       block(path,'Unsupported view metadata or enabled actions');continue
     }

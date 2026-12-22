@@ -34,7 +34,7 @@ function compose(approved,current){
  function verify(obj){
   if(typeof obj==='string'&&obj.startsWith('#/')){resolve(out,obj.replace('#/runtime/operations/','#/operations/').replace(/^(#\/operations\/[^/]+)\/parameters\//,'$1/command/parameters/'));count++;return}
   if(!obj||typeof obj!=='object')return
-  for(const [k,v] of Object.entries(obj))if(!['literal','extension','value'].includes(k))verify(v)
+  for(const [k,v] of Object.entries(obj))if(!['$ext','default','$definition'].includes(k))verify(v)
  }
  verify(out.operations)
  return {out,count}
@@ -48,7 +48,7 @@ for(const name of fs.readdirSync(examples).sort()){
  const {out,count}=compose(document,physical)
  assert.deepEqual(out,document)
  const changed=structuredClone(physical)
- const owner=(changed.tables||changed.collections||changed.keyPatterns).Orders
+ const owner=Object.values(changed.tables||changed.collections||changed.keyPatterns)[0]
  delete owner.properties[Object.keys(owner.properties)[0]]
  assert.throws(()=>compose(document,changed),/changed inventory/)
  const altered=structuredClone(document)
@@ -61,10 +61,10 @@ assert.equal(results.length,13)
 fs.writeFileSync(path.join(__dirname,'experiment.json'),JSON.stringify(results,null,2)+'\n')
 console.log(results.length,results.reduce((a,b)=>a+b.operations,0),results.reduce((a,b)=>a+b.operationPointers,0))
 const {document:example,lookup}=load(path.join(__dirname,'validator.yaml'))
-const policy=example.collections.Orders.document.validation
+const policy=example.collections.orders.document.validation
 const validator=lookup(policy.via[0])
-assert.equal(lookup(validator.target),example.collections.Orders)
-const validate=new (require('ajv'))().compile(validator.value)
+assert.equal(lookup(validator.target),example.collections.orders)
+const validate=new (require('ajv'))().compile(validator.$definition)
 assert(validate({pk:'ord-1',total:7}))
 for(const invalid of [{pk:'ord-1'},{pk:'ord-1',total:null},{pk:'ord-1',total:-1}])assert(!validate(invalid))
 console.log('External JSON Schema passed one valid and rejected three invalid inputs.')

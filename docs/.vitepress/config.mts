@@ -6,8 +6,10 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: "Guide", link: "/guide" },
+      { text: "Examples", link: "/examples" },
       { text: "Specification", link: "/spec" },
-      { text: "SQL playground", link: "/playground" },
+      { text: "Adapters", link: "/adapters" },
+      { text: "Playground", link: "/playground" },
       { text: "Review", link: "/review" },
     ],
     search: { provider: "local" },

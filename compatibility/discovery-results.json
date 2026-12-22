@@ -1,0 +1,482 @@
+[
+  {
+    "id": "01",
+    "rule": "G05",
+    "provider": "Amazon Redshift",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "02",
+    "rule": "G05",
+    "provider": "CockroachDB",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "03",
+    "rule": "G05",
+    "provider": "DuckDB",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Synthetic constraint labels lose authored names and can collide.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "04",
+    "rule": "G05",
+    "provider": "H2",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "05",
+    "rule": "G05",
+    "provider": "IBM Db2 LUW",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "06",
+    "rule": "G05",
+    "provider": "MariaDB",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "07",
+    "rule": "G05",
+    "provider": "Microsoft Access",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Named SQL is supported. A catalog name alone does not establish its provenance.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "08",
+    "rule": "G05",
+    "provider": "Microsoft SQL Server",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Fit native",
+    "basis": "Native metadata fixture",
+    "reason": "Catalog origin is explicit in is_system_named.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "09",
+    "rule": "G05",
+    "provider": "MySQL 8.4",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "10",
+    "rule": "G05",
+    "provider": "Oracle Database 21c",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Fit native",
+    "basis": "Native metadata fixture",
+    "reason": "Catalog origin is explicit in GENERATED.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "11",
+    "rule": "G05",
+    "provider": "PostgreSQL 17",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "12",
+    "rule": "G05",
+    "provider": "Snowflake",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "13",
+    "rule": "G05",
+    "provider": "SQLite",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Fit native",
+    "basis": "SQLite in memory",
+    "reason": "Stored table SQL distinguishes a named constraint from an internal index.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "14",
+    "rule": "G05",
+    "provider": "Supabase",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "15",
+    "rule": "G05",
+    "provider": "TimescaleDB",
+    "path": "tables.*.constraints.unique.* [G05]",
+    "rating": "Not fit",
+    "basis": "DDL and catalog fixtures",
+    "reason": "A physical identifier alone cannot establish source authorship.",
+    "assistance": "Matching source DDL verifies origin. Conflicting evidence blocks reconciliation."
+  },
+  {
+    "id": "16",
+    "rule": "G09",
+    "provider": "PostgreSQL 17",
+    "path": "tables.*.properties.*.foreignKeys.*.references [G09]",
+    "rating": "Not fit",
+    "basis": "PGlite",
+    "reason": "The original child fragment lacks the parent primary key.",
+    "assistance": "A parent from the same revision resolves ordered pairs. Incorrect revision or arity is rejected."
+  },
+  {
+    "id": "17",
+    "rule": "G09",
+    "provider": "SQLite",
+    "path": "tables.*.properties.*.foreignKeys.*.references [G09]",
+    "rating": "Not fit",
+    "basis": "SQLite in memory",
+    "reason": "The original child fragment lacks the parent primary key.",
+    "assistance": "A parent from the same revision resolves ordered pairs. Incorrect revision or arity is rejected."
+  },
+  {
+    "id": "18",
+    "rule": "G09",
+    "provider": "Supabase",
+    "path": "tables.*.properties.*.foreignKeys.*.references [G09]",
+    "rating": "Not fit",
+    "basis": "PostgreSQL profile fixture",
+    "reason": "The original child fragment lacks the parent primary key.",
+    "assistance": "A parent from the same revision resolves ordered pairs. Incorrect revision or arity is rejected."
+  },
+  {
+    "id": "19",
+    "rule": "G09",
+    "provider": "TimescaleDB",
+    "path": "tables.*.properties.*.foreignKeys.*.references [G09]",
+    "rating": "Not fit",
+    "basis": "PostgreSQL profile fixture",
+    "reason": "The original child fragment lacks the parent primary key.",
+    "assistance": "A parent from the same revision resolves ordered pairs. Incorrect revision or arity is rejected."
+  },
+  {
+    "id": "20",
+    "rule": "G10",
+    "provider": "Amazon Redshift",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "21",
+    "rule": "G10",
+    "provider": "CockroachDB",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "22",
+    "rule": "G10",
+    "provider": "DuckDB",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "23",
+    "rule": "G10",
+    "provider": "H2",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "24",
+    "rule": "G10",
+    "provider": "IBM Db2 LUW",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "25",
+    "rule": "G10",
+    "provider": "MariaDB",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "26",
+    "rule": "G10",
+    "provider": "Microsoft Access",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Named DDL control plus synthetic unnamed driver tuples passed the allocator. Anonymous Access DDL is outside this test.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "27",
+    "rule": "G10",
+    "provider": "Microsoft SQL Server",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "28",
+    "rule": "G10",
+    "provider": "MySQL 8.4",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "29",
+    "rule": "G10",
+    "provider": "Oracle Database 21c",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "30",
+    "rule": "G10",
+    "provider": "PostgreSQL 17",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "31",
+    "rule": "G10",
+    "provider": "Snowflake",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "32",
+    "rule": "G10",
+    "provider": "SQLite",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "33",
+    "rule": "G10",
+    "provider": "Supabase",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "34",
+    "rule": "G10",
+    "provider": "TimescaleDB",
+    "path": "tables.*.constraints.unique.* [G10]",
+    "rating": "Fit native",
+    "basis": "DDL and catalog fixtures",
+    "reason": "Stable keys across reordered tuples, reserved names, repeated members and prior assignments.",
+    "assistance": "No additional evidence needed for deterministic allocation."
+  },
+  {
+    "id": "35",
+    "rule": "W15",
+    "provider": "Amazon DynamoDB",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "36",
+    "rule": "W15",
+    "provider": "Amazon DynamoDB",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "37",
+    "rule": "W15",
+    "provider": "Apache HBase",
+    "path": "tables.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "38",
+    "rule": "W15",
+    "provider": "Azure Cosmos DB for NoSQL",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "39",
+    "rule": "W15",
+    "provider": "Azure Cosmos DB for NoSQL",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "40",
+    "rule": "W15",
+    "provider": "Cloud Firestore",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "41",
+    "rule": "W15",
+    "provider": "Cloud Firestore",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "42",
+    "rule": "W15",
+    "provider": "Couchbase",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "43",
+    "rule": "W15",
+    "provider": "Couchbase",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "44",
+    "rule": "W15",
+    "provider": "CouchDB",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "45",
+    "rule": "W15",
+    "provider": "CouchDB",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "46",
+    "rule": "W15",
+    "provider": "InfluxDB 3 Core",
+    "path": "tables.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "47",
+    "rule": "W15",
+    "provider": "Qdrant",
+    "path": "collections.*.properties",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Observed fields alone cannot establish the complete inventory.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  },
+  {
+    "id": "48",
+    "rule": "W15",
+    "provider": "Qdrant",
+    "path": "collections.*.properties.*.required",
+    "rating": "Not fit",
+    "basis": "Native metadata fixture",
+    "reason": "Sample frequency cannot establish mandatory presence.",
+    "assistance": "Catalog supplies proven facts. A matching approved declaration verifies the member contract."
+  }
+]

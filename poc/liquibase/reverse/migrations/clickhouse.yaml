@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: rename-f168d5678ef592e9
+      id: rename-9be7ced3d84dea09
       author: dbapi
       dbms: clickhouse
       runInTransaction: false
@@ -9,7 +9,7 @@ databaseChangeLog:
             splitStatements: false
             sql: ALTER TABLE sales.orders RENAME COLUMN memo TO note
   - changeSet:
-      id: drop-b2a073ca1a12b347
+      id: drop-283e5a9ad2035412
       author: dbapi
       dbms: clickhouse
       runInTransaction: false
@@ -18,7 +18,7 @@ databaseChangeLog:
             splitStatements: false
             sql: ALTER TABLE sales.orders DROP COLUMN obsolete
   - changeSet:
-      id: add-860781596568885f
+      id: add-96ca9043da9b0c47
       author: dbapi
       dbms: clickhouse
       runInTransaction: false
@@ -27,7 +27,7 @@ databaseChangeLog:
             splitStatements: false
             sql: ALTER TABLE sales.orders ADD COLUMN payload String DEFAULT '{}'
   - changeSet:
-      id: view-75239b77372c7eaa
+      id: view-010552f4e8c84084
       author: dbapi
       dbms: clickhouse
       runInTransaction: false
@@ -36,7 +36,7 @@ databaseChangeLog:
             splitStatements: false
             sql: CREATE VIEW sales.paid AS SELECT id, total FROM sales.orders WHERE state = 'paid'
   - changeSet:
-      id: materializedView-389151ecd879aced
+      id: materializedView-5a70a24a8e258db5
       author: dbapi
       dbms: clickhouse
       runInTransaction: false

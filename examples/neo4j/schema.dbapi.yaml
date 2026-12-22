@@ -1,0 +1,57 @@
+dbapi: 0.1.0
+info:
+  title: Neo4j / purchases
+  version: 1.0.0
+  description: An order graph with a directed purchase edge and label-specific uniqueness constraints.
+    Labels describe an open model.
+database:
+  type: neo4j
+  language: cypher
+graphs:
+  Sales:
+    nodes:
+      - "#/nodeTypes/Customer"
+      - "#/nodeTypes/Order"
+    edges:
+      - "#/edgeTypes/PLACED"
+nodeTypes:
+  Customer:
+    additionalProperties: true
+    properties:
+      customerId: STRING
+      displayName: STRING
+    constraints:
+      unique:
+        customer_id:
+          - customerId
+  Order:
+    additionalProperties: true
+    properties:
+      orderId: STRING
+      amount: INTEGER
+    constraints:
+      unique:
+        order_id:
+          - orderId
+edgeTypes:
+  PLACED:
+    from: "#/nodeTypes/Customer"
+    to: "#/nodeTypes/Order"
+    direction: directed
+    properties:
+      at: ZONED DATETIME
+operations:
+  purchases:
+    reads:
+      - "#/nodeTypes/Customer"
+      - "#/edgeTypes/PLACED"
+      - "#/nodeTypes/Order"
+    command:
+      language: cypher
+      statement: "MATCH (:Customer {customerId: $buyer})-[r:PLACED]->(o:Order) RETURN o.orderId, o.amount,
+        r.at ORDER BY r.at DESC"
+      parameters:
+        $buyer: STRING
+    result:
+      cardinality: many
+      decode: rows

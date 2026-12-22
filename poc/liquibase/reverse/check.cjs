@@ -47,6 +47,11 @@ async function data(db,base,upgrade) {
   }finally{await client.close()}
 }
 function guardTests(db,a,b){
+  const {expand}=require('../../../tools/compact.mjs')
+  assert.deepEqual(plan(a,expand(a)).changes,[])
+  assert.deepEqual(plan(expand(b),b).blockers,[])
+  a=expand(a)
+  b=expand(b)
   const changed=structuredClone(a)
   changed.tables.orders.properties.memo.nullable=true
   changed.tables.orders.properties.id.nullable=false
@@ -64,6 +69,7 @@ function guardTests(db,a,b){
   if(db==='clickhouse')rejected('unapproved drop',a,b)
   for(const [name,alter] of Object.entries({
     'duplicate ID':d=>{d.tables.orders.properties.memo.id='same';d.tables.orders.properties.id.id='same'},
+    'reordered columns':d=>d.tables.orders.propertyOrder.reverse(),
     'alter type':d=>d.tables.orders.properties.id.type='text',
     'ambiguous rename':d=>{
       const c=d.tables.orders.properties
@@ -83,6 +89,7 @@ function guardTests(db,a,b){
   const to=structuredClone(from)
   to.tables.orders.properties.other=to.tables.orders.properties.memo
   delete to.tables.orders.properties.memo
+  to.tables.orders.propertyOrder=to.tables.orders.propertyOrder.map(k=>k==='memo'?'other':k)
   assert.equal(plan(from,to).changes[0].basis,'stable ID')
   return unsupported
 }

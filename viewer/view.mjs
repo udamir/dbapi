@@ -1,5 +1,6 @@
 import {createViewer} from 'api-doc-viewer'
 import {compare} from 'api-smart-diff'
+import {normalize} from '../src/normalize.ts'
 const el=id=>document.getElementById(id)
 const data=JSON.parse(el('events').textContent)
 const picker=el('provider')
@@ -65,6 +66,7 @@ el('compare').onclick=()=>{
   viewer.openHistory({from:rows[rows.indexOf(target)-1].doc.version,version:target.doc.version})
 }
 function show(title,text,filename){
+  el('syntax').hidden=filename!=='schema.yaml'
   el('heading').textContent=title
   el('body').textContent=text
   el('download').onclick=()=>{
@@ -74,13 +76,13 @@ function show(title,text,filename){
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
-  el('details').showModal()
+  if(!el('details').open)el('details').showModal()
 }
-el('snapshot').onclick=()=>show('DBAPI · '+selected().doc.version,selected().yaml,'schema.yaml')
+el('snapshot').onclick=el('syntax').onchange=()=>show('DBAPI · '+selected().doc.version,selected()[el('syntax').value],'schema.yaml')
 el('review').onclick=()=>{
   const target=selected(),id=viewer.state().history?.from
   const base=id?row(id):rows[rows.indexOf(target)-1]
-  const {diffs,errors}=compare(base.doc.raw,target.doc.raw)
+  const {diffs,errors}=compare(normalize(base.doc.raw),normalize(target.doc.raw))
   const changes=diffs.filter(d=>d.path.join('.')!=='info.version').map(d=>
     d.path.join(' › ')+'   '+(JSON.stringify(d.before)??'∅')+' → '+(JSON.stringify(d.after)??'∅'))
   changes.unshift('Verify missing objects independently before removal.','')

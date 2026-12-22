@@ -20,7 +20,6 @@ async function build(){
     const {base}=inputs(db)
     const v1=convert(db,await catalog(db,base)).doc
     const v2=Y.parse(read('../generated/'+db+'.dbapi.yaml'))
-    v1.info.version='0.9.0'
     // These isolated inputs enumerate every sales.orders column under one principal.
     const verified=['#/tables/orders/properties']
     write('versions/'+db+'.v1.yaml',dump(v1))
@@ -29,8 +28,8 @@ async function build(){
     const {changelog,...report}=plan(v1,v2,[...approved,'#/tables/orders/properties/memo->#/tables/orders/properties/note'],verified)
     assert.deepEqual(report.blockers,[])
     const edited=structuredClone(v2)
-    if(db==='clickhouse')edited.materializedViews.totals.query+=' HAVING sum(total) > 10'
-    else edited.tables.orders.indexes.buyer_idx.where='total > 10'
+    if(db==='clickhouse')edited.materializedViews.totals.$query+=' HAVING sum(total) > 10'
+    else edited.tables.orders.indexes.buyer_idx.$where='total > 10'
     const revised=plan(v1,edited,[...approved,'#/tables/orders/properties/memo->#/tables/orders/properties/note'],verified)
     assert.deepEqual(revised.blockers,[])
     const sql=revised.changes.find(x=>x.kind===(db==='clickhouse'?'materializedView':'index')).sql

@@ -2,7 +2,19 @@
 
 This proof of concept applies trusted versioned and repeatable SQL with Flyway, reads the resulting sales catalog and exports a [DBAPI schema](../../SPEC.md). A separate generator reads only the serialized DBAPI documents. One snapshot produces a fresh installation. Two snapshots produce an upgrade from the original V1.
 
-The generator expands single-property constraints in both input versions before comparison. The exporter still emits canonical owner maps. Moving a rule alone does not require SQL. The [placement test](../../analytics/constraint-placement/probe.cjs) verifies both forms using the saved SQL. The generator’s existing constraint-kind limits still apply.
+For example, PostgreSQL's `recent_paid` index uses a plain column, an ordered term, an included column and a partial predicate.
+
+```yaml
+indexes:
+  recent_paid:
+    method: btree
+    keys: [customer_id, {field: id, direction: desc, nulls: last}]
+    include: [total]
+    $where: (status = 'paid'::sales.status)
+  payload_idx:
+    method: gin
+    $keys: [payload jsonb_path_ops]
+```
 
 ## Results from local servers
 
@@ -11,7 +23,7 @@ The generator expands single-property constraints in both input versions before 
 | PostgreSQL 17.5 | [V1, V2, repeatable](inputs/postgresql/) | [V1](results/postgresql/v1.dbapi.yaml) · [Head](results/postgresql/head.dbapi.yaml) | [Fresh](results/postgresql/fresh/) · [Upgrade](results/postgresql/upgrade/) | [Report](results/postgresql/report.json) |
 | ClickHouse 26.3.81.11 | [V1, V2, V3, repeatable](inputs/clickhouse/) | [V1](results/clickhouse/v1.dbapi.yaml) · [Head](results/clickhouse/head.dbapi.yaml) | [Fresh](results/clickhouse/fresh/) · [Upgrade](results/clickhouse/upgrade/) | [Report](results/clickhouse/report.json) |
 
-Each path ran on its own empty server. Both generated paths matched the original head for every captured catalog field and the complete exported DBAPI document. Each second generated Flyway migrate applied zero scripts. An empty array in a report's steps records that run. The comparison excludes Flyway history and normalizes the UUID of ClickHouse's private backing table. The document version tracks the target source revision. Generated Flyway numbering is independent.
+Each path ran on its own empty server. Both generated paths matched the original head for every captured catalog field and the complete exported DBAPI document. Each second generated Flyway migrate applied zero scripts. An empty array in a report's steps records that run. The comparison excludes Flyway history and normalizes the UUID of ClickHouse's private backing table. Generated Flyway numbering is independent.
 
 | Query or behavior | Original | Fresh | Upgrade |
 | --- | --- | --- | --- |
@@ -55,15 +67,19 @@ Use **one** generated directory per migration lineage. Fresh stands alone. For u
 
 - PostgreSQL covers enums, identity sequence options, generated columns, primary and foreign keys, checks, JSONB, expression and partial indexes, GIN operator classes, ordering, included columns and an ordinary view. A JSON object check and an indexed path cannot establish a full JSON Schema.
 - ClickHouse covers MergeTree, partitioning, sort and primary keys, TTL, settings, a skipping index, array and nullable types, defaults, materialized columns, a check, an ordinary view and one owned SummingMergeTree materialized view.
-- [Discovery](discover.cjs) uses the [PostgreSQL queries](postgres.cjs), ClickHouse system tables and a [shared catalog mapper](../liquibase/convert.cjs). No Liquibase runtime is involved. It is scoped to sales and simple dependencies. Objects outside the selected queries can be invisible. API actions, stable IDs and application contracts require separate declarations.
+- [Discovery](discover.cjs) uses the [PostgreSQL queries](../../tools/pg-catalog.cjs), ClickHouse system tables and a [shared catalog mapper](../liquibase/convert.cjs). No Liquibase runtime is involved. It is scoped to sales and simple dependencies. Objects outside the selected queries can be invisible. API actions, stable IDs and application contracts require separate declarations.
 - [Generation](generate.cjs) targets these fixtures with simple lowercase identifiers, native expressions and a V1 baseline. Delta supports unique identical column renames, appended columns with defaults or nullability, added PostgreSQL indexes and the example views. Unique matching can mistake a replacement for a rename. Ambiguous matches, drops and many unsupported edits fail. The checks do not exhaustively validate arbitrary nested settings. Test unfamiliar schemas on a disposable server.
 - Snapshots do not recover original scripts, checksums, callbacks, placeholders, undo operations, Java migrations, data transformations, sequence progress or deployment order. Flyway placeholder replacement is disabled. Preserve the original migration repository for historical replay. Catalog equality here applies only to the selected fields.
 
 
 ## DBAPI 0.1.0 safeguards
 
-Snapshots expose provider types, inline `extension` expressions and root `extensions` for named vendor resources. The catalog mappers use a private intermediate representation. Only the published projection is a 0.1.0 document. The test scope is the supplied sales schemas. Full catalog exports, arbitrary SQL and other deployment environments require separate verification.
+Catalog exports retain the observed server version. The input file and replay diagnostics identify the migration revision. The exporter omits release metadata and sandbox database names. Look for coverage and unresolved details in the report.
 
-A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. A Liquibase column removal requires a verified inventory of both revisions and separate approval for the specific column. Pass `--verified-scope=#/tables/orders/properties` only after independently verifying both lists for the same database and visibility context.
+The key gives the physical name unless `name` overrides it. An entry such as `customer_id: UInt64` expands to `customer_id: {type: UInt64}`. Local property lists use those keys. Cross-table foreign keys point to their target with a global pointer. Physical primary key names live in `constraints.primaryKey`. ClickHouse sorting stays in `layout` and implies no uniqueness.
+
+Literal defaults stay in `default`. SQL formulas use `$default`, `$compute`, `$check`, `$where` or `$query` according to purpose. ClickHouse partitions use `terms` or `$terms`, and time-based expiry uses `$at`. Use `$keys` for the whole index list if any term requires SQL, including an operator class. A local clause such as `GRANULARITY 4` uses `$ext`. Independent vendor resources live in root `extensions` and fall outside these sales catalogs.
+
+A unique identical match proposes a rename. Pass the reviewed source and destination as one quoted `#/path/from->#/path/to` argument, or retain an identical stable ID. The Flyway upgrade profile rejects column drops.
 
 The ClickHouse materialized view accumulates new inserts. Its creation does not reconstruct historical rows. Verify population independently. The detailed ClickHouse schema in examples requires a configured hot_cold storage policy with a cold volume. The portable migration fixture uses the local default storage environment.

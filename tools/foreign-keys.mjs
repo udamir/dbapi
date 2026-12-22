@@ -1,11 +1,25 @@
-// Shared by the browser SQL adapter, catalog readers and Node validators.
+// Internal catalog projection. The public property syntax is handled by links.mjs.
 // A compiled key is transient. Only property declarations are serialized.
 const escape = (s) => encodeURIComponent(s.replaceAll("~", "~0").replaceAll("/", "~1"));
-const pointer = /^([^#\s]*#\/(?:tables|foreignTables|collections|nodeTypes|edgeTypes)\/[^/#\s]+)\/properties\/[^/#\s]+$/;
+const pointer =
+  /^([^#\s]*#\/(?:tables|foreignTables|collections|nodeTypes|edgeTypes)\/[^/#\s]+)\/properties\/[^/#\s]+$/;
 const actions = new Set(["CASCADE", "RESTRICT", "NO ACTION", "SET NULL", "SET DEFAULT"]);
 const allowed = new Set([
-  "id", "fieldOrder", "onUpdate", "onDelete", "match", "deleteFields",
-  "deferrable", "initially", "validation", "extension", "comment", "description", "dependsOn",
+  "id",
+  "fieldOrder",
+  "targetOrder",
+  "implicit",
+  "onUpdate",
+  "onDelete",
+  "match",
+  "deleteFields",
+  "deferrable",
+  "initially",
+  "validation",
+  "extension",
+  "comment",
+  "description",
+  "dependsOn",
 ]);
 function check(ok, message) {
   if (!ok) throw Error(message);
@@ -16,14 +30,17 @@ function owner(ref) {
   return match[1];
 }
 function propertyMap(table, root) {
-  return new Map(Object.entries(table.properties ?? {}).map(([key, p]) => [
-    root + "/properties/" + escape(key), p,
-  ]));
+  return new Map(
+    Object.entries(table.properties ?? {}).map(([key, p]) => [root + "/properties/" + escape(key), p]),
+  );
 }
 function ordered(table, properties, fields) {
   const order = table.propertyOrder ?? [...properties.keys()];
   const subset = order.filter((ref) => fields.has(ref));
-  check(subset.length === fields.size && new Set(subset).size === fields.size, "Invalid propertyOrder for foreign key");
+  check(
+    subset.length === fields.size && new Set(subset).size === fields.size,
+    "Invalid propertyOrder for foreign key",
+  );
   return subset;
 }
 
@@ -33,7 +50,10 @@ function targetKey(target) {
 // Only the target key and canonical collision suffixes denote anonymous mappings.
 function implicit(key, target) {
   const base = targetKey(target);
-  return key === base || (key.startsWith(base + "~") && /^(?:[2-9]|[1-9]\d+)$/.test(key.slice(base.length + 1)));
+  return (
+    key === base ||
+    (key.startsWith(base + "~") && /^(?:[2-9]|[1-9]\d+)$/.test(key.slice(base.length + 1)))
+  );
 }
 
 export function attachForeignKey(table, fields, targets, options = {}, reservedNames = new Set()) {
@@ -41,10 +61,16 @@ export function attachForeignKey(table, fields, targets, options = {}, reservedN
   const properties = propertyMap(table, owner(fields[0]));
   const { name, ...metadata } = options;
   const natural = ordered(table, properties, new Set(fields));
-  check(natural.length === fields.length, "Duplicate foreign key property");
+  const repeated = natural.length !== fields.length;
   const target = owner(targets[0]);
-  check(targets.every((p) => owner(p) === target), "Mixed foreign key targets");
-  check(fields.every((p) => properties.has(p)), "Unknown local foreign key property");
+  check(
+    targets.every((p) => owner(p) === target),
+    "Mixed foreign key targets",
+  );
+  check(
+    fields.every((p) => properties.has(p)),
+    "Unknown local foreign key property",
+  );
   const used = new Set();
   for (const p of properties.values()) for (const key of Object.keys(p.foreignKeys ?? {})) used.add(key);
   let key = name;
@@ -54,15 +80,21 @@ export function attachForeignKey(table, fields, targets, options = {}, reservedN
     let suffix = 2;
     while (used.has(key) || reservedNames.has(key)) key = base + "~" + suffix++;
   } else {
-    check(typeof name === "string" && name.length && !used.has(name), "Duplicate or empty foreign key name " + name);
+    check(
+      typeof name === "string" && name.length && !used.has(name),
+      "Duplicate or empty foreign key name " + name,
+    );
     if (implicit(name, target)) metadata.name = name;
   }
-  if (natural.some((p, i) => p !== fields[i])) metadata.fieldOrder = [...fields];
+  if (repeated) metadata.targetOrder = [...targets];
+  if (repeated || natural.some((p, i) => p !== fields[i])) metadata.fieldOrder = [...fields];
   fields.forEach((p, i) => {
-    const declarations = properties.get(p).foreignKeys ??= {};
+    const declarations = (properties.get(p).foreignKeys ??= {});
     Object.defineProperty(declarations, key, {
       value: { references: targets[i], ...(i === 0 ? metadata : {}) },
-      enumerable: true, writable: true, configurable: true,
+      enumerable: true,
+      writable: true,
+      configurable: true,
     });
   });
 }
@@ -84,13 +116,23 @@ export function foreignKeyMap(table, root) {
     if (!properties.has(field)) continue;
     check(!Object.hasOwn(p, "foreignKey"), field + " use foreignKeys");
     if (!Object.hasOwn(p, "foreignKeys")) continue;
-    check(p.foreignKeys && typeof p.foreignKeys === "object" && !Array.isArray(p.foreignKeys) &&
-      Object.keys(p.foreignKeys).length, field + " expected nonempty foreignKeys map");
+    check(
+      p.foreignKeys &&
+        typeof p.foreignKeys === "object" &&
+        !Array.isArray(p.foreignKeys) &&
+        Object.keys(p.foreignKeys).length,
+      field + " expected nonempty foreignKeys map",
+    );
     for (const [key, entry] of Object.entries(p.foreignKeys)) {
-      check(key.length && entry && typeof entry === "object" && !Array.isArray(entry), field + " invalid foreign key");
+      check(
+        key.length && entry && typeof entry === "object" && !Array.isArray(entry),
+        field + " invalid foreign key",
+      );
       const { name, references, ...options } = entry;
-      if (name !== undefined) check(typeof name === "string" && name.length, field + " invalid foreign key name");
-      for (const option of Object.keys(options)) check(allowed.has(option), field + " unsupported foreign key field " + option);
+      if (name !== undefined)
+        check(typeof name === "string" && name.length, field + " invalid foreign key name");
+      for (const option of Object.keys(options))
+        check(allowed.has(option), field + " unsupported foreign key field " + option);
       const members = groups.get(key) ?? new Map();
       members.set(field, entry);
       groups.set(key, members);
@@ -102,9 +144,14 @@ export function foreignKeyMap(table, root) {
     const natural = ordered(table, properties, members);
     const declared = [...members.values()].find((m) => Object.hasOwn(m, "fieldOrder"));
     const fields = declared ? declared.fieldOrder : natural;
-    check(Array.isArray(fields) && fields.length === members.size &&
-      new Set(fields).size === members.size && fields.every((f) => members.has(f)), root + " invalid foreign key fieldOrder");
-    const { references, fieldOrder, ...options } = members.get(fields[0]);
+    check(
+      Array.isArray(fields) &&
+        (fields.length === members.size || declared?.targetOrder?.length === fields.length) &&
+        new Set(fields).size === members.size &&
+        fields.every((f) => members.has(f)),
+      root + " invalid foreign key fieldOrder",
+    );
+    const { references, fieldOrder, targetOrder, ...options } = members.get(fields[0]);
     const target = owner(references);
     if (!implicit(key, target)) options.name ??= key;
     if (options.name !== undefined) {
@@ -113,21 +160,35 @@ export function foreignKeyMap(table, root) {
     }
     const targets = fields.map((field, i) => {
       const member = members.get(field);
-      if (i) check(Object.keys(member).every((k) => k === "references"),
-        field + " foreign key options belong on the first member");
-      check(owner(member.references) === target, field + " mixed foreign key targets");
-      return member.references;
+      if (field !== fields[0])
+        check(
+          Object.keys(member).every((k) => k === "references"),
+          field + " foreign key options belong on the first member",
+        );
+      const ref = targetOrder?.[i] ?? member.references;
+      check(owner(ref) === target, field + " mixed foreign key targets");
+      return ref;
     });
     check(new Set(targets).size === targets.length, root + " duplicate foreign key target");
-    for (const key of ["onDelete", "onUpdate"]) if (options[key] !== undefined)
-      check(actions.has(options[key]), root + " invalid " + key);
-    if (options.match !== undefined) check(["simple", "full", "partial"].includes(options.match), root + " invalid match");
+    for (const key of ["onDelete", "onUpdate"])
+      if (options[key] !== undefined) check(actions.has(options[key]), root + " invalid " + key);
+    if (options.match !== undefined)
+      check(["simple", "full", "partial"].includes(options.match), root + " invalid match");
     if (options.initially !== undefined)
-      check(options.deferrable === true && ["deferred", "immediate"].includes(options.initially), root + " invalid foreign key deferral");
+      check(
+        options.deferrable === true && ["deferred", "immediate"].includes(options.initially),
+        root + " invalid foreign key deferral",
+      );
     const deleted = options.deleteFields;
-    if (deleted !== undefined) check(["SET NULL", "SET DEFAULT"].includes(options.onDelete) &&
-      Array.isArray(deleted) && deleted.length && new Set(deleted).size === deleted.length &&
-      deleted.every((ref) => members.has(ref)), root + " invalid foreign key deleteFields");
+    if (deleted !== undefined)
+      check(
+        ["SET NULL", "SET DEFAULT"].includes(options.onDelete) &&
+          Array.isArray(deleted) &&
+          deleted.length &&
+          new Set(deleted).size === deleted.length &&
+          deleted.every((ref) => members.has(ref)),
+        root + " invalid foreign key deleteFields",
+      );
     compiled.set(key, { ...options, fields, targets, target });
   }
   return compiled;
