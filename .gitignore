@@ -3,5 +3,5 @@ node_modules/
 dist/
 docs/.vitepress/cache/
 release/
-temp/viewer/local/
+temp/
 *.tsbuildinfo

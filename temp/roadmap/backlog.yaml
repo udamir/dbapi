@@ -1,9 +1,0 @@
-last_updated: "2026-12-22"
-tasks:
-  - id: "001"
-    name: "browser-entry"
-    kind: "be"
-    status: "in_design"
-    path: "001-browser-entry"
-    created: "2026-12-22"
-    ppid: 9054
