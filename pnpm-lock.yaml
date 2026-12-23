@@ -21,9 +21,6 @@ importers:
       '@dbapi/liquibase':
         specifier: workspace:*
         version: link:packages/liquibase
-      '@dbapi/spec':
-        specifier: workspace:*
-        version: link:packages/spec
       '@dbapi/tools':
         specifier: workspace:*
         version: link:packages/tools
@@ -92,8 +89,6 @@ importers:
       yaml:
         specifier: 2.9.1
         version: 2.9.1
-
-  packages/spec: {}
 
   packages/tools:
     dependencies:

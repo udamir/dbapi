@@ -9,25 +9,10 @@ database:
   defaultNamespace: main
   language: sql
 tables:
+  customers:
+    $ref: ./tables/customers.yaml
   orders:
-    properties:
-      order_id: TEXT
-      buyer: TEXT
-      state: TEXT
-    id: sales.orders
-    actions: []
-    propertyOrder:
-      - order_id
-      - buyer
-      - state
-    $ext: STRICT
-    constraints:
-      primaryKey:
-        orders_pk:
-          - order_id
-      checks:
-        orders_state:
-          $check: state IN ('new','paid')
+    $ref: ./tables/orders.json
 components:
   schemas:
     Order:
@@ -57,4 +42,4 @@ operations:
   saveOrder:
     include: ./operations/saveOrder.yaml
   findOrder:
-    include: ./operations/findOrder.yaml
+    $ref: ./operations/queries.json#/findOrder

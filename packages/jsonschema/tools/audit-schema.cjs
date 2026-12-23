@@ -31,19 +31,20 @@ function audit() {
     if (!validator(data))
       fail(where, ajv.errorsText(validator.errors, { separator: " | " }).slice(0, 1200));
   }
-  for (const file of fs.globSync("examples/**/*.yaml", { cwd: base }).sort()) {
+  for (const file of fs.globSync("examples/**/*.{yaml,json}", { cwd: base }).sort()) {
     const absolute = path.join(base, file);
     const source = fs.readFileSync(absolute, "utf8");
     try {
       const raw = YAML.parse(source, { uniqueKeys: true, maxAliasCount: 0 });
       if (!raw?.dbapi) {
-        const key = file.includes("/operations/") ? "operations" : "components";
+        // Split files hold one declaration, a map of declarations or shared components.
+        const key = file.match(/\/(operations|tables)\//)?.[1] ?? "components";
+        const validator = ajv.getSchema(schema.$id + "#/$defs/" + key);
         report.included.push(file);
-        verify(
-          file,
-          key === "components" ? raw.components : raw,
-          ajv.getSchema(schema.$id + "#/$defs/" + key),
-        );
+        if (key === "components") verify(file, raw.components, validator);
+        else if (file.endsWith(".json") && key === "operations")
+          for (const [name, value] of Object.entries(raw)) verify(file + "#/" + name, value, validator);
+        else verify(file, raw, validator);
         continue;
       }
       report.documents.push(file);
@@ -101,7 +102,7 @@ function audit() {
       visit(s[keyword], p + "/" + keyword);
   }
   visit(schema, "#");
-  assert(report.documents.length === 38 && report.included.length === 3 && report.examples > 0);
+  assert(report.documents.length === 38 && report.included.length === 5 && report.examples > 0);
   return report;
 }
 module.exports = { audit };

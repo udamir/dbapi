@@ -9,8 +9,7 @@ const schema = require("../dbapi.schema.json");
 const base = path.resolve(__dirname, "../../..");
 const own = (o, k) => Object.hasOwn(o, k);
 const files = [
-  "packages/spec/SPEC.md",
-  "packages/spec/README.md",
+  "spec/SPEC.md",
   "examples/README.md",
   "packages/jsonschema/README.md",
 ];

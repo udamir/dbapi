@@ -15,7 +15,7 @@ const archives = readFileSync("release/SHA256SUMS", "utf8")
     assert.equal(createHash("sha256").update(readFileSync(path)).digest("hex"), hash);
     return path;
   });
-assert.equal(archives.length, 5);
+assert.equal(archives.length, 4);
 const cwd = mkdtempSync(join(tmpdir(), "dbapi-consumer-"));
 const run = (bin, args) => execFileSync(bin, args, { cwd, stdio: "inherit" });
 try {
@@ -55,15 +55,15 @@ try {
     `
  const assert=require("node:assert/strict"), fs=require("node:fs");
  const tools=require("@dbapi/tools"), fw=require("@dbapi/flyway");
+ const examples=${JSON.stringify(resolve("examples"))};
  assert(require("@dbapi/jsonschema").$schema);
- assert(fs.statSync(require.resolve("@dbapi/spec/SPEC.md")).size);
- const doc=tools.validateFile(require.resolve("@dbapi/spec/examples/postgresql/schema.dbapi.yaml"));
+ const doc=tools.validateFile(examples+"/postgresql/schema.dbapi.yaml");
  assert(doc.tables.orders);
- tools.validateFile(require.resolve("@dbapi/spec/examples/split/dbapi.yaml"));
- const catalog=fs.readFileSync(require.resolve("@dbapi/spec/examples/README.md"),"utf8");
+ tools.validateFile(examples+"/split/dbapi.yaml");
+ const catalog=fs.readFileSync(examples+"/README.md","utf8");
  const profiles=[...catalog.matchAll(/\\]\\((\\w+\\/schema\\.dbapi\\.yaml)\\)/g)];
  assert.equal(profiles.length,37);
- for(const [,file] of profiles) tools.validateFile(require.resolve("@dbapi/spec/examples/"+file));
+ for(const [,file] of profiles) tools.validateFile(examples+"/"+file);
  fs.mkdirSync("scripts");
  fs.writeFileSync("scripts/V1__schema.sql","CREATE TABLE orders (id bigint PRIMARY KEY);");
  fw.fromFlyway("scripts",{engine:"postgresql",mode:"static"}).then(({document})=>{
@@ -72,7 +72,7 @@ try {
  });
  `,
   ]);
-  console.log("Verified five installed packages with ESM, CommonJS and TypeScript.");
+  console.log("Verified four installed packages with ESM, CommonJS and TypeScript.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

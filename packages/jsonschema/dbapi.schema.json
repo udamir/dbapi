@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   "title": "DBAPI 0.1.0",
-  "description": "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose includes, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+  "description": "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose include and $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
   "type": "object",
   "properties": {
     "dbapi": {
@@ -31,6 +31,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -66,6 +69,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -97,6 +103,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -132,6 +141,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -161,6 +173,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -192,6 +207,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -231,6 +249,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -259,6 +280,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -287,6 +311,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -318,6 +345,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -353,6 +383,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -385,6 +418,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -424,6 +460,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -455,6 +494,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -506,6 +548,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -542,6 +587,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -573,6 +621,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -606,6 +657,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -635,6 +689,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -666,6 +723,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -695,6 +755,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -722,6 +785,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -748,6 +814,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -774,6 +843,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -802,6 +874,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -833,6 +908,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -871,6 +949,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -910,6 +991,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -936,6 +1020,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -975,6 +1062,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -1005,6 +1095,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -1034,6 +1127,9 @@
           },
           {
             "$ref": "#/$defs/include"
+          },
+          {
+            "$ref": "#/$defs/fileReference"
           }
         ]
       },
@@ -1328,6 +1424,34 @@
       "examples": [
         {
           "include": "./orders.yaml"
+        }
+      ]
+    },
+    "fileReference": {
+      "type": "object",
+      "properties": {
+        "$ref": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^#]+(?:#(?:/(?:[^#~%\\s]|~[01]|%[0-9A-Fa-f]{2})*)*)?$",
+          "description": "JSON or YAML file relative to the containing file, with an optional JSON Pointer fragment. A file part is required. A $ref directive cannot have siblings or form cycles.",
+          "examples": [
+            "./tables/orders.json",
+            "./catalog.json#/tables/customers"
+          ]
+        }
+      },
+      "required": [
+        "$ref"
+      ],
+      "additionalProperties": false,
+      "description": "A JSON Reference replaces the entire declaration with the referenced file or the value at its fragment before expansion and reference resolution.",
+      "examples": [
+        {
+          "$ref": "./tables/orders.json"
+        },
+        {
+          "$ref": "./catalog.json#/tables/customers"
         }
       ]
     },
@@ -1846,6 +1970,9 @@
             },
             {
               "$ref": "#/$defs/include"
+            },
+            {
+              "$ref": "#/$defs/fileReference"
             }
           ]
         },
@@ -1875,6 +2002,9 @@
               },
               {
                 "$ref": "#/$defs/include"
+              },
+              {
+                "$ref": "#/$defs/fileReference"
               }
             ]
           },
@@ -1914,6 +2044,9 @@
               },
               {
                 "$ref": "#/$defs/include"
+              },
+              {
+                "$ref": "#/$defs/fileReference"
               }
             ]
           },
@@ -1949,6 +2082,9 @@
               },
               {
                 "$ref": "#/$defs/include"
+              },
+              {
+                "$ref": "#/$defs/fileReference"
               }
             ]
           },
@@ -1984,6 +2120,9 @@
               },
               {
                 "$ref": "#/$defs/include"
+              },
+              {
+                "$ref": "#/$defs/fileReference"
               }
             ]
           },

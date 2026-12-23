@@ -23,7 +23,6 @@
     "@dbapi/flyway": "workspace:*",
     "@dbapi/jsonschema": "workspace:*",
     "@dbapi/liquibase": "workspace:*",
-    "@dbapi/spec": "workspace:*",
     "@dbapi/tools": "workspace:*",
     "@electric-sql/pglite": "0.3.14",
     "@types/node": "26.6.6",

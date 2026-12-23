@@ -1,10 +1,11 @@
 # DBAPI 0.1.0
 
-Describe a database API in YAML or JSON. The [documentation portal](docs/index.md) includes a [conversion playground](docs/playground.md) and [compatibility guide](docs/compatibility.md) with examples and limitations for 37 databases.
+Describe a database API in YAML or JSON. The [documentation portal](https://udamir.github.io/dbapi/) includes a [conversion playground](https://udamir.github.io/dbapi/playground) and [compatibility guide](https://udamir.github.io/dbapi/compatibility) with examples and limitations for 37 databases.
 
-| Workspace package | Purpose |
+The [specification](spec/SPEC.md) and [37 database examples](examples) live at the repository root.
+
+| Package | Purpose |
 |---|---|
-| [@dbapi/spec](packages/spec) | [Specification](packages/spec/SPEC.md) and [examples](examples) |
 | [@dbapi/jsonschema](packages/jsonschema) | Draft 2020-12 JSON Schema, generator and audits |
 | [@dbapi/tools](packages/tools) | Validation, normalization and [native adapters](docs/adapters.md) for PostgreSQL, ClickHouse and Redis |
 | [@dbapi/flyway](packages/flyway) | Flyway SQL migration import and generation for PostgreSQL and ClickHouse |
@@ -36,8 +37,10 @@ The check audits examples, builds packages, type-checks TypeScript, runs tests a
 
 ## Verify distribution
 
-Run `pnpm release:pack` to create the five npm archives and SHA-256 checksums in `release/`. Run `pnpm test:tarballs` to install them together in a temporary project and exercise both module systems. To use the local release in a separate project, run `npm install /absolute/path/to/dbapi/release/*.tgz` there.
+Run `pnpm release:pack` to create the four npm archives and SHA-256 checksums in `release/`. Run `pnpm test:tarballs` to install them together in a temporary project and exercise both module systems. To use the local release in a separate project, run `npm install /absolute/path/to/dbapi/release/*.tgz` there.
 
-The workspace root is private. [Archived CLI, viewer and diff sources](temp/) are outside the packages and documentation build.
+## Documentation portal
+
+The [Docs workflow](.github/workflows/docs.yml) builds the VitePress site and publishes it to GitHub Pages on every push to `master`. Run it manually from the Actions tab to republish.
 
 [MIT license](LICENSE)

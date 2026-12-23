@@ -90,13 +90,13 @@ In this table, `T` is a nonempty native type string or a global pointer to an en
 | Each `partitioning.terms`, `layout.orderBy`, `layout.primaryKey`, `layout.clusterBy` or `layout.shardBy` element | Local property key `K` | `{field: K}` |
 | Operation `result` | The string `none` | `{cardinality: none, decode: discardAfterSuccess}` |
 
-Apply these rules recursively at **declared DBAPI positions only**. A field named `type`, `include`, `$ext` or `properties` in a declaration map is a member key. Do not expand inside literal data, JSON Schema, command payloads, expressions or vendor DSL. A type string always denotes the complete type at that position. Never parse dots, brackets or modifiers as structural shorthand. A descriptor with an unknown type cannot be reduced to a string.
+Apply these rules recursively at **declared DBAPI positions only**. A field named `type`, `include`, `$ref`, `$ext` or `properties` in a declaration map is a member key. Do not expand inside literal data, JSON Schema, command payloads, expressions or vendor DSL. A type string always denotes the complete type at that position. Never parse dots, brackets or modifiers as structural shorthand. A descriptor with an unknown type cannot be reduced to a string.
 
 [Materialized views](#materialized-view-declarations), [constraints](#constraints), [index terms](#index-representation), [expressions](#expressions) and [command parameters](#command-parameters) have their own position-specific rules. In particular, command parameters distinguish schema references from native types. Routine and key-template parameters do not acquire command binding semantics.
 
 ### Expansion and identity
 
-1. Reject duplicate mapping keys and compose includes. Expand declarations using the containing collection and position, before resolving declaration references, validating dependencies, comparing revisions or generating DDL. Each expansion must be deterministic and idempotent.
+1. Reject duplicate mapping keys and compose `include` and `$ref` directives. Expand declarations using the containing collection and position, before resolving declaration references, validating dependencies, comparing revisions or generating DDL. Each expansion must be deterministic and idempotent.
 2. Resolve global pointers on the **expanded declaration tree**. The expanded object defines the public member paths even when the source has only a scalar or list. Preserve the existing pointer conventions for ordered arrays, index terms, expression payloads and foreign key occurrences. Completion of a compact form must never infer an unknown catalog fact.
 3. Tools reporting source locations must map expanded members back to their source scalar, list element or object. For consumers that only traverse serialized JSON, export the expanded form. A change of form alone produces no semantic difference, rename, migration or change of stable identity.
 4. Reject conflicting forms at the same declaration, including duplicate facts supplied by a flat field and its wrapper. Apply [boolean defaults](#boolean-defaults) only after checking composition conflicts. Preserve the difference between absent data and explicit null, zero, false or empty values.
@@ -139,7 +139,7 @@ Every expression field accepts the same two forms.
 - **Short form** — Supply the native payload directly, as in `$default: CURRENT_TIMESTAMP` or `$where: {active: true}`. Preserve the native type, including ordered arrays, structured documents and scalar values where legal.
 - **Expanded form** — A map with exactly the keys `language` and `expression` specifies a nonempty language identifier and one native payload. Validate this shape as an explicit override. Every other shape is a short payload subject to the selected grammar.
 
-Decode the wrapper once. If native data itself has exactly those two keys, put the entire map inside the expanded form's `expression`. Never interpret nested vendor operators, includes or pointer-like strings inside the payload as DBAPI instructions. Recognize expression fields only at defined declaration positions. Names in declaration maps, native type strings, literal data, embedded JSON Schema and operation commands retain their own syntax. In particular, `command.language` selects the operation binding independently.
+Decode the wrapper once. If native data itself has exactly those two keys, put the entire map inside the expanded form's `expression`. Never interpret nested vendor operators, `include` or `$ref` directives or pointer-like strings inside the payload as DBAPI instructions. Recognize expression fields only at defined declaration positions. Names in declaration maps, native type strings, literal data, embedded JSON Schema and operation commands retain their own syntax. In particular, `command.language` selects the operation binding independently.
 
 ### Native term lists
 
@@ -153,7 +153,7 @@ Decode the wrapper once. If native data itself has exactly those two keys, put t
 ### Language resolution
 
 1. An expanded form overrides the language for that payload alone. Sibling expressions resolve independently.
-2. Otherwise inherit `database.language` from the document containing the declaration after composition. Included fragments inherit the entry document's default. References to separate documents preserve the target document's default.
+2. Otherwise inherit `database.language` from the document containing the declaration after composition. Fragments inserted by `include` or `$ref` inherit the entry document's default. References to separate documents preserve the target document's default.
 3. If both are omitted, use the provider's unambiguous default for that position. If the language is ambiguous, require an explicit choice. An unknown or incompatible language never falls back to another language. Preserve the payload for review, report the affected path and block exact generation until supported.
 
 Here the parameter default inherits SQL while the routine body selects PL/pgSQL.
@@ -239,7 +239,7 @@ Entities and nested records with a property contract are **closed by default**. 
 | `serialization` | API representation including `encoding`, `format` and precision policy. A storage type alone never determines the wire representation. |
 | `storage`, `$ext` | Persisted codec, compression, generated storage, encryption key reference, masking or physical storage attributes. |
 
-Properties, domains, routine parameters and named default constraints accept at most one of `default`, `$default` and `defaultSequence` where supported. Test presence by key, including for null and false. A named default constraint requires exactly one alternative. An identity or computed generation excludes all three. Every `default` value is literal, including objects with keys such as `language`, `expression`, `sequence` or `$default`. Never expand includes or resolve references inside it.
+Properties, domains, routine parameters and named default constraints accept at most one of `default`, `$default` and `defaultSequence` where supported. Test presence by key, including for null and false. A named default constraint requires exactly one alternative. An identity or computed generation excludes all three. Every `default` value is literal, including objects with keys such as `language`, `expression`, `sequence` or `$default`. Never expand `include` or `$ref` directives or resolve references inside it.
 
 The `type` rule applies to properties, system fields, domain bases, sequence types, routine signatures and nested type descriptors. A pointer such as `"#/enums/order_state"` or `"./types.yaml#/domains/Email"` resolves to the declared physical name and namespace. Reject a pointer to a non-type. Preserve native composite expressions such as `Array(String)` as a single string. Use explicit dependency pointers when a nested type cannot be linked by parsing. Do not duplicate element types in `items` unless the provider declares separate members.
 
@@ -601,7 +601,7 @@ For a ClickHouse materialized view, declare the SELECT in `$query`, the ordering
 
 - A text language such as SQL uses a string for each individual expression or term. A document language such as JSON accepts its actual native value, including maps, ordered lists, false, null and empty strings where legal. Check for the presence of `$ext` independently of payload truthiness.
 - Preserve exact source text when decoding would lose precision, duplicates or order. For binary payloads use a registered language ending in `+base64` with a canonical base64 string as the `expression` payload. The prefix identifies the underlying grammar, for example `bson+base64`.
-- DBAPI flags, includes, schema processing and reference rewriting stop at the payload. Address the whole fragment at `#/tables/events/properties/created_at/$ext` in either form. JSON Pointers into the fragment follow the serialized structure. Individual SQL clauses inside a string require a dialect parser. Unknown payloads survive review without being executed.
+- DBAPI flags, `include` and `$ref` directives, schema processing and reference rewriting stop at the payload. Address the whole fragment at `#/tables/events/properties/created_at/$ext` in either form. JSON Pointers into the fragment follow the serialized structure. Individual SQL clauses inside a string require a dialect parser. Unknown payloads survive review without being executed.
 - Declare dependencies, IDs and comments on the owner. Source provenance belongs to inspection evidence. Keep expression payloads opaque to generic reference resolution.
 
 ### Placement of vendor syntax
@@ -643,7 +643,7 @@ An attached entity requires a `target` global pointer to its owning declaration.
 
 Each grouped resource requires `$definition` in short or expanded form. The payload describes one complete resource. Optional common metadata is `id`, `name`, `namespace`, `catalog`, `description`, `comment`, `owner`, `dependsOn`, `actions` and `target`. The group supplies kind. Do not repeat `kind`, `handler`, `version`, `$ext` or `definition`. Allow the same key in distinct kinds. Extension keys identify declarations and never override the physical name in the DSL. Verify name and dependencies before generation.
 
-References use the full grouped path, such as `#/extensions/synonyms/ORDER_LOOKUP`, `#/extensions/rules/Guard` or `./metrics.yaml#/extensions/timescaledb.hypertables/Events`. Escape each pointer token normally. Moving a declaration changes the pointer even with a stable ID. A grouped member may be supplied by a sole include directive before composition.
+References use the full grouped path, such as `#/extensions/synonyms/ORDER_LOOKUP`, `#/extensions/rules/Guard` or `./metrics.yaml#/extensions/timescaledb.hypertables/Events`. Escape each pointer token normally. Moving a declaration changes the pointer even with a stable ID. A grouped member may be supplied by a sole `include` or `$ref` directive before composition.
 
 ### Attached and independently managed resources
 
@@ -685,7 +685,7 @@ tables:
 Use one DBAPI document. Composition, discovery, generation and verification are activities performed on this document. They introduce no additional document kinds, mandatory fields or coverage blocks.
 
 1. **Collect the source facts.** For a snapshot, use the authorized catalog for current physical definitions. For replay, use DDL or migrations at the requested revision. Use the original DDL for author intent. Never combine a historical child with an unrelated current parent. Keep the source, revision, affected global pointer and reason for uncertainty in converter diagnostics.
-2. **Compose approved input.** Compose includes, expand compact declarations and resolve global references under the [reference rules](#reference-format). Merge a reviewed DBAPI revision only within matching provider, database and namespace boundaries. Match verified IDs and unchanged keys. A confirmed rename preserves its stable ID. A confirmed drop followed by creation breaks continuity even when the shape is identical. Apply the [comparison rules](#comparison-and-preservation) to inferred renames. Never assign a fresh ID as evidence of historical continuity.
+2. **Compose approved input.** Compose `include` and `$ref` directives, expand compact declarations and resolve global references under the [reference rules](#reference-format). Merge a reviewed DBAPI revision only within matching provider, database and namespace boundaries. Match verified IDs and unchanged keys. A confirmed rename preserves its stable ID. A confirmed drop followed by creation breaks continuity even when the shape is identical. Apply the [comparison rules](#comparison-and-preservation) to inferred renames. Never assign a fresh ID as evidence of historical continuity.
 3. **Reconcile.** Preserve observed physical facts. Report conflicting names, types, ownership, permissions, metadata or versions before reusing a dependent declaration. Recheck each inherited command, binding, schema and dependency. Do not silently rewrite SQL or restore stale physical objects from an older revision. Incomplete discovery never authorizes removal.
 4. **Generate within the requested scope.** Keep application commands separate from physical DDL. Generating schema migrations must never execute example writes, introduce business logic from a caller, modify access to satisfy an assumed guarantee or embed test assertions in the database. A blocked dependency prevents exact generation of its dependents. Independent declarations can still be inspected.
 5. **Verify independently.** Compare an isolated reconstruction against a separately collected inventory. Exercise approved commands only in an authorized test environment with independent fixtures. A restored input is evidence of preservation. It does not prove that the database independently exposes it or that a deployment enforces it.
@@ -1082,25 +1082,49 @@ Use quoted URI fragments such as `"#/tables/orders"` for global DBAPI references
 |---|---|
 | Refer to the composed document | `"#/tables/orders"` |
 | Read a field from a separate document | `"./shared.yaml#/components/schemas/OrderId"` |
-| Insert a declaration from a file | `{include: ./operations/findOrder.yaml}` |
+| Insert a declaration from a file | `{include: ./operations/saveOrder.yaml}` |
+| Insert a declaration from a file or a value inside it | `{$ref: ./operations/queries.json#/findOrder}` |
 | Refer to a runtime argument | `"#/runtime/operations/findOrder/parameters/order_id"` |
 
 ### Splitting a specification across files
 
-A document may compose an operation from an adjacent file.
+A document may keep each declaration in a separate file. Two directives insert a file at a declaration position: `include` and `$ref`. Each directive is a map with a single key. It replaces the whole map with the referenced content.
+
+The directives are accepted as the value of each member of every collection in the [entity catalog](#entity-catalog), each grouped member under `extensions` and each operation. A `components.schemas` member accepts `include` only. The map key in the entry document stays the declaration key. The referenced file holds only the declaration body.
 
 ```yaml
+tables:
+  customers:
+    $ref: ./tables/customers.yaml
+  orders:
+    $ref: ./tables/orders.json
 operations:
+  saveOrder:
+    include: ./operations/saveOrder.yaml
   findOrder:
-    include: ./operations/findOrder.yaml
+    $ref: ./operations/queries.json#/findOrder
 ```
 
-The included operation uses `reads: ["#/tables/orders"]` and `schema: "./shared.yaml#/components/schemas/OrderId"`.
+A `$ref` value is a URI reference with a required file part and an optional fragment. Without a fragment it inserts the whole file. With a fragment it inserts the value at that JSON Pointer.
 
-1. Resolve an include path against the physical file that contains the directive. Replace the whole directive with the declaration. Reject extra sibling fields and include cycles.
-2. After composition, [expand compact declarations](#expansion-and-identity), check constraint placement and resolve references at their expanded paths. An included declaration belongs to its entry document. Its internal fragments start at that document's root. A relative external reference uses the **entry file** as its base, so the example reads shared.yaml beside the entry file. Moving the included operation does not change its references.
-3. For an external reference, load the target as its own document. Compose and expand a DBAPI target independently before resolving its fragment. Standalone schemas and native files retain their own syntax. A path without a fragment denotes the whole file. Resolvers must declare their allowed URI schemes and file boundaries. The split example uses a parameter schema in a separate document.
-4. Within each fragment, decode URI percent escapes once before JSON Pointer traversal. Encode a literal slash in a key as `~1`, tilde as `~0`, space as `%20` and hash as `%23`. Never apply URI decoding to the resulting data.
+```json
+{
+  "tables": {
+    "orders": {"$ref": "./tables/orders.json"},
+    "customers": {"$ref": "./catalog.json#/tables/customers"}
+  }
+}
+```
+
+The file `tables/orders.json` declares a foreign key to `"#/tables/customers/properties/customer_id"`. The operations use `reads: ["#/tables/orders"]` and `schema: "./shared.yaml#/components/schemas/OrderId"`.
+
+1. Resolve the file part of an `include` or `$ref` against the physical file that contains the directive. Target files may be JSON or YAML. Reject extra sibling fields and cycles, including cycles that mix both directives. A missing file or pointer fails composition.
+2. A `$ref` without a file part, such as `"#/tables/orders"`, is invalid. Use a global pointer string to refer within a document.
+3. Compose the target file's own directives relative to that file before traversing the fragment. A directive found at the fragment resolves relative to the file that contains it.
+4. After composition, [expand compact declarations](#expansion-and-identity), check constraint placement and resolve references at their expanded paths. An inserted declaration belongs to its entry document. Its internal fragments start at that document's root, so a foreign key or `reads` pointer in one entity file can target an entity from another file. A relative external reference uses the **entry file** as its base, so the example reads shared.yaml beside the entry file. Moving the inserted declaration does not change its references.
+5. `$ref` is a DBAPI directive only at the positions above. Inside JSON Schema, including `components.schemas` members, it keeps its JSON Schema meaning. It is literal inside literal data, `default` values, command payloads, native payloads and `$ext`. A declaration member named `$ref` is a member key.
+6. For an external reference, load the target as its own document. Compose and expand a DBAPI target independently before resolving its fragment. Standalone schemas and native files retain their own syntax. A path without a fragment denotes the whole file. Resolvers must declare their allowed URI schemes and file boundaries. The split example uses a parameter schema in a separate document.
+7. Within each fragment, decode URI percent escapes once before JSON Pointer traversal. Encode a literal slash in a key as `~1`, tilde as `~0`, space as `%20` and hash as `%23`. Never apply URI decoding to the resulting data.
 
 Composition is a DBAPI convention applied before [URI fragment traversal](https://www.rfc-editor.org/rfc/rfc6901#section-6). It preserves one global declaration tree across file boundaries. Runtime values belong only to the active execution.
 

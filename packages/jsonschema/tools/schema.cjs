@@ -34,6 +34,25 @@ const include = doc(
   "An include replaces the entire declaration before expansion and reference resolution.",
   { include: "./orders.yaml" },
 );
+const fileReference = doc(
+  object(
+    {
+      $ref: doc(
+        {
+          ...str,
+          pattern: "^[^#]+(?:#(?:/(?:[^#~%\\s]|~[01]|%[0-9A-Fa-f]{2})*)*)?$",
+        },
+        "JSON or YAML file relative to the containing file, with an optional JSON Pointer fragment. A file part is required. A $ref directive cannot have siblings or form cycles.",
+        "./tables/orders.json",
+        "./catalog.json#/tables/customers",
+      ),
+    },
+    ["$ref"],
+  ),
+  "A JSON Reference replaces the entire declaration with the referenced file or the value at its fragment before expansion and reference resolution.",
+  { $ref: "./tables/orders.json" },
+  { $ref: "./catalog.json#/tables/customers" },
+);
 const localKey = doc(
   { ...str, pattern: "^(?![^#\\s]*#/)" },
   "Exact local declaration key. Do not URI-encode, split at dots or use a pointer for an owned property.",
@@ -177,13 +196,14 @@ const vendor = doc(
     },
   },
 );
-const entry = (key) => choice(ref(key), ref("include"));
+const entry = (key) => choice(ref(key), ref("include"), ref("fileReference"));
 const group = { ...map(entry("vendor")), minProperties: 1 };
 const attached = {
   ...map(
     choice(
       { ...ref("vendor"), type: "object", properties: { target: ptr }, required: ["target"] },
       ref("include"),
+      ref("fileReference"),
     ),
   ),
   minProperties: 1,
@@ -252,6 +272,7 @@ const defs = {
   info,
   database,
   include,
+  fileReference,
   pointer,
   localKey,
   principal,
@@ -304,7 +325,7 @@ const schema = {
   $id: "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   title: "DBAPI 0.1.0",
   description:
-    "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose includes, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+    "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose include and $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
   ...object(properties, ["dbapi", "database"]),
   examples: [
     {

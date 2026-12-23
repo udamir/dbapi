@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitepress";
 export default defineConfig({
+  base: process.env.DOCS_BASE ?? "/",
   title: "DBAPI",
   description: "Declare, validate and convert database APIs",
   themeConfig: {

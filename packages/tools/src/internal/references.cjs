@@ -47,45 +47,83 @@ function load(entry, workspace = path.dirname(entry)) {
     return local(fileURLToPath(new URL(ref, pathToFileURL(base))));
   }
   let composed;
-  function read(file) {
-    if (cache.has(file)) return cache.get(file);
+  const directive = (value, key) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.hasOwn(value, key) &&
+    typeof value[key] === "string";
+  // Compose a file. With `declarations`, the file supplies a declaration and a root $ref is a directive.
+  // Returns the composed data with the physical file that holds its root.
+  function compose(file, declarations) {
+    const key = (declarations ? "d:" : "s:") + file;
+    if (cache.has(key)) return cache.get(key);
     assert(!active.has(file), "Circular include at " + file);
     active.add(file);
     try {
       const data = Y.parse(fs.readFileSync(file, "utf8"), { maxAliasCount: 0 });
-      // Restrict includes to declaration maps. Never interpret a literal field in a request.
+      // Restrict directives to declaration maps. Never interpret a literal field in a request.
+      // Component schemas accept include only: a JSON Schema $ref keeps its own meaning.
       const groups = Object.entries(data ?? {})
         .filter(([key]) => !["database", "dbapi", "info", "components", "extensions"].includes(key))
         .map(([, v]) => v);
-      if (data?.dbapi)
-        for (const group of [
-          ...groups,
-          data.components?.schemas,
-          ...Object.values(data.extensions ?? {}),
-        ]) {
-          for (const [key, value] of Object.entries(group || {})) {
-            if (
-              value &&
-              typeof value === "object" &&
-              Object.hasOwn(value, "include") &&
-              typeof value.include === "string"
-            ) {
-              assert.equal(Object.keys(value).length, 1, "An include cannot have siblings");
-              group[key] = structuredClone(read(fileAt(file, value.include)));
-            }
-          }
-        }
-      if (data && typeof data === "object" && typeof data.include === "string") {
-        assert.equal(Object.keys(data).length, 1, "An include cannot have siblings");
-        return read(fileAt(file, data.include));
+      if (data?.dbapi) {
+        for (const group of [...groups, ...Object.values(data.extensions ?? {})])
+          for (const [key, value] of Object.entries(group || {}))
+            if (directive(value, "include") || directive(value, "$ref"))
+              group[key] = insert(file, value);
+        for (const [key, value] of Object.entries(data.components?.schemas || {}))
+          if (directive(value, "include")) data.components.schemas[key] = insert(file, value, false);
       }
-      if (file === main) composed = data;
-      const document = data?.dbapi ? require("./compact.mjs").expand(data) : data;
-      cache.set(file, document);
-      return document;
+      const result =
+        directive(data, "include") || (declarations && directive(data, "$ref"))
+          ? locate(file, data, declarations)
+          : { data, file };
+      cache.set(key, result);
+      return result;
     } finally {
       active.delete(file);
     }
+  }
+  // Replace an include or $ref directive found in `base` with the content it names.
+  function insert(base, value, declarations = true) {
+    return locate(base, value, declarations).data;
+  }
+  function locate(base, value, declarations) {
+    if (directive(value, "include")) {
+      assert.equal(Object.keys(value).length, 1, "An include cannot have siblings");
+      const target = fileAt(base, value.include),
+        content = compose(target, declarations);
+      return { data: structuredClone(expanded(content.data)), file: content.file };
+    }
+    assert.equal(Object.keys(value).length, 1, "A $ref directive cannot have siblings");
+    const hash = value.$ref.indexOf("#");
+    assert(hash !== 0, "A $ref directive requires a file. Use a global pointer within a document");
+    const target = fileAt(base, hash < 0 ? value.$ref : value.$ref.slice(0, hash)),
+      fragment = hash < 0 ? "#" : value.$ref.slice(hash);
+    const id = "r:" + target + fragment;
+    assert(!active.has(id), "Circular $ref at " + target + fragment);
+    active.add(id);
+    try {
+      const content = compose(target, true);
+      const data = resolve(content.data, fragment);
+      if (directive(data, "include") || directive(data, "$ref"))
+        return locate(content.file, data, true);
+      return { data: structuredClone(data), file: content.file };
+    } finally {
+      active.delete(id);
+    }
+  }
+  const documents = new WeakMap();
+  function expanded(data) {
+    if (!data?.dbapi) return data;
+    if (!documents.has(data)) documents.set(data, require("./compact.mjs").expand(data));
+    return documents.get(data);
+  }
+  function read(file) {
+    const { data } = compose(file, false);
+    if (file === main && !composed) composed = data;
+    return expanded(data);
   }
   const main = local(entry),
     document = read(main);

@@ -1,8 +1,8 @@
 # DBAPI 0.1 examples
 
-Each profile describes one application. Check the linked engine reference for version requirements and deployment prerequisites. The [specification](../packages/spec/SPEC.md) defines how to interpret the declarations.
+Each profile describes one application. Check the linked engine reference for version requirements and deployment prerequisites. The [specification](../spec/SPEC.md) defines how to interpret the declarations.
 
-The [split SQLite example](split/dbapi.yaml) loads two operations from separate files. Keep the directory structure intact to resolve the includes and references to [shared schemas](split/shared.yaml).
+The [split SQLite example](split/dbapi.yaml) keeps each table and operation in its own YAML or JSON file, loaded with `include` and `$ref`. Keep the directory structure intact to resolve the directives and references to [shared schemas](split/shared.yaml).
 
 ## Detailed schema examples
 

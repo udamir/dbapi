@@ -4,7 +4,6 @@ DBAPI 0.1.0 describes one revision of a database API in YAML or JSON. Each packa
 
 | Package | What it provides |
 |---|---|
-| `@dbapi/spec` | [Specification](./spec), 37 [database examples](./examples) and a split-file example |
 | `@dbapi/jsonschema` | Draft 2020-12 JSON Schema for editors and structural validation |
 | `@dbapi/tools` | Semantic validation, normalization and [native conversion](./adapters) |
 | `@dbapi/flyway` | Flyway SQL import and migration file generation |
@@ -12,17 +11,17 @@ DBAPI 0.1.0 describes one revision of a database API in YAML or JSON. Each packa
 
 ## Install the package
 
-Install the tools and the reference examples from the registry when published, or use the local release archives described in the repository README.
+Install the tools and the JSON Schema from the registry when published, or use the local release archives described in the repository README.
 
 ```sh
-pnpm add @dbapi/tools @dbapi/spec @dbapi/jsonschema
+pnpm add @dbapi/tools @dbapi/jsonschema
 ```
 
 <script setup>
 import schemaUrl from '../packages/jsonschema/dbapi.schema.json?url'
 </script>
 
-<a :href="schemaUrl" download="dbapi.schema.json">Download the JSON Schema</a> and associate it with `*.dbapi.yaml` in your editor. Use `require.resolve("@dbapi/jsonschema")` for the installed schema and `require.resolve("@dbapi/spec/SPEC.md")` for the specification.
+<a :href="schemaUrl" download="dbapi.schema.json">Download the JSON Schema</a> and associate it with `*.dbapi.yaml` in your editor. Use `require.resolve("@dbapi/jsonschema")` for the installed schema. The [specification](./spec) and [examples](./examples) are part of this portal.
 
 ## Write a document
 

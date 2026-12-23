@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 const dest = resolve("release");
 mkdirSync(dest, { recursive: true });
 const sums = [];
-for (const id of ["spec", "jsonschema", "tools", "flyway", "liquibase"]) {
+for (const id of ["jsonschema", "tools", "flyway", "liquibase"]) {
   const dir = "packages/" + id;
   const manifest = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
   execFileSync("pnpm", ["--dir", dir, "pack", "--pack-destination", dest], { stdio: "inherit" });
