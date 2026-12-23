@@ -56,7 +56,7 @@ validateDocument(full)
 console.log(toNative(full))
 ```
 
-`validateFile(path, workspace?)` composes local includes and resolves references inside the workspace. Its default boundary is the entry file’s directory. `validateDocument(value)` checks an in-memory revision. Both return the validated document or throw. Check the original file with `validateFile` when references point to other files. Network includes and YAML aliases are disabled.
+`validateFile(path, workspace?)` composes local `$ref` directives and resolves references inside the workspace. Its default boundary is the entry file’s directory. `validateDocument(value)` checks an in-memory revision. Both return the validated document or throw. Check the original file with `validateFile` when references point to other files. Network `$ref` targets and YAML aliases are disabled.
 
 The JSON Schema checks structure. The tools also check identity, local fields, key order, references and operation bindings. A server must still verify provider syntax, privileges and runtime behavior.
 

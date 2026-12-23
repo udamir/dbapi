@@ -63,7 +63,7 @@ const purposes = new Set([
     " ",
   ),
 ]);
-function inspect(doc, { include, visit, lookup, internal = false } = {}) {
+function inspect(doc, { visit, lookup, internal = false } = {}) {
   if (doc.dbapi !== "0.1.0") return;
   assert(
     !Object.hasOwn(doc, "extension") &&
@@ -120,10 +120,6 @@ function inspect(doc, { include, visit, lookup, internal = false } = {}) {
         );
         for (const [key, entry] of Object.entries(group)) {
           assert(key.trim() && map(entry), path + " invalid extension");
-          if (include && typeof entry.include === "string") {
-            assert.equal(Object.keys(entry).length, 1, "An include cannot have siblings");
-            group[key] = include(entry.include);
-          }
           const address = path + "/extensions/" + escape(kind) + "/" + escape(key);
           const obj = group[key];
           if (obj.id !== undefined) assert(typeof obj.id === "string", "Invalid extension ID");

@@ -84,7 +84,7 @@ test("static SQL retains repeated mappings, literal defaults, checks and compact
 test("vendor payloads and defaults remain opaque while obsolete authoring fields fail", () => {
   const doc = fromSql("CREATE TABLE a (id int PRIMARY KEY, payload jsonb)");
   const p = doc.tables.a.properties.payload;
-  p.default = { include: "missing", id: "a", extension: false, ref: "#/missing" };
+  p.default = { $ref: "./missing.json", id: "a", extension: false, ref: "#/missing" };
   p.$ext = { language: "json", expression: { nullable: false, ref: "#/missing" } };
   assert.deepEqual(validateDocument(doc), doc);
   for (const extra of [

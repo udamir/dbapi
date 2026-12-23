@@ -2,7 +2,7 @@
 
 Each profile describes one application. Check the linked engine reference for version requirements and deployment prerequisites. The [specification](../spec/SPEC.md) defines how to interpret the declarations.
 
-The [split SQLite example](split/dbapi.yaml) keeps each table and operation in its own YAML or JSON file, loaded with `include` and `$ref`. Keep the directory structure intact to resolve the directives and references to [shared schemas](split/shared.yaml).
+The [split SQLite example](split/dbapi.yaml) keeps each table and operation in its own YAML or JSON file, loaded with `$ref`. Keep the directory structure intact to resolve the directives and references to [shared schemas](split/shared.yaml).
 
 ## Detailed schema examples
 

@@ -1,4 +1,4 @@
-// Expand DBAPI 0.1.0 authoring syntax after includes, before resolving pointers.
+// Expand DBAPI 0.1.0 authoring syntax after composing $ref directives, before resolving pointers.
 const assert = require("node:assert/strict");
 const { checkLocal, sqliteKey } = require("./profile.cjs");
 const { foreignKeys } = require("./foreign-keys.mjs");

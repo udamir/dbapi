@@ -12,4 +12,4 @@ const document = require("./database.json");
 if (!validate(document)) console.error(validate.errors);
 ```
 
-Validate each input before composing includes. Check reference targets, dependencies and vendor expressions separately. The [specification](https://github.com/udamir/dbapi/blob/master/spec/SPEC.md) and [examples](https://github.com/udamir/dbapi/tree/master/examples) are in the repository.
+Validate each input before composing `$ref` directives. Check reference targets, dependencies and vendor expressions separately. The [specification](https://github.com/udamir/dbapi/blob/master/spec/SPEC.md) and [examples](https://github.com/udamir/dbapi/tree/master/examples) are in the repository.

@@ -65,7 +65,7 @@ export function validateDocument(input: unknown): Document {
     return doc as Document;
   });
 }
-/** Load YAML or JSON with includes and references confined to the workspace. */
+/** Load YAML or JSON with $ref directives and references confined to the workspace. */
 export function validateFile(file: string, workspace?: string): Document {
   return attempt("INVALID_DOCUMENT", () => validation.validateFile(file, workspace) as Document);
 }

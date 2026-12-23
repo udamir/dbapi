@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   "title": "DBAPI 0.1.0",
-  "description": "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose include and $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+  "description": "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
   "type": "object",
   "properties": {
     "dbapi": {
@@ -28,9 +28,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/tables"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -68,9 +65,6 @@
             "$ref": "#/$defs/collections"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -100,9 +94,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/keyPatterns"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -140,9 +131,6 @@
             "$ref": "#/$defs/foreignTables"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -170,9 +158,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/views"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -204,9 +189,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/materializedViews"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -248,9 +230,6 @@
             "$ref": "#/$defs/namespaces"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -279,9 +258,6 @@
             "$ref": "#/$defs/tablespaces"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -308,9 +284,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/sequences"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -342,9 +315,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/enums"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -382,9 +352,6 @@
             "$ref": "#/$defs/domains"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -415,9 +382,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/types"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -459,9 +423,6 @@
             "$ref": "#/$defs/collations"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -491,9 +452,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/functions"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -547,9 +505,6 @@
             "$ref": "#/$defs/procedures"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -586,9 +541,6 @@
             "$ref": "#/$defs/aggregates"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -618,9 +570,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/roles"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -656,9 +605,6 @@
             "$ref": "#/$defs/grants"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -686,9 +632,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/defaultPrivileges"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -722,9 +665,6 @@
             "$ref": "#/$defs/servers"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -754,9 +694,6 @@
             "$ref": "#/$defs/mappings"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -782,9 +719,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/streams"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -813,9 +747,6 @@
             "$ref": "#/$defs/topics"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -840,9 +771,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/queues"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -871,9 +799,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/graphs"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -905,9 +830,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/nodeTypes"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -946,9 +868,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/edgeTypes"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -990,9 +909,6 @@
             "$ref": "#/$defs/modules"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -1017,9 +933,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/jobs"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -1061,9 +974,6 @@
             "$ref": "#/$defs/publications"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -1094,9 +1004,6 @@
             "$ref": "#/$defs/subscriptions"
           },
           {
-            "$ref": "#/$defs/include"
-          },
-          {
             "$ref": "#/$defs/fileReference"
           }
         ]
@@ -1124,9 +1031,6 @@
         "oneOf": [
           {
             "$ref": "#/$defs/operations"
-          },
-          {
-            "$ref": "#/$defs/include"
           },
           {
             "$ref": "#/$defs/fileReference"
@@ -1400,30 +1304,6 @@
           "version": "17",
           "defaultNamespace": "sales",
           "language": "sql"
-        }
-      ]
-    },
-    "include": {
-      "type": "object",
-      "properties": {
-        "include": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[^#]+$",
-          "description": "File to substitute at this position, relative to the containing file. Includes cannot have siblings or form cycles.",
-          "examples": [
-            "./operations/find.yaml"
-          ]
-        }
-      },
-      "required": [
-        "include"
-      ],
-      "additionalProperties": false,
-      "description": "An include replaces the entire declaration before expansion and reference resolution.",
-      "examples": [
-        {
-          "include": "./orders.yaml"
         }
       ]
     },
@@ -1969,9 +1849,6 @@
               "$ref": "#/$defs/vendor"
             },
             {
-              "$ref": "#/$defs/include"
-            },
-            {
               "$ref": "#/$defs/fileReference"
             }
           ]
@@ -1999,9 +1876,6 @@
                 "required": [
                   "target"
                 ]
-              },
-              {
-                "$ref": "#/$defs/include"
               },
               {
                 "$ref": "#/$defs/fileReference"
@@ -2043,9 +1917,6 @@
                 ]
               },
               {
-                "$ref": "#/$defs/include"
-              },
-              {
                 "$ref": "#/$defs/fileReference"
               }
             ]
@@ -2055,7 +1926,7 @@
           "examples": [
             {
               "example": {
-                "include": "./projections.yaml"
+                "$ref": "./projections.yaml"
               }
             }
           ]
@@ -2081,9 +1952,6 @@
                 ]
               },
               {
-                "$ref": "#/$defs/include"
-              },
-              {
                 "$ref": "#/$defs/fileReference"
               }
             ]
@@ -2093,7 +1961,7 @@
           "examples": [
             {
               "example": {
-                "include": "./roleSettings.yaml"
+                "$ref": "./roleSettings.yaml"
               }
             }
           ]
@@ -2119,9 +1987,6 @@
                 ]
               },
               {
-                "$ref": "#/$defs/include"
-              },
-              {
                 "$ref": "#/$defs/fileReference"
               }
             ]
@@ -2131,7 +1996,7 @@
           "examples": [
             {
               "example": {
-                "include": "./securityLabels.yaml"
+                "$ref": "./securityLabels.yaml"
               }
             }
           ]
@@ -16174,9 +16039,6 @@
         },
         {
           "type": "object",
-          "properties": {
-            "include": false
-          },
           "description": "JSON Schema object. Its required list, defaults, references and additionalProperties follow its own dialect.",
           "examples": [
             {
@@ -16196,19 +16058,16 @@
               "additionalProperties": false
             }
           ]
-        },
-        {
-          "$ref": "#/$defs/include"
         }
       ],
-      "description": "Reusable validation schema. A file include replaces the entire entry before pointer resolution.",
+      "description": "Reusable validation schema. A $ref keeps its JSON Schema meaning, including a reference to an external schema file.",
       "examples": [
         {
           "type": "integer",
           "minimum": 1
         },
         {
-          "include": "./order.schema.json"
+          "$ref": "./order.schema.json"
         }
       ]
     }

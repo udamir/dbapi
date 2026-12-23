@@ -20,20 +20,6 @@ const language = doc(
   "plpgsql",
   "json",
 );
-const include = doc(
-  object(
-    {
-      include: doc(
-        { ...str, pattern: "^[^#]+$" },
-        "File to substitute at this position, relative to the containing file. Includes cannot have siblings or form cycles.",
-        "./operations/find.yaml",
-      ),
-    },
-    ["include"],
-  ),
-  "An include replaces the entire declaration before expansion and reference resolution.",
-  { include: "./orders.yaml" },
-);
 const fileReference = doc(
   object(
     {
@@ -196,13 +182,12 @@ const vendor = doc(
     },
   },
 );
-const entry = (key) => choice(ref(key), ref("include"), ref("fileReference"));
+const entry = (key) => choice(ref(key), ref("fileReference"));
 const group = { ...map(entry("vendor")), minProperties: 1 };
 const attached = {
   ...map(
     choice(
       { ...ref("vendor"), type: "object", properties: { target: ptr }, required: ["target"] },
-      ref("include"),
       ref("fileReference"),
     ),
   ),
@@ -218,7 +203,7 @@ const extensions = doc(
         doc(
           attached,
           "Named " + k + " resources with an owning target. Preserve the complete provider definition.",
-          k === "rules" ? { guard: vendor.examples[1] } : { example: { include: "./" + k + ".yaml" } },
+          k === "rules" ? { guard: vendor.examples[1] } : { example: { $ref: "./" + k + ".yaml" } },
         ),
       ]),
     ),
@@ -271,7 +256,6 @@ const database = doc(
 const defs = {
   info,
   database,
-  include,
   fileReference,
   pointer,
   localKey,
@@ -325,7 +309,7 @@ const schema = {
   $id: "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   title: "DBAPI 0.1.0",
   description:
-    "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose include and $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+    "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
   ...object(properties, ["dbapi", "database"]),
   examples: [
     {

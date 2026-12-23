@@ -40,6 +40,6 @@ components:
             - paid
 operations:
   saveOrder:
-    include: ./operations/saveOrder.yaml
+    $ref: ./operations/saveOrder.yaml
   findOrder:
     $ref: ./operations/queries.json#/findOrder

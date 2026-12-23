@@ -13,17 +13,23 @@ const entries = (x) => Object.entries(x || {});
 function validateStructure(doc) {
   if (!check(doc)) throw Error(ajv.errorsText(check.errors, { separator: "\n", dataVar: "#" }));
 }
-function validate(doc, lookup = (p) => resolve(doc, p)) {
+function validate(doc, files) {
+  const lookup = files ?? ((p) => resolve(doc, p));
   validateStructure(doc);
   require("./native.cjs").inspect(doc, { lookup });
   compact(doc);
   pointers(doc, lookup);
   for (const [name, schema] of entries(doc.components?.schemas)) {
-    if (schema?.$schema && !schema.$schema.includes("2020-12")) continue;
-    assert(
-      ajv.validateSchema(schema),
-      "#/components/schemas/" + escape(name) + " " + ajv.errorsText(ajv.errors),
-    );
+    const at = "#/components/schemas/" + escape(name);
+    // Check the target of a relative external $ref at the schema root when files are available.
+    const external =
+      files && typeof schema?.$ref === "string" && !/^#|^[a-z][a-z0-9+.-]*:/i.test(schema.$ref)
+        ? lookup(schema.$ref)
+        : undefined;
+    for (const s of external === undefined ? [schema] : [schema, external]) {
+      if (s?.$schema && !s.$schema.includes("2020-12")) continue;
+      assert(ajv.validateSchema(s), at + " " + ajv.errorsText(ajv.errors));
+    }
   }
   const ids = new Set();
   function walk(node, path) {

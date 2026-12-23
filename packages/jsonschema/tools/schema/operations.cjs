@@ -286,7 +286,7 @@ const embeddedSchema = doc(
       false,
     ),
     doc(
-      { type: "object", properties: { include: false } },
+      { type: "object" },
       "JSON Schema object. Its required list, defaults, references and additionalProperties follow its own dialect.",
       { type: "string", minLength: 1 },
       {
@@ -296,11 +296,10 @@ const embeddedSchema = doc(
         additionalProperties: false,
       },
     ),
-    ref("include"),
   ),
-  "Reusable validation schema. A file include replaces the entire entry before pointer resolution.",
+  "Reusable validation schema. A $ref keeps its JSON Schema meaning, including a reference to an external schema file.",
   { type: "integer", minimum: 1 },
-  { include: "./order.schema.json" },
+  { $ref: "./order.schema.json" },
 );
 const components = doc(
   object({

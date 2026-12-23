@@ -47,55 +47,39 @@ function load(entry, workspace = path.dirname(entry)) {
     return local(fileURLToPath(new URL(ref, pathToFileURL(base))));
   }
   let composed;
-  const directive = (value, key) =>
+  const directive = (value) =>
     value !== null &&
     typeof value === "object" &&
     !Array.isArray(value) &&
-    Object.hasOwn(value, key) &&
-    typeof value[key] === "string";
+    Object.hasOwn(value, "$ref") &&
+    typeof value.$ref === "string";
   // Compose a file. With `declarations`, the file supplies a declaration and a root $ref is a directive.
   // Returns the composed data with the physical file that holds its root.
   function compose(file, declarations) {
     const key = (declarations ? "d:" : "s:") + file;
     if (cache.has(key)) return cache.get(key);
-    assert(!active.has(file), "Circular include at " + file);
+    assert(!active.has(file), "Circular $ref at " + file);
     active.add(file);
     try {
       const data = Y.parse(fs.readFileSync(file, "utf8"), { maxAliasCount: 0 });
       // Restrict directives to declaration maps. Never interpret a literal field in a request.
-      // Component schemas accept include only: a JSON Schema $ref keeps its own meaning.
+      // A $ref in components keeps its JSON Schema meaning.
       const groups = Object.entries(data ?? {})
         .filter(([key]) => !["database", "dbapi", "info", "components", "extensions"].includes(key))
         .map(([, v]) => v);
-      if (data?.dbapi) {
+      if (data?.dbapi)
         for (const group of [...groups, ...Object.values(data.extensions ?? {})])
           for (const [key, value] of Object.entries(group || {}))
-            if (directive(value, "include") || directive(value, "$ref"))
-              group[key] = insert(file, value);
-        for (const [key, value] of Object.entries(data.components?.schemas || {}))
-          if (directive(value, "include")) data.components.schemas[key] = insert(file, value, false);
-      }
-      const result =
-        directive(data, "include") || (declarations && directive(data, "$ref"))
-          ? locate(file, data, declarations)
-          : { data, file };
+            if (directive(value)) group[key] = locate(file, value).data;
+      const result = declarations && directive(data) ? locate(file, data) : { data, file };
       cache.set(key, result);
       return result;
     } finally {
       active.delete(file);
     }
   }
-  // Replace an include or $ref directive found in `base` with the content it names.
-  function insert(base, value, declarations = true) {
-    return locate(base, value, declarations).data;
-  }
-  function locate(base, value, declarations) {
-    if (directive(value, "include")) {
-      assert.equal(Object.keys(value).length, 1, "An include cannot have siblings");
-      const target = fileAt(base, value.include),
-        content = compose(target, declarations);
-      return { data: structuredClone(expanded(content.data)), file: content.file };
-    }
+  // Replace a $ref directive found in `base` with the content it names and the file holding it.
+  function locate(base, value) {
     assert.equal(Object.keys(value).length, 1, "A $ref directive cannot have siblings");
     const hash = value.$ref.indexOf("#");
     assert(hash !== 0, "A $ref directive requires a file. Use a global pointer within a document");
@@ -107,8 +91,7 @@ function load(entry, workspace = path.dirname(entry)) {
     try {
       const content = compose(target, true);
       const data = resolve(content.data, fragment);
-      if (directive(data, "include") || directive(data, "$ref"))
-        return locate(content.file, data, true);
+      if (directive(data)) return locate(content.file, data);
       return { data: structuredClone(data), file: content.file };
     } finally {
       active.delete(id);

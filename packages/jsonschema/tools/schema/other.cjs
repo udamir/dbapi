@@ -1,4 +1,4 @@
-// One schema per named declaration. Root maps and include handling are added
+// One schema per named declaration. Root maps and $ref directives are added
 // by the schema builder. References resolve against expanded declarations.
 const { ref, str, bool, ptr, common, object, array, map, doc } = require("./common.cjs");
 const choice = (...anyOf) => ({ anyOf });

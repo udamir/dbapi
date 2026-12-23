@@ -86,7 +86,7 @@ test("cross-entity pointers in entity files resolve against the entry document",
 test("nested directives resolve relative to the file that contains them", (t) => {
   const entry = workspace(t, {
     "dbapi.json": revision({
-      tables: { customers: { $ref: "./a/index.json#/customers" }, orders: { include: "./a/orders.yaml" } },
+      tables: { customers: { $ref: "./a/index.json#/customers" }, orders: { $ref: "./a/orders.yaml" } },
     }),
     "a/index.json": { customers: { $ref: "./b/customers.json" } },
     "a/b/customers.json": { $ref: "../../c/customers.yaml" },
@@ -103,7 +103,7 @@ test("$ref directives reject siblings, same-document links, cycles and missing t
     [{ customers: { $ref: "#/tables/orders" } }, {}, /requires a file/],
     [{ customers: { $ref: "./a.json" } }, { "a.json": { $ref: "./a.json" } }, /Circular/],
     [{ customers: { $ref: "./a.json#/x" } }, { "a.json": { x: { $ref: "./a.json#/y" }, y: { $ref: "./a.json#/x" } } }, /Circular/],
-    [{ customers: { $ref: "./a.json" } }, { "a.json": { include: "./b.yaml" }, "b.yaml": '{"$ref": "./a.json"}' }, /Circular/],
+    [{ customers: { $ref: "./a.json" } }, { "a.json": { $ref: "./b.yaml" }, "b.yaml": '{"$ref": "./a.json"}' }, /Circular/],
     [{ customers: { $ref: "./missing.json" } }, {}, /ENOENT/],
     [{ customers: { $ref: "./c.json#/missing" } }, { "c.json": customers }, /Unresolved/],
     [{ customers: { $ref: "https://example.com/c.json" } }, {}, /Expected relative file/],
@@ -117,23 +117,36 @@ test("$ref directives reject siblings, same-document links, cycles and missing t
 });
 
 test("$ref stays literal in schemas, defaults and member keys", (t) => {
-  const schema = { $ref: "./order.schema.json" };
   const table = {
     properties: {
       $ref: { type: "jsonb", default: { $ref: "./missing.json" } },
+      include: "text",
     },
-    propertyOrder: ["$ref"],
+    propertyOrder: ["$ref", "include"],
   };
-  const doc = revision({
-    tables: { orders: table },
-    components: { schemas: { Order: schema, Inline: { include: "./inline.schema.json" } } },
-  });
-  const entry = workspace(t, {
-    "dbapi.json": doc,
-    "order.schema.json": { type: "object" },
-    "inline.schema.json": { $ref: "./order.schema.json" },
-  });
-  const { composed } = load(entry);
-  assert.deepEqual(composed.components.schemas, { Order: schema, Inline: schema });
+  const schemas = {
+    Order: { $ref: "./order.schema.json" },
+    Item: { $ref: "./order.schema.json#/$defs/Item" },
+    Remote: { $ref: "https://example.com/order.schema.json" },
+  };
+  const files = {
+    "dbapi.json": revision({ tables: { orders: table }, components: { schemas } }),
+    "order.schema.json": { $ref: "./other.schema.json", $defs: { Item: { type: "object" } } },
+  };
+  const { composed } = load(workspace(t, files));
+  assert.deepEqual(composed.components.schemas, schemas);
   assert.deepEqual(composed.tables, { orders: table });
+  assert.deepEqual(validateFile(workspace(t, files)).components.schemas, schemas);
 });
+
+test("external component schemas must exist and be valid JSON Schema", (t) => {
+  const entry = (target) =>
+    workspace(t, {
+      "dbapi.json": revision({ components: { schemas: { Order: { $ref: "./order.schema.json#/$defs/Order" } } } }),
+      ...(target ? { "order.schema.json": { $defs: { Order: target } } } : {}),
+    });
+  validateFile(entry({ type: "object" }));
+  assert.throws(() => validateFile(entry({ type: 1 })), /components\/schemas\/Order/);
+  assert.throws(() => validateFile(entry()), /ENOENT/);
+});
+
