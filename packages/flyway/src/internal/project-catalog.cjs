@@ -29,7 +29,7 @@ function convert(provider, catalog, namespace = "sales") {
   gap(
     "CONTRACT",
     "#",
-    "No stable IDs, wire serialization, enabled actions or operation contracts inferred.",
+    "No stable IDs or wire serialization inferred.",
   );
   const groups = map();
   for (const e of catalog.enums || []) {
@@ -47,7 +47,7 @@ function convert(provider, catalog, namespace = "sales") {
       ? { v: "views", m: "materializedViews" }[o.kind]
       : { View: "views", MaterializedView: "materializedViews" }[o.engine];
     groups[o.name] = group || "tables";
-    const entity = { name: o.name, properties: map(), actions: [] };
+    const entity = { name: o.name, properties: map() };
     if (pg && o.owner) entity.owner = { principal: o.owner };
     if (o.description != null) entity.comment = o.description;
     put(doc, groups[o.name], o.name, entity);

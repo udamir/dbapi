@@ -39,7 +39,7 @@ const common = {
   ),
   description: doc(
     { type: "string" },
-    "API documentation for readers and test authors.",
+    "Reader documentation.",
     "Orders visible to the buyer.",
   ),
   comment: doc(
@@ -52,11 +52,6 @@ const common = {
     { ...array(str, 0), uniqueItems: true },
     "Explicit dependencies supplement inferred ones. Use a local key for an owned property and a global pointer for other declarations.",
     ["#/tables/orders"],
-  ),
-  actions: doc(
-    { ...array(str, 0), uniqueItems: true },
-    "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-    ["read", "create"],
   ),
   $ext: doc(
     ref("expression"),

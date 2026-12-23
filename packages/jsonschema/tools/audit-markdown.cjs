@@ -24,7 +24,6 @@ function context(value) {
   if (own(value, "materialization") || own(value, "refresh")) return "view storage fragment";
   if (own(value, "returns")) return "functions";
   if (own(value, "parameters")) return "procedures";
-  if (own(value, "command")) return "operations";
   if (own(value, "keys") || own(value, "$keys")) return "index";
   if (own(value, "foreignKeys")) return "property";
   if (["properties", "indexes", "constraints"].some((k) => own(value, k))) return "tables";

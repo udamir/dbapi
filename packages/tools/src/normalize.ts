@@ -36,7 +36,6 @@ const roots = new Set([
   "jobs",
   "publications",
   "subscriptions",
-  "operations",
 ]);
 const expressions = [
   "$default",
@@ -76,6 +75,7 @@ const flags = [
   "adminOption",
   "withData",
   "defaultPartition",
+  "unnamed",
 ];
 const defaults = new Map<string, string>();
 for (const provider of [
@@ -318,21 +318,6 @@ export function normalize<T extends object>(document: T): Record<string, unknown
     if (record(m.storage)) contract(m.storage);
   }
 
-  function operation(v: Fields) {
-    declaration(v);
-    if (v.result === "none") v.result = { cardinality: "none", decode: "discardAfterSuccess" };
-    if (!record(v.command)) return;
-    members(v.command.parameters, (p) => {
-      if (typeof p === "string")
-        return p.startsWith("#") || p.includes("#/") ? { schema: p } : { type: p };
-      if (record(p)) {
-        if (p.optional === false) delete p.optional;
-        if (p.nullable === false) delete p.nullable;
-      }
-      return p;
-    });
-  }
-
   declaration(db);
   for (const [kind, map] of Object.entries(root)) {
     if (!roots.has(kind)) continue;
@@ -340,10 +325,6 @@ export function normalize<T extends object>(document: T): Record<string, unknown
       if (kind === "enums" && Array.isArray(value)) return { enum: value };
       if (kind === "domains") return descriptor(value, key);
       if (!record(value)) return value;
-      if (kind === "operations") {
-        operation(value);
-        return value;
-      }
       if (kind === "materializedViews") materialized(value);
       contract(value, key);
       if (kind === "tables" && record(value.properties) && !Object.hasOwn(value, "propertyOrder")) {
@@ -362,7 +343,7 @@ export function normalize<T extends object>(document: T): Record<string, unknown
       }
       if (kind === "aggregates" && Array.isArray(value.inputs))
         value.inputs = value.inputs.map((i) => descriptor(i));
-      if ((kind === "functions" || kind === "aggregates") && Object.hasOwn(value, "returns")) {
+      if (["functions", "procedures", "aggregates"].includes(kind) && Object.hasOwn(value, "returns")) {
         const r = value.returns;
         value.returns = descriptor(typeof r === "string" ? { type: r, cardinality: "one" } : r);
       }

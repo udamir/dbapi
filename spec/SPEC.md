@@ -1,10 +1,10 @@
 # DBAPI specification 0.1.0
 
-**Status** · Release candidate · YAML or JSON · One document per database API revision
+**Status** · Release candidate · YAML or JSON · One document per schema revision
 
-DBAPI describes the database objects an application can address, the physical definitions needed to compare or recreate them, and the operations an application may call. It records the desired state at a revision. The same state can result from different SQL scripts, data changes or deployment histories. Those histories cannot be inferred from this document.
+DBAPI describes the objects a user defines in a database and the physical definitions needed to compare or recreate them. Commands, requests and other calls to the database's standard API are outside its scope. It records the desired state at a revision. The same state can result from different SQL scripts, data changes or deployment histories. Those histories cannot be inferred from this document.
 
-[Document](#document) · [Compact declarations](#compact-declarations) · [Expressions](#expressions) · [Entity catalog](#entity-catalog) · [Storage](#storage) · [Keys and indexes](#keys-and-indexes) · [Lifecycle and layout](#lifecycle-and-layout) · [Programmable objects](#programmable-objects) · [Native definitions](#native-definitions) · [Grouped extensions](#grouped-extensions) · [Discovery](#discovery-from-approved-declarations) · [Examples](#complete-examples) · [Conformance](#conformance) · [Operations](#operations) · [References](#reference-format)
+[Document](#document) · [Compact declarations](#compact-declarations) · [Expressions](#expressions) · [Entity catalog](#entity-catalog) · [Storage](#storage) · [Keys and indexes](#keys-and-indexes) · [Lifecycle and layout](#lifecycle-and-layout) · [Programmable objects](#programmable-objects) · [Native definitions](#native-definitions) · [Grouped extensions](#grouped-extensions) · [Discovery](#discovery-from-approved-declarations) · [Examples](#complete-examples) · [Conformance](#conformance) · [References](#reference-format)
 
 ## Document
 
@@ -29,13 +29,12 @@ The example is complete for a small logical contract. A declaration intended for
 
 | Field | Cardinality | Meaning |
 |---|---|---|
-| `dbapi` | Required | The format version is independent of the API revision. Use the string `0.1.0` for this specification |
-| `info` | Optional | Supply `title` and `version` together for an identified API revision. Omit this block when importing SQL without release metadata. Optional `description`. |
+| `dbapi` | Required | The format version is independent of the schema revision. Use the string `0.1.0` for this specification |
+| `info` | Optional | Supply `title` and `version` together for an identified schema revision. Omit this block when importing SQL without release metadata. Optional `description`. |
 | `database` | Required | Use the dialect string alone or an object with `type` for the dialect. Supply `version` and `name` only when the engine version and physical database name are known. Optional `language` sets the document-wide default for [expressions](#expressions). Optional `defaultNamespace`, `catalog`, `encoding`, `collation`, `owner`, `comment`, `$ext`. |
 | Entity collections | Optional | Maps of declaration keys to declarations. Use only the collections in scope. |
 | `extensions` | Optional | Maps of plural kind to declaration maps. The database supplies the default vendor. |
-| `components.schemas` | Optional | Named JSON Schemas. Declare the schema dialect with `$schema` when needed. |
-| `operations` | Optional | Named application commands. No operation is enabled implicitly. |
+| `components.schemas` | Optional | Named JSON Schemas for document and message contracts. Declare the schema dialect with `$schema` when needed. |
 
 Mapping keys must be unique nonempty strings. Reject duplicate keys before parsing into a map. JSON object order has no meaning. Use ordered arrays for semantic order. Values are JSON-compatible. Omit inapplicable members. A null literal is data only in a value position. Numeric values requiring exact precision beyond the reader's range use decimal strings with an explicit type.
 
@@ -48,13 +47,12 @@ These rules apply recursively to named entities and members. A member can be add
 | `name` | Physical identifier, defaulting to the declaration key for named database objects. Store unquoted, case-preserving components. Dots in a component are literal. A key for an anonymous expression or rule does not create a physical name. |
 | `namespace`, `catalog` | Physical scope. Inherit from the owner, then the database. An independent entity can override defaults. Shared names across namespaces require distinct declaration keys. |
 | `id` | Optional nonempty stable string unique across the composed document. Preserve it across a rename or move. It is never a reference shorthand. |
-| `description`, `comment` | API documentation and persisted database comment respectively. An empty comment is distinct from an absent comment. |
+| `description`, `comment` | Reader documentation and persisted database comment respectively. An empty comment is distinct from an absent comment. |
 | `owner` | Role pointer. An external principal without a declaration may be represented by an explicit `{principal: "name"}` value. |
 | `dependsOn` | Use local keys for dependencies on properties of this entity and global pointers for other declarations. Combine with dependencies inferred from other fields. |
-| `actions` | Explicitly enabled application actions such as `read` or `create`. Omitted or empty enables none. These do not grant database privileges. |
 | `$ext` | Optional vendor-specific fragment under the [native preservation rules](#native-definitions). |
 
-Use [local property keys](#local-property-links) for links to properties of the current entity. For other declarations use global URI JSON Pointers, for example `"#/tables/orders/properties/id"` from another table or `"./types.yaml#/enums/Status"` across files. Quote fragments in YAML. Identifiers inside SQL, vendor payloads and JSON Schema follow their own languages. The [reference rules](#reference-format) also apply to runtime bindings.
+Use [local property keys](#local-property-links) for links to properties of the current entity. For other declarations use global URI JSON Pointers, for example `"#/tables/orders/properties/id"` from another table or `"./types.yaml#/enums/Status"` across files. Quote fragments in YAML. Identifiers inside SQL, vendor payloads and JSON Schema follow their own languages.
 
 ### Physical names and declaration keys
 
@@ -63,7 +61,7 @@ Use the exact physical name as the default declaration key for every named datab
 - Use the identifier as resolved by the provider. Apply its rules for unquoted identifiers during SQL import. Preserve the resulting case, punctuation and whitespace without SQL delimiters. Keep namespace and catalog in their own fields. Never split a key at a dot or change its case for display. Quote YAML keys when necessary to preserve strings.
 - Omit `name` when the declaration key already supplies the physical name. An explicit identical `name` is equivalent to omission, except where a constraint requires it to distinguish a physical name from a derived key. Use the expanded declaration with the exact `name` for an explicit alias, a namespace collision or a routine overload. Produce SQL from the physical name and scope. Resolve references by declaration key only.
 - On fresh discovery, reserve actual names before allocating collision keys. For equal names in one map, order by catalog, namespace, owner and provider identity, including ordered input signature for overloads. Compare strings by Unicode code point. Give the first declaration the physical key and suffix the others with `~2`, `~3` and so on, skipping reserved keys. Preserve existing unambiguous assignments when reconciling an approved revision. Report unresolved collisions rather than overwriting declarations or relying on discovery order. More specific constraint allocation rules take precedence.
-- An unnamed constraint, anonymous argument or resource without a physical name keeps its prescribed derived or application key. Never generate a physical identifier from such a key. Operations, reusable schemas and driver bindings keep their application or binding identifiers. A grouped resource's key or `name` cannot override an identifier in its native definition.
+- An unnamed constraint, anonymous argument or resource without a physical name keeps its prescribed derived or application key. Never generate a physical identifier from such a key. Reusable schemas keep their own identifiers. A grouped resource's key or `name` cannot override an identifier in its native definition.
 - Keep a stable `id` across a rename or move when present. A key change requires updating affected local keys and global pointers, including external consumers. Changing only an alias leaves the physical name unchanged. Never silently rekey an authored document when compacting it.
 
 ## Compact declarations
@@ -88,11 +86,10 @@ In this table, `T` is a nonempty native type string or a global pointer to an en
 | Each unnamed `checks` element | Nonempty expression string `S` | `{$check: S}` |
 | Each `indexes` entry | Nonempty array `A` of local property keys | `{keys: A}` |
 | Each `partitioning.terms`, `layout.orderBy`, `layout.primaryKey`, `layout.clusterBy` or `layout.shardBy` element | Local property key `K` | `{field: K}` |
-| Operation `result` | The string `none` | `{cardinality: none, decode: discardAfterSuccess}` |
 
-Apply these rules recursively at **declared DBAPI positions only**. A field named `type`, `include`, `$ref`, `$ext` or `properties` in a declaration map is a member key. Do not expand inside literal data, JSON Schema, command payloads, expressions or vendor DSL. A type string always denotes the complete type at that position. Never parse dots, brackets or modifiers as structural shorthand. A descriptor with an unknown type cannot be reduced to a string.
+Apply these rules recursively at **declared DBAPI positions only**. A field named `type`, `$ref`, `$ext` or `properties` in a declaration map is a member key. Do not expand inside literal data, JSON Schema, expressions or vendor DSL. A type string always denotes the complete type at that position. Never parse dots, brackets or modifiers as structural shorthand. A descriptor with an unknown type cannot be reduced to a string.
 
-[Materialized views](#materialized-view-declarations), [constraints](#constraints), [index terms](#index-representation), [expressions](#expressions) and [command parameters](#command-parameters) have their own position-specific rules. In particular, command parameters distinguish schema references from native types. Routine and key-template parameters do not acquire command binding semantics.
+[Materialized views](#materialized-view-declarations), [constraints](#constraints), [index terms](#index-representation), [expressions](#expressions) and [routine signatures](#routine-signatures) have their own position-specific rules.
 
 ### Expansion and identity
 
@@ -105,7 +102,7 @@ Apply these rules recursively at **declared DBAPI positions only**. A field name
 
 A declaration uses an unprefixed field for a literal or structured value and a `$`-prefixed field for the provider expression that supplies the same fact. When both forms exist, choose **one form per field per owner**. Reject both together even if their values appear equivalent. Test presence by key, including null and false. A required choice must have exactly one value. Optional choices may be absent.
 
-Only the positions defined below accept expression fields. An expression-only field such as `$query` has no unprefixed alternative. Never synthesize a prefixed version of an identifier, type, reference, constraint map, permission or operation binding. A `$` in a declaration key, parameter name, JSON Schema or native payload retains its own meaning.
+Only the positions defined below accept expression fields. An expression-only field such as `$query` has no unprefixed alternative. Never synthesize a prefixed version of an identifier, type, reference, constraint map or permission. A `$` in a declaration key, parameter name, JSON Schema or native payload retains its own meaning.
 
 | Structured or literal field | Native field | Position and meaning |
 |---|---|---|
@@ -139,7 +136,7 @@ Every expression field accepts the same two forms.
 - **Short form** — Supply the native payload directly, as in `$default: CURRENT_TIMESTAMP` or `$where: {active: true}`. Preserve the native type, including ordered arrays, structured documents and scalar values where legal.
 - **Expanded form** — A map with exactly the keys `language` and `expression` specifies a nonempty language identifier and one native payload. Validate this shape as an explicit override. Every other shape is a short payload subject to the selected grammar.
 
-Decode the wrapper once. If native data itself has exactly those two keys, put the entire map inside the expanded form's `expression`. Never interpret nested vendor operators, `$ref` directives or pointer-like strings inside the payload as DBAPI instructions. Recognize expression fields only at defined declaration positions. Names in declaration maps, native type strings, literal data, embedded JSON Schema and operation commands retain their own syntax. In particular, `command.language` selects the operation binding independently.
+Decode the wrapper once. If native data itself has exactly those two keys, put the entire map inside the expanded form's `expression`. Never interpret nested vendor operators, `$ref` directives or pointer-like strings inside the payload as DBAPI instructions. Recognize expression fields only at defined declaration positions. Names in declaration maps, native type strings, literal data and embedded JSON Schema retain their own syntax.
 
 ### Native term lists
 
@@ -197,8 +194,8 @@ Common collections map declaration keys to entities. Omit a redundant `name` onl
 | `enums`, `domains`, `types`, `collations` | Named scalar and structured types, ordered labels, range definitions, domain checks, comparison rules. |
 | `functions`, `procedures`, `aggregates` | Signatures, return shapes, bodies and execution attributes. |
 | `roles`, `grants`, `defaultPrivileges` | Principals, memberships, object privileges and defaults for future objects. |
-| `servers`, `mappings` | External connections and principal mappings. Use secret identifiers for credentials. |
-| `streams`, `topics`, `queues` | Message schema, ordering or routing keys, partitioning, retention and delivery settings. |
+| `servers`, `mappings` | External connections and principal mappings. A server names its foreign-data wrapper or connector in `wrapper`. Use secret identifiers for credentials. |
+| `streams`, `topics`, `queues` | Message schema, ordering or routing keys, partitioning, retention and delivery settings. A change stream of one table or collection points to it with `target`. |
 | `graphs`, `nodeTypes`, `edgeTypes` | Graph membership, properties, label sets, endpoints and constraints. |
 | `modules`, `jobs`, `publications`, `subscriptions` | Installed modules, scheduled work and replication objects. |
 | `extensions` | Group independently addressable vendor entities by plural kind, then declaration key. See [grouped extensions](#grouped-extensions). |
@@ -211,7 +208,7 @@ Use inline `$ext` for one vendor expression on a declaration. Use root `extensio
 - Preserve label order and exact values. Validate label types, uniqueness and empty sets against the provider. Quote strings where YAML would otherwise change their type. Compare distinct labels by value and report reordering separately. Inline enum types remain native type strings. JSON Schema `enum` keywords retain their own meaning.
 - In the default namespace `sales`, `order_state: [new, paid]` under `enums` expands to `order_state: {enum: [new, paid]}`. Both use `#/enums/order_state` for the type and `#/enums/order_state/enum/1` for the second label in this revision. Resolve the latter after expansion. A direct ordinal below the declaration key is invalid. Adding metadata leaves both paths unchanged.
 - A domain declares its base via `type`. It may specify `nullable`, a default, `collation` and nested check constraints.
-- A type has `kind` such as `composite`, `range`, `array`, `map` or `alias`. Use `properties` and `propertyOrder` for records, `items` for elements, `keyType` and `valueType` for maps and `subtype` for ranges. Each type position accepts a property type descriptor. Preserve native comparison, canonicalization and encoding settings under `$ext`.
+- A type has one `kind`: `composite` for a record type, `table` for a table type with columns, `array` for an ordered collection, `multiset` for an unordered nested collection such as an Oracle nested table, `range`, `map` or `alias`. Use `properties` and `propertyOrder` for composite and table types, `items` for array and multiset elements, `keyType` and `valueType` for maps, `subtype` for ranges and `type` for an alias. Each type position accepts a property type descriptor. Preserve native comparison, canonicalization and encoding settings under `$ext`.
 - Collations may declare `locale` and `version`. Put native selection and comparison clauses in the [collation fragment](#placement-of-vendor-syntax). A `collation` value is a pointer or a native descriptor such as `{name: "C"}`.
 
 ## Storage
@@ -236,14 +233,14 @@ Entities and nested records with a property contract are **closed by default**. 
 | `foreignKeys` | Optional nonempty map of [foreign key mappings](#foreign-keys) on a direct property. |
 | `$onUpdate` | Expression for an automatic property update. The foreign key action `onUpdate` stays unprefixed. |
 | `items`, `properties`, `document` | Nested descriptors or `document.schema` pointing to an embedded JSON Schema. Specify `document.validation` independently. |
-| `serialization` | API representation including `encoding`, `format` and precision policy. A storage type alone never determines the wire representation. |
+| `serialization` | Encoding of a value stored in an opaque or byte type, such as `encoding: utf8` or `format: integer-string`, and its `precision` policy. Declare it only when the database type does not determine the stored representation. |
 | `storage`, `$ext` | Persisted codec, compression, generated storage, encryption key reference, masking or physical storage attributes. |
 
 Properties, domains, routine parameters and named default constraints accept at most one of `default`, `$default` and `defaultSequence` where supported. Test presence by key, including for null and false. A named default constraint requires exactly one alternative. An identity or computed generation excludes all three. Every `default` value is literal, including objects with keys such as `language`, `expression`, `sequence` or `$default`. Never expand `$ref` directives or resolve references inside it.
 
 The `type` rule applies to properties, system fields, domain bases, sequence types, routine signatures and nested type descriptors. A pointer such as `"#/enums/order_state"` or `"./types.yaml#/domains/Email"` resolves to the declared physical name and namespace. Reject a pointer to a non-type. Preserve native composite expressions such as `Array(String)` as a single string. Use explicit dependency pointers when a nested type cannot be linked by parsing. Do not duplicate element types in `items` unless the provider declares separate members.
 
-Omit `type` for schemaless values with no declared database type. An unknown required catalog type blocks physical completeness. Do not invent a default. Keep wire formats and semantic constraints such as email in serialization or referenced JSON Schema. JSON Schema and vendor payloads keep their own syntax. A property using a native type with embedded nullability must agree with the DBAPI flag. A JSON path used by an index does not establish a required property, a type or a complete JSON document schema.
+Omit `type` for schemaless values with no declared database type. An unknown required catalog type blocks physical completeness. Do not invent a default. Keep value encodings in `serialization` and semantic constraints such as email in a referenced JSON Schema. JSON Schema and vendor payloads keep their own syntax. A property using a native type with embedded nullability must agree with the DBAPI flag. A JSON path used by an index does not establish a required property, a type or a complete JSON document schema.
 
 ### Identity and generated values
 
@@ -257,17 +254,17 @@ A key pattern declares `address`, typed `parameters`, `storageType`, properties 
 
 ## Keys and indexes
 
-Entity-level `keys` is invalid. Declare primary keys and uniqueness once using the [constraint rules](#constraints). Tools can derive lookup candidates from constraints and unique indexes after checking their scope, null handling and effective enforcement. Sorting, sharding, sparse primary indexes and deduplication policies do not imply uniqueness. Declare callable lookups explicitly in `operations`.
+Entity-level `keys` is invalid. Declare primary keys and uniqueness once using the [constraint rules](#constraints). Tools can derive lookup candidates from constraints and unique indexes after checking their scope, null handling and effective enforcement. Sorting, sharding, sparse primary indexes and deduplication policies do not imply uniqueness.
 
 ### Document validation
 
-A schema-only `document` or `message` pointer supplies no enforcement, validation scope, delivery policy or wire encoding. Declare such options independently in the expanded form. For document contracts, `validation.mode` is one of `native`, `external`, `informational` or `none`. Use `validation.via` to identify supporting constraints or validators by global pointer. A link identifies the rule and proves only what that rule checks. For example, a JSON object check alone cannot guarantee that all required properties exist. A logical contract cannot override the database's actual behavior.
+A schema-only `document` or `message` pointer supplies no enforcement, validation scope, delivery policy or value encoding. Declare such options independently in the expanded form. For document contracts, `validation.mode` is one of `native`, `external`, `informational` or `none`. Use `validation.via` to identify supporting constraints or validators by global pointer. A link identifies the rule and proves only what that rule checks. For example, a JSON object check alone cannot guarantee that all required properties exist. A logical contract cannot override the database's actual behavior.
 
 #### Validation scope
 
-Optional `validation.scope` is `operation` or `database`. The operation scope requires enforcement by the named application writes to that owner. The database scope requires enforcement across all writers, including direct access. An external check with unspecified scope carries no automatic generation guarantee. A generator must block a database-wide guarantee that its target cannot implement. Verify the effective behavior of every referenced rule before claiming that it satisfies the requested scope.
+Optional `validation.scope` is `application` or `database`. The application scope requires enforcement by the application's own writers to that owner. The database scope requires enforcement across all writers, including direct access. An external check with unspecified scope carries no automatic generation guarantee. A generator must block a database-wide guarantee that its target cannot implement. Verify the effective behavior of every referenced rule before claiming that it satisfies the requested scope.
 
-An external validator uses `mode: external` and a nonempty `via` list of distinct global pointers to `extensions.validators.<key>`. A validator attached to an owner must target the validated declaration or its containing entity. An independent shared validator can omit target. Validate all applicable rules against the decoded final value before sending it. A patch needs the complete resulting value and concurrency protection or must be rejected. Check implementation version and deployment on each authorized writer separately. Never silently omit a validator when generating SQL.
+An external validator uses `mode: external` and a nonempty `via` list of distinct global pointers to `extensions.validators.<key>`. A validator attached to an owner must target the validated declaration or its containing entity. An independent shared validator can omit target. Each writer validates all applicable rules against the final value before storing it. A patch needs the complete resulting value and concurrency protection or must be rejected. Check implementation version and deployment on each authorized writer separately. Never silently omit a validator when generating SQL.
 
 ```yaml
 collections:
@@ -276,7 +273,7 @@ collections:
     document:
       validation:
         mode: external
-        scope: operation
+        scope: application
         via: ["#/extensions/validators/Totals"]
 extensions:
   validators:
@@ -290,9 +287,6 @@ extensions:
           properties:
             total: {type: integer, minimum: 0}
 ```
-
-Shared `nullable` and `required` flags describe accepted values and presence. Express an omitted write, an explicit clear, a cell deletion or a duplicate point through the provider command on the declared operation. Preserve the observed read contract independently. Readback alone cannot identify a previous operation when the database merges states.
-
 
 ### Constraints
 
@@ -519,28 +513,28 @@ An index may declare `method`, `purpose`, `unique`, `nullsNotDistinct`, `include
 |---|---|
 | View | Require `$query`. Preserve `properties`, `propertyOrder`, `dependsOn`, `security` (`invoker` or `definer`), `checkOption`, `$ext` and any owned triggers or indexes. Do not strengthen inferred result nullability without evidence. |
 | Materialized view | Add [refresh and storage](#materialized-view-declarations) to the view contract. |
-| Function or procedure | Declare named `parameters`, `parameterOrder`, `$body` or external implementation, `security`, `volatility`, `nullInput` and applicable native options in `$ext`. Each argument has a type descriptor, `mode` (`in`, `out`, `inout`, `variadic`) and optional default. For an inline routine, the effective language of `$body` determines its implementation language. Preserve unnamed argument positions with declaration keys. A function declares `returns` with a scalar descriptor or named output properties and `cardinality`. Distinguish overloads by physical namespace, name and ordered input signature. |
+| Function or procedure | Declare named `parameters`, `parameterOrder`, `$body` or external implementation, `security`, `volatility`, `nullInput` and applicable native options in `$ext`. Each argument has a type descriptor, `mode` (`in`, `out`, `inout`, `variadic`), optional default and optional `$ext` for argument clauses such as `READONLY`. `volatility` is `immutable`, `stable` or `volatile` where the provider classifies stability, or `deterministic` or `notDeterministic` where it declares determinism. For an inline routine, the effective language of `$body` determines its implementation language. A function declares `returns` with a scalar descriptor or named output properties and `cardinality`. A routine registered on one container or table, such as a Cosmos DB user-defined function, points to it with `target`. Distinguish overloads by physical namespace, name and ordered input signature. |
 | Aggregate | Preserve ordered `inputs` descriptors, `stateType`, `initial`, `accumulate`, optional `combine`, `finalize` and return descriptor. Function-valued fields are pointers. |
-| Trigger | Under its owning table or view specify `timing`, `events`, `level`, optional `fields`, `$when`, `arguments`, `state` and `function` pointer or `$body`. Preserve ordering and transition-row aliases in `$ext`. |
+| Trigger | Under its owning table, collection or view specify `timing`, `events`, `level`, optional `fields`, `$when`, `arguments`, `state` and `function` pointer or `$body`. Preserve ordering and transition-row aliases in `$ext`. |
 | Policy | On its owner specify `command`, role pointers or principal descriptors, `mode`, `$using` and `$check` predicates. Record table-level enforcement independently with `rowSecurity.mode` (`disabled`, `enabled`, `forced`). |
 | Rewrite rule | Use [extensions.rules](#attached-and-independently-managed-resources) with an explicit target. |
-| Role | Use `memberships` as a list of role pointers or objects with a `role` pointer and applicable delegation options. Preserve `attributes` and expiration. Represent native default-on features by explicit mode values. Omit credentials. Independently managed settings belong under `extensions.roleSettings`. |
-| Grant or default privilege | Declare `grantee`, `privileges`, optional `grantor`, `grantOption` and optional column pointers. Keep `privileges` as a list even for a single privilege. A grant needs a `target` pointer. A default privilege uses `objectKind`, creator and scope for future objects. Preserve revocations relative to engine defaults as `effect: revoke`. |
-| Module, job or replication object | Preserve installed module version and namespace, job `schedule` or `$schedule` and executable `$body`, publication members and their `$where` filters, or subscription source and publication references. Record durable enablement as `state`. Use native definitions for remaining clauses. |
+| Role | Set `kind` to `user` or `group` where the provider distinguishes these principals from roles. Omission means a role. Use `memberships` as a list of role pointers or objects with a `role` pointer and applicable delegation options. Preserve `attributes` and expiration. Represent native default-on features by explicit mode values. Omit credentials. Independently managed settings belong under `extensions.roleSettings`. |
+| Grant or default privilege | Declare `grantee`, `privileges`, optional `grantor`, `grantOption` and optional column pointers. Keep `privileges` as a list even for a single privilege. A grant needs a `target` pointer. Use `#/database` for privileges on the database itself. A default privilege uses `objectKind`, creator and scope for future objects. Preserve revocations relative to engine defaults as `effect: revoke`. |
+| Module, job or replication object | Preserve installed module version and namespace, job `schedule` or `$schedule` and either an executable `$body` or a `routine` pointer with an optional literal `config` passed to it, publication members and their `$where` filters, or subscription source and publications. A subscription names its source with a `source` server pointer or a credential-free `connection` string, and its publications with `publications` pointers or `remotePublications` names for publications the document does not declare. Record durable enablement as `state`. Use native definitions for remaining clauses. |
 
 ### Routine signatures
 
-A type-only routine parameter denotes one input. An output, input-output, variadic, defaulted or otherwise qualified parameter requires an object. Preserve parameter keys, including keys assigned to unnamed positions. For a known complete signature with zero or one parameter, an omitted `parameterOrder` is derived from the declared empty or singleton parameter map. With multiple parameters a complete signature requires the full ordered key list. Never infer absence of arguments from missing metadata.
+A type-only routine parameter denotes one input. An output, input-output, variadic, defaulted or otherwise qualified parameter requires an object. Omit `type` only where the routine language declares no parameter types, such as a JavaScript function, a ClickHouse lambda function or a DuckDB macro. A parameter without a name in the provider signature sets `unnamed: true` and uses the key `argN`, where `N` is its 1-based position. If a named parameter already uses that key, apply the collision suffixes from [physical names](#physical-names-and-declaration-keys). A SQL Server `OUTPUT` parameter is `inout` because the caller can pass a value. For a known complete signature with zero or one parameter, an omitted `parameterOrder` is derived from the declared empty or singleton parameter map. With multiple parameters a complete signature requires the full ordered key list. Never infer absence of arguments from missing metadata.
 
-A type-only return denotes one scalar. Use an object for nullable or set-valued results, named outputs or additional metadata. Procedures do not acquire a function return from their output parameters. Aggregate inputs retain their positions and repetitions. Keep state functions as global pointers. No routine shorthand creates a callable application operation.
+A type-only return denotes one scalar. Use an object for nullable or set-valued results, named outputs or additional metadata. A return object without `type` and `properties` declares an untyped result, such as a macro that returns one value or, with `cardinality: many`, a table. Procedures do not acquire a function return from their output parameters. A procedure declares `returns` only when the provider defines a procedure return value, as Snowflake does. Aggregate inputs retain their positions and repetitions. Keep state functions as global pointers.
 
 ### Materialized view declarations
 
 Declare `$query` on the view. Prefer `refresh` and `storage` directly on the materialized view. The expanded form groups both under `materialization`. Do not mix the wrapper with either direct field. The expanded paths are `materialization.refresh`, `materialization.schedule` or `materialization.$schedule`, and `materialization.storage`. Other view fields, including `$ext`, keep their own paths.
 
-- A direct `refresh` string sets `materialization.refresh` to `manual`, `onInsert`, `scheduled` or `onCommit`. For details use a direct object with `mode`, optionally `schedule` or `$schedule`, and optional `$ext`. Expand `mode` to `materialization.refresh` and place the other fields unchanged under `materialization`. Only scheduled refresh accepts a schedule. For both jobs and refresh, use `schedule` for a declared fixed interval with `value` and `unit`, or `$schedule` for a native scheduling expression. Preserve timezone and activation semantics. Do not infer a schedule from population state.
+- A direct `refresh` string sets `materialization.refresh` to `manual`, `onInsert`, `scheduled`, `onCommit` or `automatic`. Use `automatic` when the database maintains the result in the background, as Redshift auto refresh and Snowflake or Cassandra materialized views do. For details use a direct object with `mode`, optionally `schedule` or `$schedule`, and optional `$ext`. Expand `mode` to `materialization.refresh` and place the other fields unchanged under `materialization`. Only scheduled refresh accepts a schedule. For both jobs and refresh, use `schedule` for a declared fixed interval with `value` and `unit`, or `$schedule` for a native scheduling expression. Preserve timezone and activation semantics. Do not infer a schedule from population state.
 - A `storage` string is a global pointer to a separately declared target table. Expand it to `{mode: external, target: P}`. An external object requires its target and cannot redeclare the target's physical layout or indexes. Resolve the target as a dependency.
-- A `storage` object with `mode: owned` has no target. It can declare its own layout, indexes, storage options and engine fragment. Its property references use the view's output properties. The storage object has the same meaning in either location. A storage pointer shorthand is valid only on a materialized view.
+- A `storage` object with `mode: owned` has no target. It can declare its own partitioning, layout, indexes, storage options and engine fragment. Its property references use the view's output properties. The storage object has the same meaning in either location. A storage pointer shorthand is valid only on a materialized view.
 - Preserve omitted fields as absent. Preserve persistent population policy where supported. Neither refresh mode nor the existence of the view establishes whether historical rows were populated.
 
 ## Native definitions
@@ -623,7 +617,7 @@ A provider adapter must account for the semantics of moved clauses during discov
 
 ## Grouped extensions
 
-Use `extensions.<pluralKind>.<key>` only at the document root for both independent and attached resources. Both levels are nonempty maps when present. Resolve a simple plural kind from `database.type` and `database.version`. For third-party modules use a qualified collection key such as `timescaledb.hypertables`. The dot is literal. Resolve the module version from its declaration or the pinned provider context. An unresolved handler blocks generation.
+Use `extensions.<pluralKind>.<key>` only at the document root for both independent and attached resources. Both levels are nonempty maps when present. Kinds are open: the provider profile defines them, and only the kinds in the table below carry extra rules. Resolve a simple plural kind from `database.type` and `database.version`. For third-party modules use a qualified collection key such as `timescaledb.hypertables`. The dot is literal. Resolve the module version from its declaration or the pinned provider context. An unresolved handler blocks generation.
 
 ```yaml
 extensions:
@@ -641,7 +635,7 @@ A standalone index over multiple key patterns belongs under `extensions.searchIn
 
 An attached entity requires a `target` global pointer to its owning declaration. A standalone entity omits it. Resolve the target before generation and include it as an implicit dependency. Use `dependsOn` for other dependencies. A security label on a column can target `#/tables/orders/properties/amount`. If two targets share a label name, use distinct keys within the group. Preserve vendor payloads verbatim.
 
-Each grouped resource requires `$definition` in short or expanded form. The payload describes one complete resource. Optional common metadata is `id`, `name`, `namespace`, `catalog`, `description`, `comment`, `owner`, `dependsOn`, `actions` and `target`. The group supplies kind. Do not repeat `kind`, `handler`, `version`, `$ext` or `definition`. Allow the same key in distinct kinds. Extension keys identify declarations and never override the physical name in the DSL. Verify name and dependencies before generation.
+Each grouped resource requires `$definition` in short or expanded form. The payload describes one complete resource. Optional common metadata is `id`, `name`, `namespace`, `catalog`, `description`, `comment`, `owner`, `dependsOn` and `target`. The group supplies kind. Do not repeat `kind`, `handler`, `version`, `$ext` or `definition`. Allow the same key in distinct kinds. Extension keys identify declarations and never override the physical name in the DSL. Verify name and dependencies before generation.
 
 References use the full grouped path, such as `#/extensions/synonyms/ORDER_LOOKUP`, `#/extensions/rules/Guard` or `./metrics.yaml#/extensions/timescaledb.hypertables/Events`. Escape each pointer token normally. Moving a declaration changes the pointer even with a stable ID. A grouped member may be supplied by a sole `$ref` directive before composition.
 
@@ -686,42 +680,29 @@ Use one DBAPI document. Composition, discovery, generation and verification are 
 
 1. **Collect the source facts.** For a snapshot, use the authorized catalog for current physical definitions. For replay, use DDL or migrations at the requested revision. Use the original DDL for author intent. Never combine a historical child with an unrelated current parent. Keep the source, revision, affected global pointer and reason for uncertainty in converter diagnostics.
 2. **Compose approved input.** Compose `$ref` directives, expand compact declarations and resolve global references under the [reference rules](#reference-format). Merge a reviewed DBAPI revision only within matching provider, database and namespace boundaries. Match verified IDs and unchanged keys. A confirmed rename preserves its stable ID. A confirmed drop followed by creation breaks continuity even when the shape is identical. Apply the [comparison rules](#comparison-and-preservation) to inferred renames. Never assign a fresh ID as evidence of historical continuity.
-3. **Reconcile.** Preserve observed physical facts. Report conflicting names, types, ownership, permissions, metadata or versions before reusing a dependent declaration. Recheck each inherited command, binding, schema and dependency. Do not silently rewrite SQL or restore stale physical objects from an older revision. Incomplete discovery never authorizes removal.
-4. **Generate within the requested scope.** Keep application commands separate from physical DDL. Generating schema migrations must never execute example writes, introduce business logic from a caller, modify access to satisfy an assumed guarantee or embed test assertions in the database. A blocked dependency prevents exact generation of its dependents. Independent declarations can still be inspected.
-5. **Verify independently.** Compare an isolated reconstruction against a separately collected inventory. Exercise approved commands only in an authorized test environment with independent fixtures. A restored input is evidence of preservation. It does not prove that the database independently exposes it or that a deployment enforces it.
+3. **Reconcile.** Preserve observed physical facts. Report conflicting names, types, ownership, permissions, metadata or versions before reusing a dependent declaration. Recheck each inherited schema and dependency. Do not silently rewrite SQL or restore stale physical objects from an older revision. Incomplete discovery never authorizes removal.
+4. **Generate within the requested scope.** Generating schema migrations must never write data, modify access to satisfy an assumed guarantee or embed test assertions in the database. A blocked dependency prevents exact generation of its dependents. Independent declarations can still be inspected.
+5. **Verify independently.** Compare an isolated reconstruction against a separately collected inventory. A restored input is evidence of preservation. It does not prove that the database independently exposes it or that a deployment enforces it.
 
 ### Physical discovery
 
 - Apply the [physical naming rules](#physical-names-and-declaration-keys) to every discovered collection and member. Reuse an authored alias only after verifying the physical identity. Never invent aliases based on casing or inferred application terminology.
-
 - Prefer structured fields when all facts can be recovered exactly. Otherwise preserve the complete native value in its dedicated field. For lists, retain every term in provider order, including simple terms. If the reader cannot establish term boundaries, report the unresolved field and block exact generation. Never guess a local key from a physical spelling or infer an expression by scanning a literal.
-
 - Preserve explicit constraint names in DDL imports. Keep anonymous source constraints anonymous and allocate [derived keys](#named-and-composite-keys) deterministically. Snapshot imports preserve observed physical names even when they resemble generated names. Compare owner, ordered members and effective options before matching an anonymous source rule to its deployed counterpart. If more than one candidate remains, require reconciliation before a destructive change. Never infer authorship from spelling alone.
 - Resolve implicit foreign key targets after composition against the same revision's primary key. Preserve its declared order. Missing targets, ambiguous ownership or unequal arity must block verified generation.
 - Preserve stored function and aggregate bodies when available. Preserve existing external registrations in their vendor language through the applicable extension. A registration alone cannot reproduce a missing callback. Verify the intended module, version, digest, signature, runtime and registration scope independently. Never fabricate a replacement body or run catalog code during discovery.
 - For dynamic collections and tables, use confirmed declarations and native validation for required members. Emit `additionalProperties: true` when additional properties are allowed. If discovery cannot establish whether the contract is closed, report the uncertainty in diagnostics and block exact reconstruction. A sample or an incomplete inventory cannot establish closure, required properties or deletions.
-- For key patterns, use an approved template or verified key builder. Establish parameter encoding, escaping, delimiters and storage type before attaching properties. An instance or sample cannot establish a universal pattern. Declare expiry only from a confirmed policy for that pattern. Preserve fixed and sliding expiry distinctions in applicable native commands. A single expiry command or remaining TTL does not establish a recurring policy.
+- For key patterns, use an approved template or verified key builder. Establish parameter encoding, escaping, delimiters and storage type before attaching properties. An instance or sample cannot establish a universal pattern. Declare expiry only from a confirmed policy for that pattern. Preserve fixed and sliding expiry distinctions. A remaining TTL does not establish a recurring policy.
 
-### API discovery
+### Contract discovery
 
-- Emit the selected `dbapi` version. Keep server version, API release and format version independent. Omit unknown optional metadata. Preserve `info` only from an identified release. Missing optional release metadata is valid for a SQL import.
-- Preserve native types independently of approved `components.schemas`, property `serialization` and document schema pointers. Do not invent schemas, codecs or precision policies from storage types or sample values. Verify high-precision numbers, timestamps and any required trailing zeros through the actual producer and consumer.
-- Preserve physical grants separately from explicit action allowlists. Neither a grant, a table, a trace nor a query log enables an application operation. Compose approved definitions or explicitly supplied commands by their reviewed identity. Validate the [binding keys and types](#command-parameters) against the effective command. A permission mismatch affects execution and must be reported separately.
-- A query can establish a result bound. For example, `LIMIT 1` permits zero rows. It cannot determine whether absence is a caller error, select a decoder or establish a public schema. Preserve supplied cardinality and result contracts only after checking consistency. Test zero, one and unexpected multiple results where applicable.
-- Infer verified reads and writes from parsed commands and structured references. Union them with reviewed explicit dependencies by resolved target. Check conditional paths and distinguish source reads from destination writes. Unknown dynamic targets remain unresolved. Never infer an empty dependency set from an opaque command.
-- Preserve native checks independently of any document contract. A `validation.via` link supports only the conditions it actually establishes. Check null treatment, existing data and future writes separately. For example, `jsonb_typeof(payload) = 'object'` permits an empty object. It cannot establish that `buyer` exists. Never create an additional constraint solely from an application schema.
+- Emit the selected `dbapi` version. Keep server version, release and format version independent. Omit unknown optional metadata. Preserve `info` only from an identified release. Missing optional release metadata is valid for a SQL import.
+- Preserve native types independently of approved `components.schemas`, property `serialization` and document schema pointers. Do not invent schemas, codecs or precision policies from storage types or sample values. Verify high-precision numbers, timestamps and any required trailing zeros against stored values.
+- Preserve native checks independently of any document contract. A `validation.via` link supports only the conditions it actually establishes. Check null treatment, existing data and future writes separately. For example, `jsonb_typeof(payload) = 'object'` permits an empty object. It cannot establish that `buyer` exists. Never create an additional constraint solely from a document schema.
 
 ### Deployment verification
 
-Verify only explicitly claimed guarantees. Preserve the existing [validation scope](#validation-scope). An operation claim requires evidence for each approved write, including replacement, patches and concurrent updates. A database claim additionally requires coverage of every permitted writer, including direct access, imports and background jobs. Test accepted and rejected inputs. A permitted bypass fails the guarantee. Do not silently narrow the scope, claim native enforcement, deploy a new validator or change permissions as a fallback.
-
-Use the original command and binding semantics where supplied. Record unknown write history in diagnostics. Neither a nullable field nor the final stored state establishes the preceding operation.
-
-| Provider | Required distinction | Independent check |
-|---|---|---|
-| Cassandra | Explicit clearing, omitted assignment and an unset binding | Seed a note. Verify a quantity-only update preserves it and an explicit clear removes it. |
-| HBase | A specific version, all versions of a qualifier and a whole row | Seed retained versions and a sibling qualifier. Verify the intended versions disappear and unrelated cells survive. |
-| InfluxDB | Separate writes, a combined point and conflicts at one timestamp | Preserve original requests, precision, tag set and boundaries. Test disjoint fields and conflicting duplicates. Do not claim a deterministic winner without evidence. |
+Verify only explicitly claimed guarantees. Preserve the existing [validation scope](#validation-scope). An application claim requires evidence for each of the application's writers, including replacement, patches and concurrent updates. A database claim additionally requires coverage of every permitted writer, including direct access, imports and background jobs. Test accepted and rejected inputs. A permitted bypass fails the guarantee. Do not silently narrow the scope, claim native enforcement, deploy a new validator or change permissions as a fallback.
 
 If an implementation cannot establish the required behavior, report the unmet guarantee at its declaration. It may still reproduce independently verified physical schema. Do not convert an unsupported guarantee into a successful verification.
 
@@ -881,27 +862,8 @@ views:
       reference: text
       net: numeric
     propertyOrder: [customer_id, reference, net]
-operations:
-  findReceipt:
-    reads: ["#/views/receipts"]
-    command:
-      language: sql
-      statement: |
-        SELECT reference, net::text AS amount
-        FROM sales.receipts WHERE customer_id = $1 AND reference = $2
-      parameters:
-        $1: bigint
-        $2: text
-    result: {cardinality: zeroOrOne, decode: rows, schema: "#/components/schemas/Receipt"}
 components:
   schemas:
-    Receipt:
-      type: object
-      required: [reference, amount]
-      properties:
-        reference: {type: string}
-        amount: {type: string}
-      additionalProperties: false
     Payload:
       type: object
       additionalProperties: true
@@ -909,7 +871,7 @@ components:
 
 The `orders_customer_reference_key` constraint is named. The `order_id_sku` key is derived from the two property names, so SQL generation leaves that constraint unnamed. The `payload_object` check proves only that the JSONB value is an object. The index can extract a buyer ID from documents that have one. It gives no guarantee that this property exists.
 
-The receipt view runs with the invoker’s privileges. The select policy allows paid orders for readers subject to row security. It grants no privileges by itself. A caller needs access to the schema, view, underlying table and function. The lookup uses the unique customer and reference pair and returns the numeric amount as text to preserve precision.
+The receipt view runs with the invoker’s privileges. The select policy allows paid orders for readers subject to row security. It grants no privileges by itself. A reader needs access to the schema, view, underlying table and function.
 
 ### ClickHouse with retention and materialized storage
 
@@ -964,30 +926,9 @@ materializedViews:
       layout:
         orderBy: [customer_id]
       $ext: ENGINE = SummingMergeTree
-operations:
-  customerTotal:
-    reads: ["#/materializedViews/totals"]
-    command:
-      language: sql
-      statement: |
-        SELECT toString(customer_id) AS customer, toString(sum(total)) AS amount
-        FROM sales.totals WHERE customer_id = {customer_id:UInt64}
-        GROUP BY customer_id
-      parameters:
-        "{customer_id:UInt64}": UInt64
-    result: {cardinality: zeroOrOne, decode: rows, schema: "#/components/schemas/CustomerTotal"}
-components:
-  schemas:
-    CustomerTotal:
-      type: object
-      required: [customer, amount]
-      properties:
-        customer: {type: string, pattern: "^[0-9]+$"}
-        amount: {type: string}
-      additionalProperties: false
 ```
 
-This example assumes the engine already has a storage policy named `hot_cold` with a `cold` volume. The primary key is a physical layout attribute. The declaration makes no uniqueness, historical data or automatic expiration guarantee for the separate aggregate storage. The lookup sums parts at read time because background merges may still be pending. Grouping by customer returns no row for an unknown customer.
+This example assumes the engine already has a storage policy named `hot_cold` with a `cold` volume. The primary key is a physical layout attribute. The declaration makes no uniqueness, historical data or automatic expiration guarantee for the separate aggregate storage. Background merges may leave several parts per customer, so a reader must sum `total` at read time.
 
 ## Conformance
 
@@ -996,10 +937,10 @@ State both the assessment scope and the conformance level. Use the same DBAPI de
 | Scope | What is assessed |
 |---|---|
 | Database schema | Physical entities, names, constraints, native types, stored definitions, ownership and engine clauses. |
-| Database API | Approved operations, bindings, results, templates, stable identities, serialization and public schemas. |
-| Deployment verification | Runtime registration, external enforcement, access through actual writers and observed write behavior. |
+| Data contract | Key templates, stable identities, value encodings and document schemas. |
+| Deployment verification | Runtime registration of external code, external enforcement and access through actual writers. |
 
-Assess representation, discovery and generation independently within each scope. Distinguish database-only discovery from composition with approved inputs. Missing optional application information cannot fail a physical import. An absent required fact remains unresolved in the scope that needs it. Never score a skipped test, a diagnostic or an unverified declaration as a pass. State applicability and denominators when comparing results. These distinctions apply to diagnostics and reports only.
+Assess representation, discovery and generation independently within each scope. Distinguish database-only discovery from composition with approved inputs. Missing optional contract information cannot fail a physical import. An absent required fact remains unresolved in the scope that needs it. Never score a skipped test, a diagnostic or an unverified declaration as a pass. State applicability and denominators when comparing results. These distinctions apply to diagnostics and reports only.
 
 | Level | Acceptance conditions |
 |---|---|
@@ -1017,38 +958,9 @@ Assess representation, discovery and generation independently within each scope.
 5. Describe generated sequences, backing indexes and private storage under their owner. Ignore generated names only when the provider can prove ownership and the name has no independent public identity. Preserve other physical differences.
 6. Treat absence as removal only when both documents cover the same complete scope. A partial export gives no authority to remove unobserved objects. Differences in permissions, comments and settings remain reviewable even if column shapes match.
 
-## Operations
-
-Generate application operations only for enabled actions. Explicit operations remain callable independently. `reads` and `writes` list global pointers. A write's `effect` describes its mode and completion. A result declares `cardinality`, decoding via `decode` and an optional `schema` pointer. A `zeroOrOne` lookup rejects multiple rows. A declaration of the ability to call an operation does not confer database authorization.
-
-The string `result: none` requires successful completion and discards output only after success. It never suppresses a failure or implies an effect, completion mode or authorization. Use a result object for returned values, counts, schemas, provider-specific status handling or any other decoding policy.
-
-### Command parameters
-
-Declare each argument once under `command.parameters`. Its string key is both the binding identifier and the caller's request key. There is no separate inputs map. These rules apply only to operation commands. Routine signatures and key templates retain their own parameter declarations.
-
-When importing an approved SQL command, use the driver's binding key and the known native type by default. For example, `PREPARE find_order(bigint) AS SELECT id FROM orders WHERE id = $1` yields `parameters: {$1: bigint}`. Do not invent a public schema from the SQL type. Preserve an explicitly supplied compatible schema reference or additional binding options when composing an approved revision. Report unknown types or conflicts in converter diagnostics. A placeholder alone establishes neither an application schema nor an enabled operation.
-
-| Declaration | Meaning |
-|---|---|
-| `$1: integer` | Native type, equivalent to `$1: {type: integer}` |
-| `$2: "#/components/schemas/Tick"` | Global schema reference, equivalent to `$2: {schema: "#/components/schemas/Tick"}` |
-| `$3: {type: integer, nullable: true}` | Caller must supply the argument and may pass null |
-| `limit: {type: integer, default: 100}` | Bind 100 when omitted |
-| `routing: {schema: "#/components/schemas/Routing", optional: true}` | Omit the destination when the provider permits it |
-
-A short string beginning with `#` or containing an external URI followed by `#` and a JSON Pointer denotes a schema reference. For example, use `"./shared.yaml#/components/schemas/Tick"`. Other short strings denote native types. Use the expanded form for a whole-file schema, a type pointer or an ambiguous native type. Normalize shorthand before comparing or validating declarations.
-
-The expanded form requires exactly one of `type` and `schema`. Apply the property type rules to `type` and resolve `schema` to a validation schema. The only other fields are `nullable`, `optional` and literal `default`. Reject `required`, `slot` and `position` on command parameters.
-
-1. An argument is required unless its declaration has a `default` key or sets `optional: true`. Test default presence by key, including for false, zero and null. A referenced schema's JSON Schema `default` annotation does not supply a binding.
-2. On omission, apply the declared default first. Validate defaults against the same rules as supplied values. Without a default, allow omission only if the binding can omit every destination for that argument. Reject an optional argument without a default for a fixed SQL placeholder. A database routine default cannot fill a missing placeholder in an existing statement.
-3. Explicit null never triggers a default or omission. It requires `nullable: true` and must satisfy the referenced schema and provider binding. Reject incompatible declarations.
-4. Resolve all supplied and defaulted arguments before dispatch. For an omitted optional argument without a default, omit the corresponding structured option. Never substitute null, shift positional values or rewrite statement text implicitly.
-
 ## Boolean defaults
 
-Every DBAPI boolean flag defaults to `false`. Write a flag only when it is `true`. Readers also accept explicit `false`. Reject null, strings and numbers in flag positions. The same rule applies to properties, named command parameters, constraints, indexes and other DBAPI declarations.
+Every DBAPI boolean flag defaults to `false`. Write a flag only when it is `true`. Readers also accept explicit `false`. Reject null, strings and numbers in flag positions. The same rule applies to properties, constraints, indexes and other DBAPI declarations.
 
 ```yaml
 properties:
@@ -1057,7 +969,7 @@ properties:
   label: {type: string}
 ```
 
-In this MongoDB example, `string` is the BSON type. In a document, email must exist and cannot be null. Nickname may be absent or null. Label may be absent but cannot be null. A fixed SQL row always has its declared columns. That physical guarantee is independent of the flag. Command parameters derive presence from `default` and `optional` as described above.
+In this MongoDB example, `string` is the BSON type. In a document, email must exist and cannot be null. Nickname may be absent or null. Label may be absent but cannot be null. A fixed SQL row always has its declared columns. That physical guarantee is independent of the flag.
 
 Resolve composition conflicts first. Then treat absent and explicit false flags identically for comparison and serialization. A change from true to omitted disables a flag. Keep unknown catalog facts in import diagnostics until resolved. Never remove literal data, native payloads, or embedded JSON Schema keywords such as `additionalProperties: false`. JSON Schema `required` remains a list.
 
@@ -1072,25 +984,24 @@ A link to a property of the current entity **must use the exact key in its `prop
 - Reject missing keys and same-entity property pointers. Never search another entity for a missing local key. A cross-entity link must use the target property's global pointer, including when both entities declare a property with the same name.
 - Native payloads are outside local-key resolution. An adapter may infer dependencies by parsing the declared language. Preserve explicit `dependsOn` links and verify native references after a rename. Do not rewrite payloads by textual substitution.
 - Local ordering lists use keys from the corresponding map. Resolve `propertyOrder` against `properties`, `parameterOrder` against `parameters` and `lifecycleOrder` against `lifecycle`. Reject pointers, duplicates and missing members. Ordered foreign key mappings and unique constraint members follow their own repetition rules.
-- Outside local member lists, references to other declarations such as constraints, enum labels and operation parameters retain global pointers. Review tools may address any property by its full path from outside the entity.
+- Outside local member lists, references to other declarations such as constraints, enum labels and routine parameters retain global pointers. Review tools may address any property by its full path from outside the entity.
 
 ### Global references
 
-Use quoted URI fragments such as `"#/tables/orders"` for global DBAPI references. The leading hash is significant in YAML. Without quotes it starts a comment. A bare slash path, a short resource name and an operation-local path are invalid as global references. Keep native SQL slots, HTTP routes, Redis templates, JSON Schema and workflow fixture data in their native syntax.
+Use quoted URI fragments such as `"#/tables/orders"` for global DBAPI references. The leading hash is significant in YAML. Without quotes it starts a comment. A bare slash path and a short resource name are invalid as global references. Keep native SQL, Redis templates and JSON Schema in their native syntax. Use ~0 for a tilde and ~1 for a slash inside a pointer token. A missing target fails resolution. A resolved null retains its type.
 
 | Purpose | YAML value |
 |---|---|
 | Refer to the composed document | `"#/tables/orders"` |
-| Read a field from a separate document | `"./shared.yaml#/components/schemas/OrderId"` |
-| Insert a declaration from a file | `{$ref: ./operations/saveOrder.yaml}` |
-| Insert a declaration from a value inside a file | `{$ref: ./operations/queries.json#/findOrder}` |
-| Refer to a runtime argument | `"#/runtime/operations/findOrder/parameters/order_id"` |
+| Read a field from a separate document | `"./types.yaml#/enums/order_state"` |
+| Insert a declaration from a file | `{$ref: ./tables/orders.json}` |
+| Insert a declaration from a value inside a file | `{$ref: ./views.json#/paid_orders}` |
 
 ### Splitting a specification across files
 
 A document may keep each declaration in a separate file. A `$ref` directive inserts a file at a declaration position. The directive is a map with the single key `$ref`. It replaces the whole map with the referenced content.
 
-The directive is accepted as the value of each member of every collection in the [entity catalog](#entity-catalog), each grouped member under `extensions` and each operation. The map key in the entry document stays the declaration key. The referenced file holds only the declaration body.
+The directive is accepted as the value of each member of every collection in the [entity catalog](#entity-catalog) and each grouped member under `extensions`. The map key in the entry document stays the declaration key. The referenced file holds only the declaration body.
 
 ```yaml
 tables:
@@ -1098,11 +1009,9 @@ tables:
     $ref: ./tables/customers.yaml
   orders:
     $ref: ./tables/orders.json
-operations:
-  saveOrder:
-    $ref: ./operations/saveOrder.yaml
-  findOrder:
-    $ref: ./operations/queries.json#/findOrder
+views:
+  paid_orders:
+    $ref: ./views.json#/paid_orders
 ```
 
 A `$ref` value is a URI reference with a required file part and an optional fragment. Without a fragment it inserts the whole file. With a fragment it inserts the value at that JSON Pointer.
@@ -1116,95 +1025,14 @@ A `$ref` value is a URI reference with a required file part and an optional frag
 }
 ```
 
-The file `tables/orders.json` declares a foreign key to `"#/tables/customers/properties/customer_id"`. The operations use `reads: ["#/tables/orders"]` and `schema: "./shared.yaml#/components/schemas/OrderId"`.
+The file `tables/orders.json` declares a foreign key to `"#/tables/customers/properties/customer_id"`. The view in `views.json` declares `dependsOn: ["#/tables/orders"]`.
 
 1. Resolve the file part of a `$ref` against the physical file that contains the directive. Target files may be JSON or YAML. Reject extra sibling fields and cycles. A missing file or pointer fails composition.
 2. A `$ref` without a file part, such as `"#/tables/orders"`, is invalid. Use a global pointer string to refer within a document.
 3. Compose the target file's own directives relative to that file before traversing the fragment. A directive found at the fragment resolves relative to the file that contains it.
-4. After composition, [expand compact declarations](#expansion-and-identity), check constraint placement and resolve references at their expanded paths. An inserted declaration belongs to its entry document. Its internal fragments start at that document's root, so a foreign key or `reads` pointer in one entity file can target an entity from another file. A relative external reference uses the **entry file** as its base, so the example reads shared.yaml beside the entry file. Moving the inserted declaration does not change its references.
-5. `$ref` is a DBAPI directive only at the positions above. Inside JSON Schema, including `components.schemas` members, it keeps its JSON Schema meaning. A component such as `{$ref: ./order.schema.json#/$defs/Order}` is a JSON Schema reference to an external schema. JSON Schema rules resolve it with the entry file as the base URI. A `$ref` is literal inside literal data, `default` values, command payloads, native payloads and `$ext`. A declaration member named `$ref` is a member key.
-6. For an external reference, load the target as its own document. Compose and expand a DBAPI target independently before resolving its fragment. Standalone schemas and native files retain their own syntax. A path without a fragment denotes the whole file. Resolvers must declare their allowed URI schemes and file boundaries. The split example uses a parameter schema in a separate document.
+4. After composition, [expand compact declarations](#expansion-and-identity), check constraint placement and resolve references at their expanded paths. An inserted declaration belongs to its entry document. Its internal fragments start at that document's root, so a foreign key or `dependsOn` pointer in one entity file can target an entity from another file. A relative external reference uses the **entry file** as its base. Moving the inserted declaration does not change its references.
+5. `$ref` is a DBAPI directive only at the positions above. Inside JSON Schema, including `components.schemas` members, it keeps its JSON Schema meaning. A component such as `{$ref: ./order.schema.json#/$defs/Order}` is a JSON Schema reference to an external schema. JSON Schema rules resolve it with the entry file as the base URI. A `$ref` is literal inside literal data, `default` values, native payloads and `$ext`. A declaration member named `$ref` is a member key.
+6. For an external reference, load the target as its own document. Compose and expand a DBAPI target independently before resolving its fragment. Standalone schemas and native files retain their own syntax. A path without a fragment denotes the whole file. Resolvers must declare their allowed URI schemes and file boundaries.
 7. Within each fragment, decode URI percent escapes once before JSON Pointer traversal. Encode a literal slash in a key as `~1`, tilde as `~0`, space as `%20` and hash as `%23`. Never apply URI decoding to the resulting data.
 
-Composition is a DBAPI convention applied before [URI fragment traversal](https://www.rfc-editor.org/rfc/rfc6901#section-6). It preserves one global declaration tree across file boundaries. Runtime values belong only to the active execution.
-
-## SQL binding
-
-Use the identifier recognized by the driver. PostgreSQL uses numbered keys such as `$1`. Repeated uses of the same numbered or named binding share one declaration.
-
-```yaml
-components:
-  schemas:
-    Tick: {type: integer}
-operations:
-  windowRead:
-    command:
-      language: sql
-      statement: SELECT id FROM events WHERE tick >= $1 AND tick < $2
-      parameters:
-        $1: "#/components/schemas/Tick"
-        $2: "#/components/schemas/Tick"
-```
-
-A caller supplies `{"$1":10,"$2":20}`. Both arguments are required. The first value is addressable at `#/runtime/operations/windowRead/parameters/$1`. The query does not impose a caller validation rule that the lower bound must precede the upper bound.
-
-For anonymous `?` placeholders use quoted one-based decimal keys in occurrence order, starting at `"1"` with no gaps or leading zeros.
-
-```yaml
-operations:
-  findOrder:
-    reads: ["#/tables/orders"]
-    command:
-      language: sql
-      statement: SELECT order_id, buyer, state FROM main.orders WHERE order_id = ?
-      parameters:
-        "1": "#/components/schemas/Order/properties/order_id"
-    result:
-      cardinality: zeroOrOne
-      schema: "#/components/schemas/Order"
-      decode: rows
-```
-
-A caller supplies `{"1":"o7"}`. Validate the object and bind the string o7 to the first placeholder. Map order is immaterial. Check keys against the driver’s binding rules and reject missing, duplicate or unused bindings. Bind through the driver and never interpolate values into query text.
-
-## Structured commands
-
-In a request with nested values, the parameter declaration stays the same. A global pointer identifies the value in each required destination. For example, the MongoDB read uses this command.
-
-```yaml
-command:
-  language: mongo
-  parameters:
-    order_id: "#/components/schemas/Order/properties/order_id"
-    limit: {type: int, optional: true}
-  command:
-    find: orders
-    limit: "#/runtime/operations/findOrder/parameters/limit"
-    filter:
-      order_id: "#/runtime/operations/findOrder/parameters/order_id"
-    projection: { _id: 0, order_id: 1, buyer: 1, state: 1 }
-```
-
-If the caller supplies only `{"order_id":"o7"}`, omit the MongoDB `limit` member before resolving runtime pointers. An undeclared parameter always fails resolution.
-
-Elasticsearch uses one order ID for both the URL and the body. Redis key templates use explicit global parameter bindings. Native paths, placeholders, patterns, schema keywords and command text are opaque. In mixed value slots wrap a literal path as `{literal: /orders/current}`.
-
-## Resolution and validation
-
-All runtime binding pointers start at one global root per invocation. The runner attaches an isolated runtime member to the declaration tree for the duration of a call. Runtime binding has no implicit root, local lookup, alias or fallback.
-
-| Target | Pointer |
-|---|---|
-| Operation | `#/operations/findOrder` |
-| Parameter definition | `#/operations/findOrder/command/parameters/order_id` |
-| Parameter schema | `#/components/schemas/Order/properties/order_id` |
-| Bound parameter value | `#/runtime/operations/findOrder/parameters/order_id` |
-| Stored column | `#/tables/orders/properties/order_id` |
-| Workflow result | `#/runtime/workflows/checkout/steps/create/outputs/id` |
-
-Use ~0 for a tilde and ~1 for a slash inside a pointer token. A missing target fails resolution. A resolved null retains its type. Never interpret a bound value as another pointer.
-
-A runner validates a closed request object against the declared native types or referenced schemas. Reject unknown keys. When generating JSON Schema, derive its `required` list from the command parameter rules. Caller obligations are independent of storage. For example, a Redis hash field can be absent while the save operation requires a value. The workflow's input object contains concrete argument values. It does not declare a schema.
-
-These orders examples have independent parameter constraints. Cross-field requirements cannot be inferred from individual field schemas. Model a related group as one object-valued parameter referencing a complete schema when such validation is needed.
-
+Composition is a DBAPI convention applied before [URI fragment traversal](https://www.rfc-editor.org/rfc/rfc6901#section-6). It preserves one global declaration tree across file boundaries.

@@ -71,7 +71,7 @@ function generate(d, previous, reviewed = []) {
   const prefix = ident(namespace);
   supported(
     d,
-    "dbapi components info database namespaces enums tables views materializedViews operations functions",
+    "dbapi components info database namespaces enums tables views materializedViews functions",
   );
   if (d.namespaces) assert.deepEqual(d.namespaces, { [namespace]: {} });
   const table = (k) => prefix + "." + ident(d.tables?.[k]?.name || k);
@@ -79,12 +79,6 @@ function generate(d, previous, reviewed = []) {
     views = [],
     reviews = [];
   const sql = (v) => expr(sqlPayload(v, d.database.language, d.database.type));
-  if (d.operations)
-    reviews.push({
-      kind: "operations",
-      message: "Application commands are excluded from schema DDL.",
-      keys: Object.keys(d.operations),
-    });
   const field = (k, ref) => {
     const key = pointerKey(ref);
     assert.equal(ref, "#/tables/" + escape(k) + "/properties/" + escape(key));
@@ -374,12 +368,11 @@ function generate(d, previous, reviewed = []) {
   for (const [k, t] of Object.entries(d.tables || {})) {
     supported(
       t,
-      "id name properties propertyOrder keys constraints indexes owner actions policies rowSecurity layout partitioning lifecycle lifecycleOrder storage extension",
+      "id name properties propertyOrder keys constraints indexes owner policies rowSecurity layout partitioning lifecycle lifecycleOrder storage extension",
     );
     ident(t.name || k);
     if (!pg) assert(!t.policies && !t.rowSecurity, "Unsupported security policy");
     if (pg) assert(!t.extension && !t.storage && !t.layout && !t.lifecycle && !t.partitioning);
-    assert(!t.actions?.length);
     if (t.owner) assert(pg && t.owner.principal === "postgres", "Unsupported table owner");
     assert(Array.isArray(t.propertyOrder), "Missing propertyOrder for " + k);
     assert.deepEqual(
@@ -529,12 +522,12 @@ function generate(d, previous, reviewed = []) {
       ident(v.name || k);
       supported(
         v,
-        "name id owner query dependsOn properties propertyOrder actions " +
+        "name id owner query dependsOn properties propertyOrder " +
           (group === "materializedViews" ? "extension materialization" : "security"),
       );
       assert(
-        !v.actions?.length && (!v.owner || (pg && v.owner.principal === "postgres")),
-        "Unsupported view owner or actions",
+        !v.owner || (pg && v.owner.principal === "postgres"),
+        "Unsupported view owner",
       );
       for (const p of v.dependsOn || []) {
         assert(p.startsWith("#/tables/") || (pg && p.startsWith("#/functions/")));

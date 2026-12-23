@@ -1,6 +1,5 @@
 {
   "id": "sales.orders",
-  "actions": [],
   "properties": {
     "order_id": "TEXT",
     "buyer": {

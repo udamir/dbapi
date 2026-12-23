@@ -13,33 +13,6 @@ tables:
     $ref: ./tables/customers.yaml
   orders:
     $ref: ./tables/orders.json
-components:
-  schemas:
-    Order:
-      type: object
-      additionalProperties: false
-      required:
-        - order_id
-        - buyer
-        - state
-      properties:
-        order_id:
-          type: string
-          minLength: 1
-          maxLength: 32
-          pattern: ^[a-z0-9]+$
-        buyer:
-          type: string
-          minLength: 1
-          maxLength: 32
-          pattern: ^[a-z0-9]+$
-        state:
-          type: string
-          enum:
-            - new
-            - paid
-operations:
-  saveOrder:
-    $ref: ./operations/saveOrder.yaml
-  findOrder:
-    $ref: ./operations/queries.json#/findOrder
+views:
+  paid_orders:
+    $ref: ./views.json#/paid_orders

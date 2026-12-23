@@ -45,7 +45,7 @@ const dir = path.resolve(__dirname, "../docs/.vitepress/dist");
     assert.deepEqual(parse(await example.inputValue()).enums.order_state, ["new", "paid"]);
     await select("Declaration form","expanded");
     assert.deepEqual(parse(await example.inputValue()).enums.order_state.enum, ["new", "paid"]);
-    await page.getByRole("button", {name: /^tables/}).click();
+    await page.getByRole("button", {name: /^tables \d/}).click();
     assert.equal(await example.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)), "tables");
     const [download] = await Promise.all([page.waitForEvent("download"),page.getByText("Download YAML").click()]);
     assert.equal(download.suggestedFilename(), "postgresql.dbapi.yaml");

@@ -1,9 +1,8 @@
 dbapi: 0.1.0
 info:
-  title: InfluxDB 3 Core / recent, ingest
+  title: InfluxDB 3 Core
   version: 1.0.0
-  description: InfluxDB 3 Core sensor readings with a site tag and two independent fields. The point
-    command is a fixed fixture.
+  description: InfluxDB 3 Core sensor readings with a site tag and two independent fields.
 database:
   type: influxdb
   language: sql
@@ -25,25 +24,3 @@ tables:
         nullable: true
     systemFields:
       time: Timestamp(Nanosecond, None)
-operations:
-  recent:
-    reads:
-      - "#/tables/sensors"
-    command:
-      language: sql
-      statement: SELECT time, temp, humidity FROM sensors WHERE site = $site ORDER BY time DESC LIMIT 10
-      parameters:
-        $site: Utf8
-    result:
-      cardinality: many
-      decode: rows
-  ingest:
-    writes:
-      - "#/tables/sensors"
-    command:
-      language: line-protocol
-      statement: sensors,site=ny temp=20.0,humidity=40.0 1735689600000000000
-    effect:
-      mode: insert
-      completion: acknowledged
-    result: none

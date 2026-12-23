@@ -9,7 +9,7 @@ function bindings(doc, lookup) {
     ]) {
       if (!v) continue;
       if (v.scope !== undefined)
-        assert(["operation", "database"].includes(v.scope), where + " invalid scope");
+        assert(["application", "database"].includes(v.scope), where + " invalid scope");
       if (v.scope === "database")
         assert(v.mode === "native" || v.mode === "external", where + " missing enforcing mode");
       if (v.mode !== "external") continue;

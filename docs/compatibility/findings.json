@@ -3,19 +3,13 @@
   "G09": "An implicit target needs the parent key from the same schema revision.",
   "G17": "Verify that all storage entry points enforce the validator.",
   "W02": "Carry stable identity across renames when the definition also changes.",
-  "W03": "Supply the approved application schema and its registry key.",
-  "W04": "Declare API actions explicitly. Database grants can be broader.",
-  "W05": "Supply the actual operation and command.",
-  "W06": "Supply binding slots and caller parameter schemas.",
-  "W07": "Specify result cardinality and decoding, including the empty result.",
-  "W08": "Confirm reads and writes for indirect or dynamic commands.",
-  "W09": "Specify the client encoding for exact values.",
+  "W03": "Supply the approved document schema and its registry key.",
+  "W09": "Specify the stored encoding for exact values.",
   "W10": "Supply the document contract independently of the storage type.",
   "W11": "Map document validation to the exact enforcement rule.",
   "W12": "Verify external function or aggregate registration on the destination.",
   "W13": "An observed key cannot determine the address template.",
   "W14": "A remaining TTL cannot reveal the configured expiry policy.",
   "W15": "A sample cannot prove field completeness or requiredness.",
-  "W16": "Verify validator execution on every permitted write path.",
-  "W17": "Specify how writes handle omission, versions and merging."
+  "W16": "Verify validator execution on every permitted write path."
 }

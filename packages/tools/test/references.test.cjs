@@ -65,15 +65,15 @@ test("cross-entity pointers in entity files resolve against the entry document",
   const files = {
     "dbapi.json": revision({
       tables: { customers: { $ref: "./tables/customers.json" }, orders: { $ref: "./tables/orders.json" } },
-      operations: { findOrder: { $ref: "./operations/orders.json#/findOrder" } },
+      views: { recent: { $ref: "./views/orders.json#/recent" } },
     }),
     "tables/customers.json": customers,
     "tables/orders.json": orders,
-    "operations/orders.json": {
-      findOrder: {
-        reads: ["#/tables/orders"],
-        command: { language: "sql", statement: "SELECT id FROM orders" },
-        result: { cardinality: "many", decode: "rows" },
+    "views/orders.json": {
+      recent: {
+        dependsOn: ["#/tables/orders"],
+        $query: "SELECT id FROM orders",
+        properties: { id: "bigint" },
       },
     },
   };
@@ -81,6 +81,8 @@ test("cross-entity pointers in entity files resolve against the entry document",
   const broken = structuredClone(orders);
   broken.properties.buyer.foreignKeys.orders_buyer.references = "#/tables/missing/properties/id";
   assert.throws(() => validateFile(workspace(t, { ...files, "tables/orders.json": broken })));
+  const view = { recent: { ...files["views/orders.json"].recent, dependsOn: ["#/tables/missing"] } };
+  assert.throws(() => validateFile(workspace(t, { ...files, "views/orders.json": view })));
 });
 
 test("nested directives resolve relative to the file that contains them", (t) => {

@@ -1,6 +1,6 @@
 # DBAPI 0.1.0
 
-Describe a database API in YAML or JSON. The [documentation portal](https://udamir.github.io/dbapi/) includes a [conversion playground](https://udamir.github.io/dbapi/playground) and [compatibility guide](https://udamir.github.io/dbapi/compatibility) with examples and limitations for 37 databases.
+Describe the objects you define in a database in YAML or JSON. The [documentation portal](https://udamir.github.io/dbapi/) includes a [conversion playground](https://udamir.github.io/dbapi/playground) and [compatibility guide](https://udamir.github.io/dbapi/compatibility) with examples and limitations for 37 databases.
 
 The [specification](spec/SPEC.md) and [37 database examples](examples) live at the repository root.
 

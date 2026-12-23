@@ -7,26 +7,87 @@ const { discover } = require("../packages/flyway/src/internal/discover.cjs");
 const { validateFile, validateDocument } = require("../packages/tools/src/internal/validate.cjs");
 const { fromSql, toSql } = require("../packages/tools/src/internal/sql.mjs");
 
-test("all database profiles ship a self-contained schema and an operation with a declared result", () => {
+test("all database profiles ship a self-contained schema", () => {
   const files = fs.globSync("examples/*/schema.dbapi.yaml");
   assert.equal(files.length, 37);
   const providers = new Set();
   for (const file of files) {
     const doc = validateFile(file);
     providers.add(doc.database.type);
-    assert(
-      Object.values(doc.operations ?? {}).some(
-        (op) => op.command.language && op.result?.cardinality,
-      ),
-      file,
-    );
   }
   assert.equal(providers.size, 37);
 });
 
-test("full PostgreSQL example supports discovery, fresh generation and a bound query", async () => {
+// The Flyway generator renders a fixed subset of DBAPI. It rejects every other root kind.
+const unmodeled = [
+  "tablespaces",
+  "modules",
+  "sequences",
+  "collations",
+  "domains",
+  "types",
+  "foreignTables",
+  "procedures",
+  "aggregates",
+  "roles",
+  "grants",
+  "defaultPrivileges",
+  "servers",
+  "mappings",
+  "publications",
+  "subscriptions",
+  "extensions",
+];
+
+// Derive the generated part of an example: drop unmodeled root kinds, functions with
+// routine options or a procedural body, then every declaration or owned index, trigger
+// or policy that points to a dropped declaration.
+function modeled(source) {
+  const doc = structuredClone(source);
+  for (const kind of unmodeled) delete doc[kind];
+  for (const [key, f] of Object.entries(doc.functions ?? {})) {
+    const language = f.$body?.language ?? doc.database.language;
+    if ("nullInput" in f || "$ext" in f || language !== "sql") delete doc.functions[key];
+  }
+  const pointers = (value, out = []) => {
+    if (typeof value === "string" && value.startsWith("#/")) out.push(value);
+    else if (value && typeof value === "object")
+      for (const [k, v] of Object.entries(value)) if (k !== "components") pointers(v, out);
+    return out;
+  };
+  const exists = (pointer) => {
+    const [kind, key] = pointer.slice(2).split("/").map(decodeURIComponent);
+    return kind === "components" || kind === "database" || Object.hasOwn(doc[kind] ?? {}, key);
+  };
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [kind, map] of Object.entries(doc)) {
+      if (["dbapi", "info", "database", "components"].includes(kind)) continue;
+      for (const [key, entity] of Object.entries(map)) {
+        for (const group of ["indexes", "triggers", "policies"])
+          for (const [name, member] of Object.entries(entity[group] ?? {}))
+            if (!pointers(member).every(exists)) {
+              delete entity[group][name];
+              if (!Object.keys(entity[group]).length) delete entity[group];
+              changed = true;
+            }
+        if (!pointers(entity).every(exists)) {
+          delete map[key];
+          changed = true;
+        }
+      }
+    }
+  }
+  return doc;
+}
+
+test("Flyway generation rejects the unmodeled part of the full PostgreSQL example", () => {
   const source = validateFile("examples/postgresql/schema.dbapi.yaml");
-  const read = source.operations.findReceipt.command;
+  assert.throws(() => generate(source), { message: "Unmodeled fields: " + unmodeled.join(", ") });
+});
+
+test("full PostgreSQL example supports discovery, fresh generation and its view and function", async () => {
+  const source = modeled(validateFile("examples/postgresql/schema.dbapi.yaml"));
   async function replay(doc) {
     const db = new PGlite();
     try {
@@ -37,7 +98,10 @@ test("full PostgreSQL example supports discovery, fresh generation and a bound q
       await db.exec(
         "INSERT INTO sales.customers VALUES(1,'customer@example.org'); INSERT INTO sales.orders(customer_id,reference,state,total,discount) VALUES(1,'ref','paid',10,2)",
       );
-      const { rows } = await db.query(read.statement, [1, "ref"]);
+      const { rows } = await db.query(
+        "SELECT reference, net::text AS amount FROM sales.receipts WHERE customer_id = $1 AND reference = $2",
+        [1, "ref"],
+      );
       assert.deepEqual(rows, [{ reference: "ref", amount: "8.00" }]);
       const { doc: result } = await discover(
         "postgresql",
@@ -46,7 +110,6 @@ test("full PostgreSQL example supports discovery, fresh generation and a bound q
         "sales",
       );
       validateDocument(result);
-      assert.equal(result.operations, undefined);
       assert.equal(result.views.receipts.security, "invoker");
       assert(result.views.receipts.dependsOn.includes("#/functions/net_amount"));
       assert.equal(result.tables.orders.rowSecurity, "enabled");
@@ -100,7 +163,7 @@ test("vendor payloads and defaults remain opaque while obsolete authoring fields
 });
 
 test("catalog generation keeps pending checks and foreign keys on ALTER TABLE", async () => {
-  const doc = validateFile("examples/postgresql/schema.dbapi.yaml");
+  const doc = modeled(validateFile("examples/postgresql/schema.dbapi.yaml"));
   const orders = doc.tables.orders;
   orders.constraints.checks.payload_object.$ext = { language: "sql", expression: "NOT VALID" };
   orders.properties.customer_id.foreignKeys.customer_fk.$ext = "NOT VALID";

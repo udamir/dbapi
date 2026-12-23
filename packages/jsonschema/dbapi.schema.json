@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   "title": "DBAPI 0.1.0",
-  "description": "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+  "description": "Declarations of user-defined database objects for one provider and schema revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and effective privileges require separate checks.",
   "type": "object",
   "properties": {
     "dbapi": {
       "const": "0.1.0",
-      "description": "Required DBAPI format version. This identifier is independent of the API and server release.",
+      "description": "Required DBAPI format version. This identifier is independent of the schema revision and server release.",
       "examples": [
         "0.1.0"
       ]
@@ -458,7 +458,7 @@
           }
         ]
       },
-      "description": "Declarations keyed by physical name by default. Callable function. A routine signature does not enable an application operation.",
+      "description": "Declarations keyed by physical name by default. Stored function with its signature, body and execution attributes.",
       "examples": [
         {
           "example": {
@@ -509,7 +509,7 @@
           }
         ]
       },
-      "description": "Declarations keyed by physical name by default. Stored procedure. Use signature modes for output arguments.",
+      "description": "Declarations keyed by physical name by default. Stored procedure. Use signature modes for output arguments and returns only for a declared procedure return value.",
       "examples": [
         {
           "example": {
@@ -676,7 +676,7 @@
         },
         {
           "example": {
-            "type": "postgresql",
+            "wrapper": "postgres_fdw",
             "$ext": "OPTIONS (host 'warehouse.internal')"
           }
         }
@@ -1018,43 +1018,14 @@
             ],
             "state": "enabled"
           }
-        }
-      ]
-    },
-    "operations": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "minLength": 1
-      },
-      "additionalProperties": {
-        "oneOf": [
-          {
-            "$ref": "#/$defs/operations"
-          },
-          {
-            "$ref": "#/$defs/fileReference"
-          }
-        ]
-      },
-      "description": "Declarations keyed by application identifier. An explicitly callable command keyed by its application identifier. Its existence is independent of generated actions.",
-      "examples": [
+        },
         {
-          "findOrder": {
-            "reads": [
-              "#/tables/orders"
-            ],
-            "command": {
-              "language": "sql",
-              "statement": "SELECT id FROM orders WHERE id = $1",
-              "parameters": {
-                "$1": "bigint"
-              }
-            },
-            "result": {
-              "cardinality": "zeroOrOne",
-              "decode": "rows"
-            }
+          "example": {
+            "connection": "host=primary.internal dbname=sales",
+            "secretRef": "sales-replication",
+            "remotePublications": [
+              "sales_changes"
+            ]
           }
         }
       ]
@@ -1140,7 +1111,7 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "Human-readable API name.",
+          "description": "Human-readable schema name.",
           "examples": [
             "Sales"
           ]
@@ -1148,14 +1119,14 @@
         "version": {
           "type": "string",
           "minLength": 1,
-          "description": "API revision independent of the DBAPI format and server version.",
+          "description": "Schema revision independent of the DBAPI format and server version.",
           "examples": [
             "2.1.0"
           ]
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -1748,7 +1719,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -1779,22 +1750,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -2059,7 +2014,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -2090,22 +2045,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -2230,7 +2169,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -2261,22 +2200,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -2393,7 +2316,7 @@
                   },
                   "description": {
                     "type": "string",
-                    "description": "API documentation for readers and test authors.",
+                    "description": "Reader documentation.",
                     "examples": [
                       "Orders visible to the buyer."
                     ]
@@ -2424,22 +2347,6 @@
                     "examples": [
                       [
                         "#/tables/orders"
-                      ]
-                    ]
-                  },
-                  "actions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "minItems": 0,
-                    "uniqueItems": true,
-                    "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                    "examples": [
-                      [
-                        "read",
-                        "create"
                       ]
                     ]
                   },
@@ -2576,7 +2483,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -2607,22 +2514,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -2743,7 +2634,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -2774,22 +2665,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -2940,7 +2815,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -2971,22 +2846,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -3278,7 +3137,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -3309,22 +3168,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -3476,7 +3319,7 @@
                       },
                       "description": {
                         "type": "string",
-                        "description": "API documentation for readers and test authors.",
+                        "description": "Reader documentation.",
                         "examples": [
                           "Orders visible to the buyer."
                         ]
@@ -3507,22 +3350,6 @@
                         "examples": [
                           [
                             "#/tables/orders"
-                          ]
-                        ]
-                      },
-                      "actions": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "minItems": 0,
-                        "uniqueItems": true,
-                        "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                        "examples": [
-                          [
-                            "read",
-                            "create"
                           ]
                         ]
                       },
@@ -3656,7 +3483,7 @@
                     },
                     "description": {
                       "type": "string",
-                      "description": "API documentation for readers and test authors.",
+                      "description": "Reader documentation.",
                       "examples": [
                         "Orders visible to the buyer."
                       ]
@@ -3687,22 +3514,6 @@
                       "examples": [
                         [
                           "#/tables/orders"
-                        ]
-                      ]
-                    },
-                    "actions": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "minItems": 0,
-                      "uniqueItems": true,
-                      "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                      "examples": [
-                        [
-                          "read",
-                          "create"
                         ]
                       ]
                     },
@@ -3891,7 +3702,7 @@
                   },
                   "description": {
                     "type": "string",
-                    "description": "API documentation for readers and test authors.",
+                    "description": "Reader documentation.",
                     "examples": [
                       "Orders visible to the buyer."
                     ]
@@ -3922,22 +3733,6 @@
                     "examples": [
                       [
                         "#/tables/orders"
-                      ]
-                    ]
-                  },
-                  "actions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "minItems": 0,
-                    "uniqueItems": true,
-                    "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                    "examples": [
-                      [
-                        "read",
-                        "create"
                       ]
                     ]
                   },
@@ -4129,7 +3924,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -4160,22 +3955,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -4290,7 +4069,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -4321,22 +4100,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -4401,7 +4164,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -4432,22 +4195,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -4619,7 +4366,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -4650,22 +4397,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -4776,7 +4507,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -4807,22 +4538,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -5096,7 +4811,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -5127,22 +4842,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -5302,6 +5001,29 @@
         },
         "layout": {
           "$ref": "#/$defs/layout"
+        },
+        "triggers": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/trigger"
+          },
+          "description": "Triggers keyed by their local names.",
+          "examples": [
+            {
+              "audit": {
+                "timing": "after",
+                "events": [
+                  "update"
+                ],
+                "level": "row",
+                "function": "#/functions/log_change"
+              }
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -5355,7 +5077,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -5386,22 +5108,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -5676,7 +5382,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -5707,22 +5413,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -5948,7 +5638,7 @@
               }
             ]
           },
-          "description": "Key components with provider types and approved serialization.",
+          "description": "Key components with provider types and stored encodings.",
           "examples": [
             {
               "id": {
@@ -6030,7 +5720,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -6061,22 +5751,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -6259,7 +5933,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -6290,22 +5964,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -6558,7 +6216,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -6589,22 +6247,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -6976,7 +6618,7 @@
         "encoding": {
           "type": "string",
           "minLength": 1,
-          "description": "Encoding used to transmit a value.",
+          "description": "Character or byte encoding of the stored value.",
           "examples": [
             "utf8"
           ]
@@ -6984,7 +6626,7 @@
         "format": {
           "type": "string",
           "minLength": 1,
-          "description": "Wire format or semantic convention applied by a producer or consumer.",
+          "description": "Representation of the stored value, such as integer-string.",
           "examples": [
             "integer-string"
           ]
@@ -7000,7 +6642,7 @@
               "minimum": 0
             }
           ],
-          "description": "Declared precision policy for the wire value.",
+          "description": "Declared precision policy for the stored value.",
           "examples": [
             "exact"
           ]
@@ -7014,7 +6656,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "API representation, independent of the database type.",
+      "description": "Encoding of a value stored in an opaque or byte type. Declare it only when the database type does not determine the stored representation.",
       "examples": [
         {
           "encoding": "utf8",
@@ -7082,12 +6724,12 @@
         "scope": {
           "type": "string",
           "enum": [
-            "operation",
+            "application",
             "database"
           ],
-          "description": "Operation covers approved writers. Database covers all writes, including direct writes.",
+          "description": "Application covers the application's own writers. Database covers all writes, including direct writes.",
           "examples": [
-            "operation"
+            "application"
           ]
         },
         "via": {
@@ -7185,7 +6827,7 @@
       "examples": [
         {
           "mode": "external",
-          "scope": "operation",
+          "scope": "application",
           "via": [
             "#/extensions/validators/total"
           ]
@@ -7520,7 +7162,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -7551,22 +7193,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -7839,7 +7465,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -7870,22 +7496,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -8878,7 +8488,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -8909,22 +8519,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -9089,7 +8683,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -9120,22 +8714,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -9283,9 +8861,10 @@
             "manual",
             "onInsert",
             "scheduled",
-            "onCommit"
+            "onCommit",
+            "automatic"
           ],
-          "description": "How the materialized result is refreshed.",
+          "description": "How the materialized result is refreshed. Automatic means the database maintains it in the background.",
           "examples": [
             "onInsert"
           ]
@@ -9299,9 +8878,10 @@
                 "manual",
                 "onInsert",
                 "scheduled",
-                "onCommit"
+                "onCommit",
+                "automatic"
               ],
-              "description": "How the materialized result is refreshed.",
+              "description": "How the materialized result is refreshed. Automatic means the database maintains it in the background.",
               "examples": [
                 "onInsert"
               ]
@@ -9442,6 +9022,9 @@
                 "owned"
               ]
             },
+            "partitioning": {
+              "$ref": "#/$defs/partitioning"
+            },
             "layout": {
               "$ref": "#/$defs/layout"
             },
@@ -9539,9 +9122,10 @@
             "manual",
             "onInsert",
             "scheduled",
-            "onCommit"
+            "onCommit",
+            "automatic"
           ],
-          "description": "How the materialized result is refreshed.",
+          "description": "How the materialized result is refreshed. Automatic means the database maintains it in the background.",
           "examples": [
             "onInsert"
           ]
@@ -9677,7 +9261,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -9708,22 +9292,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -9813,7 +9381,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -9844,22 +9412,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -9926,7 +9478,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -9957,22 +9509,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -10178,7 +9714,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -10209,22 +9745,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -10322,7 +9842,7 @@
             },
             "description": {
               "type": "string",
-              "description": "API documentation for readers and test authors.",
+              "description": "Reader documentation.",
               "examples": [
                 "Orders visible to the buyer."
               ]
@@ -10353,22 +9873,6 @@
               "examples": [
                 [
                   "#/tables/orders"
-                ]
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-              "examples": [
-                [
-                  "read",
-                  "create"
                 ]
               ]
             },
@@ -10549,7 +10053,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -10580,22 +10084,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -10650,15 +10138,19 @@
           ]
         },
         "kind": {
-          "type": "string",
-          "minLength": 1,
+          "enum": [
+            "composite",
+            "table",
+            "array",
+            "multiset",
+            "range",
+            "map",
+            "alias"
+          ],
           "description": "Kind of user-defined type. The provider determines which kinds are available.",
           "examples": [
             "composite",
-            "range",
-            "array",
-            "map",
-            "alias"
+            "range"
           ]
         },
         "type": {
@@ -10767,7 +10259,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -10798,22 +10290,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -10890,7 +10366,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -10924,27 +10400,18 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/pointer",
+          "description": "Container or table that owns a routine registered on it.",
+          "examples": [
+            "#/collections/orders"
           ]
         },
         "parameters": {
@@ -11002,7 +10469,7 @@
                   },
                   "description": {
                     "type": "string",
-                    "description": "API documentation for readers and test authors.",
+                    "description": "Reader documentation.",
                     "examples": [
                       "Orders visible to the buyer."
                     ]
@@ -11033,22 +10500,6 @@
                     "examples": [
                       [
                         "#/tables/orders"
-                      ]
-                    ]
-                  },
-                  "actions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "minItems": 0,
-                    "uniqueItems": true,
-                    "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                    "examples": [
-                      [
-                        "read",
-                        "create"
                       ]
                     ]
                   },
@@ -11110,10 +10561,17 @@
                       "in",
                       "out"
                     ]
+                  },
+                  "unnamed": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "The provider signature has no name at this position. The key is derived from the position.",
+                    "examples": [
+                      true
+                    ]
                   }
                 },
                 "required": [
-                  "type",
                   "mode"
                 ],
                 "additionalProperties": false,
@@ -11171,13 +10629,17 @@
           ]
         },
         "volatility": {
-          "type": "string",
-          "minLength": 1,
+          "enum": [
+            "immutable",
+            "stable",
+            "volatile",
+            "deterministic",
+            "notDeterministic"
+          ],
           "description": "Declared stability and side-effect classification used by the provider.",
           "examples": [
             "immutable",
-            "stable",
-            "volatile"
+            "deterministic"
           ]
         },
         "nullInput": {
@@ -11256,7 +10718,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -11287,22 +10749,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -11391,27 +10837,19 @@
                 "cardinality"
               ],
               "additionalProperties": false,
-              "oneOf": [
-                {
-                  "properties": {
-                    "type": {}
-                  },
-                  "required": [
-                    "type"
-                  ]
+              "not": {
+                "properties": {
+                  "type": {},
+                  "properties": {}
                 },
-                {
-                  "properties": {
-                    "properties": {}
-                  },
-                  "required": [
-                    "properties"
-                  ]
-                }
-              ]
+                "required": [
+                  "type",
+                  "properties"
+                ]
+              }
             }
           ],
-          "description": "A type string returns one scalar. Use an object for a nullable value, set or named outputs.",
+          "description": "A type string returns one scalar. Use an object for a nullable value, set or named outputs. Omit both type and properties only where the routine language declares no result type.",
           "examples": [
             "numeric",
             {
@@ -11461,7 +10899,7 @@
           "parameterOrder"
         ]
       },
-      "description": "Callable function. A routine signature does not enable an application operation.",
+      "description": "Stored function with its signature, body and execution attributes.",
       "examples": [
         {
           "parameters": {
@@ -11529,7 +10967,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -11563,27 +11001,18 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/pointer",
+          "description": "Container or table that owns a routine registered on it.",
+          "examples": [
+            "#/collections/orders"
           ]
         },
         "parameters": {
@@ -11641,7 +11070,7 @@
                   },
                   "description": {
                     "type": "string",
-                    "description": "API documentation for readers and test authors.",
+                    "description": "Reader documentation.",
                     "examples": [
                       "Orders visible to the buyer."
                     ]
@@ -11672,22 +11101,6 @@
                     "examples": [
                       [
                         "#/tables/orders"
-                      ]
-                    ]
-                  },
-                  "actions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "minItems": 0,
-                    "uniqueItems": true,
-                    "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                    "examples": [
-                      [
-                        "read",
-                        "create"
                       ]
                     ]
                   },
@@ -11749,10 +11162,17 @@
                       "in",
                       "out"
                     ]
+                  },
+                  "unnamed": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "The provider signature has no name at this position. The key is derived from the position.",
+                    "examples": [
+                      true
+                    ]
                   }
                 },
                 "required": [
-                  "type",
                   "mode"
                 ],
                 "additionalProperties": false,
@@ -11810,13 +11230,17 @@
           ]
         },
         "volatility": {
-          "type": "string",
-          "minLength": 1,
+          "enum": [
+            "immutable",
+            "stable",
+            "volatile",
+            "deterministic",
+            "notDeterministic"
+          ],
           "description": "Declared stability and side-effect classification used by the provider.",
           "examples": [
             "immutable",
-            "stable",
-            "volatile"
+            "deterministic"
           ]
         },
         "nullInput": {
@@ -11844,6 +11268,205 @@
           "description": "Verified external implementation or registration. Never invent a body for a missing implementation.",
           "examples": [
             "#/extensions/functionRegistrations/normalize"
+          ]
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "description": "Complete database type including modifiers, or a reference to a named enum, domain or type.",
+              "examples": [
+                "numeric(12,2)",
+                "#/domains/amount"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Exact physical identifier without SQL quoting. Omit when the map key already supplies the name. Preserve it for an alias or to distinguish an actual name from a derived constraint key.",
+                  "examples": [
+                    "orders"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable identifier unique across the composed document. Retain across a move or rename. Resolve references by declaration key.",
+                  "examples": [
+                    "sales.orders"
+                  ]
+                },
+                "namespace": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Override the inherited namespace with this physical schema or equivalent owner scope.",
+                  "examples": [
+                    "sales"
+                  ]
+                },
+                "catalog": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Physical catalog override. Inherit from the owner or database when omitted.",
+                  "examples": [
+                    "commerce"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Reader documentation.",
+                  "examples": [
+                    "Orders visible to the buyer."
+                  ]
+                },
+                "comment": {
+                  "type": "string",
+                  "description": "Persisted database comment. An explicitly empty comment differs from an absent comment.",
+                  "examples": [
+                    "Monthly sales"
+                  ]
+                },
+                "owner": {
+                  "$ref": "#/$defs/principal",
+                  "description": "Owning role or explicitly external principal.",
+                  "examples": [
+                    "#/roles/reader"
+                  ]
+                },
+                "dependsOn": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true,
+                  "description": "Explicit dependencies supplement inferred ones. Use a local key for an owned property and a global pointer for other declarations.",
+                  "examples": [
+                    [
+                      "#/tables/orders"
+                    ]
+                  ]
+                },
+                "$ext": {
+                  "$ref": "#/$defs/expression",
+                  "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
+                  "examples": [
+                    "WITH (fillfactor = 90)"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Allow undeclared members at this record level. This does not change nested records or JSON Schema.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "properties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/property"
+                  },
+                  "description": "Declared members by physical key. Use a scalar for a type without options.",
+                  "examples": [
+                    {
+                      "city": "text",
+                      "postal_code": {
+                        "type": "text",
+                        "nullable": true
+                      }
+                    }
+                  ]
+                },
+                "propertyOrder": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/localKey"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true,
+                  "description": "Every local property key once in physical order.",
+                  "examples": [
+                    [
+                      "city",
+                      "postal_code"
+                    ]
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "description": "Complete database type including modifiers, or a reference to a named enum, domain or type.",
+                  "examples": [
+                    "numeric(12,2)",
+                    "#/domains/amount"
+                  ]
+                },
+                "nullable": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Whether an explicit null value is accepted. Omission means false.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "cardinality": {
+                  "enum": [
+                    "one",
+                    "zeroOrOne",
+                    "many"
+                  ],
+                  "description": "Number of values returned by one invocation.",
+                  "examples": [
+                    "one",
+                    "many"
+                  ]
+                }
+              },
+              "required": [
+                "cardinality"
+              ],
+              "additionalProperties": false,
+              "not": {
+                "properties": {
+                  "type": {},
+                  "properties": {}
+                },
+                "required": [
+                  "type",
+                  "properties"
+                ]
+              }
+            }
+          ],
+          "description": "A type string returns one scalar. Use an object for a nullable value, set or named outputs. Omit both type and properties only where the routine language declares no result type.",
+          "examples": [
+            "numeric",
+            {
+              "type": "text",
+              "nullable": true,
+              "cardinality": "one"
+            },
+            {
+              "properties": {
+                "id": "bigint"
+              },
+              "propertyOrder": [
+                "id"
+              ],
+              "cardinality": "many"
+            }
           ]
         }
       },
@@ -11874,7 +11497,7 @@
           "parameterOrder"
         ]
       },
-      "description": "Stored procedure. Use signature modes for output arguments.",
+      "description": "Stored procedure. Use signature modes for output arguments and returns only for a declared procedure return value.",
       "examples": [
         {
           "parameters": {
@@ -11929,7 +11552,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -11960,22 +11583,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -12091,7 +11698,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -12122,22 +11729,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -12226,27 +11817,19 @@
                 "cardinality"
               ],
               "additionalProperties": false,
-              "oneOf": [
-                {
-                  "properties": {
-                    "type": {}
-                  },
-                  "required": [
-                    "type"
-                  ]
+              "not": {
+                "properties": {
+                  "type": {},
+                  "properties": {}
                 },
-                {
-                  "properties": {
-                    "properties": {}
-                  },
-                  "required": [
-                    "properties"
-                  ]
-                }
-              ]
+                "required": [
+                  "type",
+                  "properties"
+                ]
+              }
             }
           ],
-          "description": "A type string returns one scalar. Use an object for a nullable value, set or named outputs.",
+          "description": "A type string returns one scalar. Use an object for a nullable value, set or named outputs. Omit both type and properties only where the routine language declares no result type.",
           "examples": [
             "numeric",
             {
@@ -12323,7 +11906,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -12357,27 +11940,22 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "role",
+            "user",
+            "group"
+          ],
+          "description": "Principal kind where the provider distinguishes them. Omission means a role.",
+          "examples": [
+            "user"
           ]
         },
         "memberships": {
@@ -12545,7 +12123,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -12576,22 +12154,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -12728,7 +12290,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -12759,22 +12321,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -12914,7 +12460,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -12948,22 +12494,6 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
@@ -12977,6 +12507,14 @@
           "description": "External provider or server type.",
           "examples": [
             "postgresql"
+          ]
+        },
+        "wrapper": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Foreign-data wrapper or connector that accesses the server.",
+          "examples": [
+            "postgres_fdw"
           ]
         },
         "version": {
@@ -13001,7 +12539,7 @@
       "examples": [
         {},
         {
-          "type": "postgresql",
+          "wrapper": "postgres_fdw",
           "$ext": "OPTIONS (host 'warehouse.internal')"
         }
       ]
@@ -13043,7 +12581,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -13074,22 +12612,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -13170,7 +12692,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -13204,27 +12726,18 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/pointer",
+          "description": "Table or collection whose changes this channel carries.",
+          "examples": [
+            "#/tables/orders"
           ]
         },
         "message": {
@@ -13276,7 +12789,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -13307,22 +12820,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -13442,7 +12939,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -13476,27 +12973,18 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/pointer",
+          "description": "Table or collection whose changes this channel carries.",
+          "examples": [
+            "#/tables/orders"
           ]
         },
         "message": {
@@ -13548,7 +13036,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -13579,22 +13067,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -13714,7 +13186,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -13748,27 +13220,18 @@
             ]
           ]
         },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
         "$ext": {
           "$ref": "#/$defs/expression",
           "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
           "examples": [
             "WITH (fillfactor = 90)"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/pointer",
+          "description": "Table or collection whose changes this channel carries.",
+          "examples": [
+            "#/tables/orders"
           ]
         },
         "message": {
@@ -13820,7 +13283,7 @@
                 },
                 "description": {
                   "type": "string",
-                  "description": "API documentation for readers and test authors.",
+                  "description": "Reader documentation.",
                   "examples": [
                     "Orders visible to the buyer."
                   ]
@@ -13851,22 +13314,6 @@
                   "examples": [
                     [
                       "#/tables/orders"
-                    ]
-                  ]
-                },
-                "actions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "minItems": 0,
-                  "uniqueItems": true,
-                  "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                  "examples": [
-                    [
-                      "read",
-                      "create"
                     ]
                   ]
                 },
@@ -13988,7 +13435,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14019,22 +13466,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -14126,7 +13557,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14157,22 +13588,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -14365,7 +13780,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14396,22 +13811,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -14659,7 +14058,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14690,22 +14089,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -14771,7 +14154,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14802,22 +14185,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -14863,6 +14230,21 @@
           "examples": [
             "CALL sales.refresh_totals()"
           ]
+        },
+        "routine": {
+          "$ref": "#/$defs/pointer",
+          "description": "Function or procedure the job invokes.",
+          "examples": [
+            "#/procedures/refresh_totals"
+          ]
+        },
+        "config": {
+          "description": "Literal configuration the provider passes to the invoked routine.",
+          "examples": [
+            {
+              "threshold": "15 minutes"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -14871,6 +14253,16 @@
           "properties": {
             "$schedule": false
           }
+        },
+        "routine": {
+          "properties": {
+            "$body": false
+          }
+        },
+        "config": {
+          "required": [
+            "routine"
+          ]
         }
       },
       "description": "Scheduled work with a fixed interval or a provider scheduling expression.",
@@ -14889,6 +14281,16 @@
             "expression": "0 2 * * *"
           },
           "$body": "CALL sales.refresh_totals()"
+        },
+        {
+          "schedule": {
+            "value": 5,
+            "unit": "minutes"
+          },
+          "routine": "#/procedures/scan",
+          "config": {
+            "limit": 100
+          }
         }
       ]
     },
@@ -14929,7 +14331,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -14960,22 +14362,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -15038,7 +14424,7 @@
               },
               "description": {
                 "type": "string",
-                "description": "API documentation for readers and test authors.",
+                "description": "Reader documentation.",
                 "examples": [
                   "Orders visible to the buyer."
                 ]
@@ -15069,22 +14455,6 @@
                 "examples": [
                   [
                     "#/tables/orders"
-                  ]
-                ]
-              },
-              "actions": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "minItems": 0,
-                "uniqueItems": true,
-                "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-                "examples": [
-                  [
-                    "read",
-                    "create"
                   ]
                 ]
               },
@@ -15206,7 +14576,7 @@
         },
         "description": {
           "type": "string",
-          "description": "API documentation for readers and test authors.",
+          "description": "Reader documentation.",
           "examples": [
             "Orders visible to the buyer."
           ]
@@ -15237,22 +14607,6 @@
           "examples": [
             [
               "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
             ]
           ]
         },
@@ -15279,6 +14633,14 @@
             "#/servers/warehouse"
           ]
         },
+        "connection": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Native connection string of the source database without credentials.",
+          "examples": [
+            "host=primary.internal dbname=sales"
+          ]
+        },
         "publications": {
           "type": "array",
           "items": {
@@ -15293,6 +14655,21 @@
             ]
           ]
         },
+        "remotePublications": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Publication names in a source database that this document does not declare.",
+          "examples": [
+            [
+              "sales_changes"
+            ]
+          ]
+        },
         "secretRef": {
           "type": "string",
           "minLength": 1,
@@ -15303,6 +14680,18 @@
         }
       },
       "additionalProperties": false,
+      "dependentSchemas": {
+        "source": {
+          "properties": {
+            "connection": false
+          }
+        },
+        "publications": {
+          "properties": {
+            "remotePublications": false
+          }
+        }
+      },
       "description": "Replication subscription with durable source identity and enablement.",
       "examples": [
         {
@@ -15311,162 +14700,13 @@
             "#/publications/sales"
           ],
           "state": "enabled"
-        }
-      ]
-    },
-    "operations": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Exact physical identifier without SQL quoting. Omit when the map key already supplies the name. Preserve it for an alias or to distinguish an actual name from a derived constraint key.",
-          "examples": [
-            "orders"
-          ]
         },
-        "id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Stable identifier unique across the composed document. Retain across a move or rename. Resolve references by declaration key.",
-          "examples": [
-            "sales.orders"
-          ]
-        },
-        "namespace": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Override the inherited namespace with this physical schema or equivalent owner scope.",
-          "examples": [
-            "sales"
-          ]
-        },
-        "catalog": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Physical catalog override. Inherit from the owner or database when omitted.",
-          "examples": [
-            "commerce"
-          ]
-        },
-        "description": {
-          "type": "string",
-          "description": "API documentation for readers and test authors.",
-          "examples": [
-            "Orders visible to the buyer."
-          ]
-        },
-        "comment": {
-          "type": "string",
-          "description": "Persisted database comment. An explicitly empty comment differs from an absent comment.",
-          "examples": [
-            "Monthly sales"
-          ]
-        },
-        "owner": {
-          "$ref": "#/$defs/principal",
-          "description": "Owning role or explicitly external principal.",
-          "examples": [
-            "#/roles/reader"
-          ]
-        },
-        "dependsOn": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Explicit dependencies supplement inferred ones. Use a local key for an owned property and a global pointer for other declarations.",
-          "examples": [
-            [
-              "#/tables/orders"
-            ]
-          ]
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Application actions enabled for this declaration. Omission or an empty list enables none. These do not confer database privileges.",
-          "examples": [
-            [
-              "read",
-              "create"
-            ]
-          ]
-        },
-        "$ext": {
-          "$ref": "#/$defs/expression",
-          "description": "Additional vendor clauses for this owner only. Use a dedicated expression where available. Independently named resources belong under root extensions.",
-          "examples": [
-            "WITH (fillfactor = 90)"
-          ]
-        },
-        "reads": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/pointer"
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Declarations read by the command. Use global references, including for individual properties.",
-          "examples": [
-            [
-              "#/tables/orders"
-            ]
-          ]
-        },
-        "writes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/pointer"
-          },
-          "minItems": 0,
-          "uniqueItems": true,
-          "description": "Declarations the command may change. These references grant no privileges.",
-          "examples": [
-            [
-              "#/collections/orders"
-            ]
-          ]
-        },
-        "command": {
-          "$ref": "#/$defs/operationCommand"
-        },
-        "effect": {
-          "$ref": "#/$defs/operationEffect"
-        },
-        "result": {
-          "$ref": "#/$defs/operationResult"
-        }
-      },
-      "required": [
-        "command"
-      ],
-      "additionalProperties": false,
-      "description": "An explicitly callable command keyed by its application identifier. Its existence is independent of generated actions.",
-      "examples": [
         {
-          "reads": [
-            "#/tables/orders"
-          ],
-          "command": {
-            "language": "sql",
-            "statement": "SELECT id FROM orders WHERE id = $1",
-            "parameters": {
-              "$1": "bigint"
-            }
-          },
-          "result": {
-            "cardinality": "zeroOrOne",
-            "decode": "rows"
-          }
+          "connection": "host=primary.internal dbname=sales",
+          "secretRef": "sales-replication",
+          "remotePublications": [
+            "sales_changes"
+          ]
         }
       ]
     },
@@ -15482,12 +14722,14 @@
           "additionalProperties": {
             "$ref": "#/$defs/embeddedSchema"
           },
-          "description": "Named JSON Schemas for validation, parameter binding and result decoding.",
+          "description": "Named JSON Schemas for document and message contracts.",
           "examples": [
             {
-              "OrderId": {
-                "type": "integer",
-                "minimum": 1
+              "Payload": {
+                "type": "object",
+                "required": [
+                  "id"
+                ]
               }
             }
           ]
@@ -15498,533 +14740,14 @@
       "examples": [
         {
           "schemas": {
-            "OrderId": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        }
-      ]
-    },
-    "operationCommand": {
-      "type": "object",
-      "properties": {
-        "language": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Driver binding or command language. This choice is independent of database expression language.",
-          "examples": [
-            "sql",
-            "mongo",
-            "resp",
-            "http"
-          ]
-        },
-        "parameters": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string",
-            "minLength": 1
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/commandParameter"
-          },
-          "description": "Map driver identifiers to argument declarations. For anonymous placeholders use one-based decimal keys. Repeated named slots share a declaration.",
-          "examples": [
-            {
-              "$1": "bigint"
-            },
-            {
-              "1": "#/components/schemas/OrderId"
-            },
-            {
-              "order_id": "#/components/schemas/OrderId",
-              "limit": {
-                "type": "int",
-                "optional": true
-              }
-            }
-          ]
-        },
-        "statement": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Statement sent to the driver. Bind arguments separately and preserve native placeholders.",
-          "examples": [
-            "SELECT id FROM orders WHERE id = $1",
-            "SELECT id FROM orders WHERE id = ?"
-          ]
-        },
-        "command": {
-          "description": "Native structured request. Bind argument values with global runtime pointers at the destination.",
-          "examples": [
-            {
-              "find": "orders",
-              "filter": {
-                "id": "#/runtime/operations/findOrder/parameters/order_id"
-              }
-            }
-          ]
-        },
-        "argv": {
-          "type": "array",
-          "items": {},
-          "minItems": 1,
-          "description": "Ordered protocol arguments, including command name, key templates, literal values and runtime argument pointers.",
-          "examples": [
-            [
-              "HGET",
-              {
-                "key": "#/keyPatterns/orders",
-                "parameters": {
-                  "order_id": "#/runtime/operations/findOrder/parameters/order_id"
-                }
-              },
-              "total"
-            ]
-          ]
-        },
-        "method": {
-          "type": "string",
-          "minLength": 1,
-          "description": "HTTP method used by the provider binding.",
-          "examples": [
-            "GET",
-            "PUT"
-          ]
-        },
-        "path": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Provider route in the driver's own path syntax.",
-          "examples": [
-            "/orders/_doc/{order_id}"
-          ]
-        },
-        "pathParameters": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string",
-            "minLength": 1
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/runtimeParameter"
-          },
-          "description": "Map each route placeholder to its bound value in the active invocation.",
-          "examples": [
-            {
-              "order_id": "#/runtime/operations/findOrder/parameters/order_id"
-            }
-          ]
-        },
-        "body": {
-          "description": "Native request body with runtime references in value positions. Wrap a literal path when it could be interpreted as a binding.",
-          "examples": [
-            {
-              "order_id": "#/runtime/operations/findOrder/parameters/order_id"
-            },
-            {
-              "literal": "/orders/current"
-            }
-          ]
-        },
-        "action": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Provider operation name for action-based protocols.",
-          "examples": [
-            "GetItem"
-          ]
-        },
-        "measurement": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Target measurement for a line protocol command.",
-          "examples": [
-            "orders"
-          ]
-        }
-      },
-      "required": [
-        "language"
-      ],
-      "additionalProperties": true,
-      "allOf": [
-        {
-          "if": {
-            "type": "object",
-            "properties": {
-              "language": {
-                "const": "sql"
-              }
-            },
-            "required": [
-              "language"
-            ]
-          },
-          "then": {
-            "type": "object",
-            "properties": {
-              "statement": {}
-            },
-            "required": [
-              "statement"
-            ]
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "properties": {
-              "statement": {}
-            },
-            "required": [
-              "statement"
-            ]
-          },
-          "then": {
-            "type": "object",
-            "properties": {
-              "parameters": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "additionalProperties": {
-                  "not": {
-                    "type": "object",
-                    "properties": {
-                      "optional": {
-                        "const": true
-                      }
-                    },
-                    "required": [
-                      "optional"
-                    ],
-                    "not": {
-                      "type": "object",
-                      "properties": {
-                        "default": {}
-                      },
-                      "required": [
-                        "default"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "description": "The transport command and its binding contract. Resolve all arguments before dispatch. Provider-specific payload fields remain in their native syntax.",
-      "examples": [
-        {
-          "language": "sql",
-          "statement": "SELECT id FROM orders WHERE id = $1",
-          "parameters": {
-            "$1": "bigint"
-          }
-        },
-        {
-          "language": "mongo",
-          "parameters": {
-            "order_id": "#/components/schemas/OrderId"
-          },
-          "command": {
-            "find": "orders",
-            "filter": {
-              "id": "#/runtime/operations/findOrder/parameters/order_id"
-            }
-          }
-        }
-      ]
-    },
-    "operationEffect": {
-      "type": "object",
-      "properties": {
-        "mode": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Declared mutation semantics of a successful invocation.",
-          "examples": [
-            "insert",
-            "update",
-            "merge",
-            "delete"
-          ]
-        },
-        "completion": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Provider acknowledgement or completion condition required for success.",
-          "examples": [
-            "acknowledged"
-          ]
-        }
-      },
-      "required": [
-        "mode",
-        "completion"
-      ],
-      "additionalProperties": false,
-      "description": "Outcome promised for a write. Discarding result data does not imply any write effect.",
-      "examples": [
-        {
-          "mode": "insert",
-          "completion": "acknowledged"
-        }
-      ]
-    },
-    "operationResult": {
-      "oneOf": [
-        {
-          "const": "none",
-          "description": "Require successful completion, then discard the output.",
-          "examples": [
-            "none"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "cardinality": {
-              "type": "string",
-              "enum": [
-                "none",
-                "one",
-                "zeroOrOne",
-                "many"
-              ],
-              "description": "Number of values after decoding. A zeroOrOne lookup rejects more than one result.",
-              "examples": [
-                "zeroOrOne",
-                "many"
-              ]
-            },
-            "decode": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Decoder or provider-specific response policy. Apply only after checking for execution failure.",
-              "examples": [
-                "rows",
-                "cursor.firstBatch",
-                "discardAfterSuccess"
-              ]
-            },
-            "schema": {
-              "$ref": "#/$defs/pointer",
-              "description": "Global pointer to the expected decoded value schema.",
-              "examples": [
-                "#/components/schemas/Order"
-              ]
-            }
-          },
-          "required": [
-            "cardinality",
-            "decode"
-          ],
-          "additionalProperties": false,
-          "description": "Explicit output contract, including provider decoding or status handling.",
-          "examples": [
-            {
-              "cardinality": "none",
-              "decode": "discardAfterSuccess"
-            },
-            {
-              "cardinality": "zeroOrOne",
-              "decode": "rows",
-              "schema": "#/components/schemas/Order"
-            }
-          ]
-        }
-      ],
-      "description": "Response contract. The short form is equivalent to cardinality none with the discardAfterSuccess decoder.",
-      "examples": [
-        "none",
-        {
-          "cardinality": "many",
-          "decode": "rows"
-        }
-      ]
-    },
-    "commandParameter": {
-      "oneOf": [
-        {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^(?!#|/|[^#]+#/)(?=.*\\S)",
-          "description": "A complete native type. Use the object form for ambiguous strings.",
-          "examples": [
-            "integer",
-            "Decimal(12, 2)"
-          ]
-        },
-        {
-          "$ref": "#/$defs/pointer",
-          "description": "A global schema pointer. Use the type member to point to a database type instead.",
-          "examples": [
-            "#/components/schemas/OrderId",
-            "./shared.yaml#/components/schemas/OrderId"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S",
-              "description": "Complete native parameter type or a global pointer to a type declaration. An explicit type disambiguates a type pointer from a schema pointer.",
-              "examples": [
-                "bigint",
-                "numeric(12,2)",
-                "#/enums/order_state"
-              ]
-            },
-            "schema": {
-              "$ref": "#/$defs/schemaLocation",
-              "description": "Validation schema for the supplied value. A default annotation in that schema does not bind a missing argument.",
-              "examples": [
-                "#/components/schemas/OrderId",
-                "./shared.yaml#/components/schemas/OrderId",
-                "./order-id.json"
-              ]
-            },
-            "nullable": {
-              "type": "boolean",
-              "default": false,
-              "description": "Allow explicit null if the schema and the provider also permit it. Null never triggers an omission or fallback.",
-              "examples": [
-                true
-              ]
-            },
-            "optional": {
-              "type": "boolean",
-              "default": false,
-              "description": "Allow the provider to omit the destination when no argument or default is present. Fixed placeholders must always receive a value.",
-              "examples": [
-                true
-              ]
-            },
-            "default": {
-              "description": "Literal value to bind on omission. Preserve false, zero, null and object values exactly. Null requires nullable.",
-              "examples": [
-                0,
-                false,
-                null,
-                {
-                  "limit": 10
-                }
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "oneOf": [
-            {
+            "Payload": {
               "type": "object",
-              "properties": {
-                "type": {}
-              },
               "required": [
-                "type"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "schema": {}
-              },
-              "required": [
-                "schema"
+                "id"
               ]
             }
-          ],
-          "if": {
-            "type": "object",
-            "properties": {
-              "default": {
-                "type": "null"
-              }
-            },
-            "required": [
-              "default"
-            ]
-          },
-          "then": {
-            "type": "object",
-            "properties": {
-              "nullable": {
-                "const": true
-              }
-            },
-            "required": [
-              "nullable"
-            ]
-          },
-          "description": "Exactly one type or schema plus optional binding behavior.",
-          "examples": [
-            {
-              "type": "integer",
-              "default": 100
-            },
-            {
-              "schema": "#/components/schemas/OrderId",
-              "nullable": true
-            },
-            {
-              "type": "int",
-              "optional": true
-            }
-          ]
+          }
         }
-      ],
-      "description": "One caller argument, addressed by the exact driver binding key. Without a default or optional flag the argument must be supplied.",
-      "examples": [
-        "bigint",
-        "#/components/schemas/OrderId",
-        {
-          "type": "integer",
-          "default": 100
-        }
-      ]
-    },
-    "runtimeParameter": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/pointer"
-        },
-        {
-          "type": "string",
-          "pattern": "^#/runtime/operations/[^/]+/parameters/[^/]+$"
-        }
-      ],
-      "description": "Bound value of one parameter in the active operation. Encode a slash as ~1 and a tilde as ~0 in a pointer token.",
-      "examples": [
-        "#/runtime/operations/findOrder/parameters/order_id"
-      ]
-    },
-    "schemaLocation": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/pointer"
-        },
-        {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^(?!/)[^#\\s]+$",
-          "description": "A whole schema file, resolved relative to the entry file.",
-          "examples": [
-            "./order-id.json"
-          ]
-        }
-      ],
-      "description": "A global pointer to a validation schema or the URI of a complete schema file.",
-      "examples": [
-        "#/components/schemas/OrderId",
-        "./shared.yaml#/components/schemas/OrderId",
-        "./order-id.json"
       ]
     },
     "embeddedSchema": {

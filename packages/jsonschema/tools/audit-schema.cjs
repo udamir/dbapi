@@ -37,14 +37,13 @@ function audit() {
     try {
       const raw = YAML.parse(source, { uniqueKeys: true, maxAliasCount: 0 });
       if (!raw?.dbapi) {
-        // Split files hold one declaration, a map of declarations or shared components.
-        const key = file.match(/\/(operations|tables)\//)?.[1] ?? "components";
-        const validator = ajv.getSchema(schema.$id + "#/$defs/" + key);
+        // A split file holds one declaration under tables/ or a map of views.
+        const single = file.includes("/tables/");
+        const validator = ajv.getSchema(schema.$id + "#/$defs/" + (single ? "tables" : "views"));
         report.included.push(file);
-        if (key === "components") verify(file, raw.components, validator);
-        else if (file.endsWith(".json") && key === "operations")
+        if (single) verify(file, raw, validator);
+        else
           for (const [name, value] of Object.entries(raw)) verify(file + "#/" + name, value, validator);
-        else verify(file, raw, validator);
         continue;
       }
       report.documents.push(file);
@@ -102,7 +101,7 @@ function audit() {
       visit(s[keyword], p + "/" + keyword);
   }
   visit(schema, "#");
-  assert(report.documents.length === 38 && report.included.length === 5 && report.examples > 0);
+  assert(report.documents.length === 38 && report.included.length === 3 && report.examples > 0);
   return report;
 }
 module.exports = { audit };

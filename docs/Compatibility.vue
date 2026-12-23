@@ -1,19 +1,18 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { parse, stringify } from 'yaml'
 import profiles from './compatibility/profiles.json'
 import paths from './compatibility/paths.json'
 import findings from './compatibility/findings.json'
 import limits from './compatibility/limits.json'
-import { assess, aggregate, stages, scopes, grades, nativeExample } from './compatibility/model.mjs'
+import { assess, aggregate, stages, scopes, grades } from './compatibility/model.mjs'
 
 const files = import.meta.glob('../examples/*/schema.dbapi.yaml', { eager: true, query: '?raw', import: 'default' })
 const examples = Object.fromEntries(Object.entries(files).map(([path, yaml]) => [path.split('/').at(-2), yaml]))
 const descriptions = {
   Schema: 'Physical database objects, their properties and constraints.',
-  API: 'Application contracts, bindings, key patterns and lifecycle intent.',
-  Deployment: 'Selected cases involving external registrations, validation and write behavior.'
+  Contract: 'Document schemas, value encodings, stable identities, key patterns and lifecycle intent.',
+  Deployment: 'Selected cases involving external registrations and validation.'
 }
 const percent = value => value == null ? 'NA' : (100 * value).toFixed(2) + '%'
 const scope = ref('Schema')
@@ -30,10 +29,6 @@ const matches = computed(() => all.value.filter(p => {
   return [p.name, p.id, p.summary, limits[p.id], ...p.rows.map(r => r.path)].join(' ').toLowerCase().includes(query.value.toLowerCase().trim())
 }))
 const current = computed(() => matches.value.find(p => p.id === selected.value) ?? matches.value[0])
-const schema = computed(() => parse(examples[current.value.id]))
-const operation = computed(() => Object.entries(schema.value.operations)[0])
-const command = computed(() => nativeExample(operation.value[1].command, schema.value.keyPatterns?.Cart))
-const snippet = computed(() => stringify({ operations: Object.fromEntries([operation.value]) }, { lineWidth: 0 }))
 const issues = computed(() => [...new Set(current.value.rows.map(row => row.rule).filter(Boolean))])
 const rows = computed(() => current.value.rows.filter(row =>
   (!gapsOnly.value || row.rule) && row.path.toLowerCase().includes(field.value.trim().toLowerCase())))
@@ -78,7 +73,7 @@ onUnmounted(() => window.removeEventListener('hashchange', sync))
       <summary>Weighted design fit across all profiles · How to read these numbers</summary>
       <p>These are design assessments of DBAPI 0.1. A passing case means the format can support the scenario. Only PostgreSQL, ClickHouse and Redis have native adapters, each with a limited input range. No percentage measures live database success.</p>
       <p>Each database score counts applicable checks graded native, expression or extension as passes. NA means the case does not apply. The headline weights PostgreSQL at 60% and distributes 40% across the other profiles using project weights. Each measure renormalizes over applicable databases. The counts are unweighted. Search only changes the list below.</p>
-      <p>Discovery assumes the available database or schema input alone. The assessment excludes caller-only rules and release metadata from discovery. Deployment focuses on difficult external dependencies. A supported binding still requires verification on the target.</p>
+      <p>Discovery assumes the available database or schema input alone. The assessment excludes release metadata from discovery. Deployment focuses on difficult external dependencies. A supported declaration still requires verification on the target.</p>
     </details>
     <div class="explorer">
       <aside>
@@ -121,7 +116,7 @@ onUnmounted(() => window.removeEventListener('hashchange', sync))
         </ul>
         <p v-else>{{ current.rows.length ? 'All assessed checks in this scope fit the specification.' : 'No checks apply to this profile in this scope.' }}</p>
         <details class="matrix">
-          <summary>{{ scope }} checks ({{ current.rows.length }}) · Project weight {{ percent(current.weight) }}</summary>
+          <summary>{{ scope }} checks ({{ current.rows.length }})</summary>
           <div class="toolbar">
             <input v-model="field" placeholder="Filter by path" type="search" aria-label="Filter by path">
             <label><input v-model="gapsOnly" type="checkbox"> Only gaps</label>
@@ -141,16 +136,10 @@ onUnmounted(() => window.removeEventListener('hashchange', sync))
           </div>
         </details>
         <div class="title">
-          <h3>Native query · {{ operation[1].command.language }}</h3>
+          <h3>DBAPI declaration</h3>
           <a :href="current.url" target="_blank" rel="noopener noreferrer">Engine reference ↗</a>
-        </div>
-        <pre><code>{{ command }}</code></pre>
-        <p>Examples retain statement placeholders and use sample inputs for structured requests.</p>
-        <div class="title">
-          <h3>DBAPI operation</h3>
           <a :href="withBase('/examples.html#' + current.id)">Full schema →</a>
         </div>
-        <pre><code>{{ snippet }}</code></pre>
         <details>
           <summary>View complete {{ current.name }} declaration</summary>
           <pre><code>{{ examples[current.id] }}</code></pre>

@@ -45,12 +45,10 @@ function compact(doc) {
     }
   }
   for (const grant of Object.values(result.grants || {})) omit(grant, "grantOption");
+  for (const group of ["functions", "procedures"])
+    for (const routine of Object.values(result[group] || {}))
+      for (const parameter of Object.values(routine.parameters || {})) omit(parameter, "unnamed");
   for (const collation of Object.values(result.collations || {})) omit(collation, "caseSensitive");
-  for (const op of Object.values(result.operations || {})) {
-    const params = op.command?.parameters;
-    if (params && !Array.isArray(params))
-      for (const param of Object.values(params)) omit(param, "optional", "nullable");
-  }
   return result;
 }
 module.exports = { flag, compact };

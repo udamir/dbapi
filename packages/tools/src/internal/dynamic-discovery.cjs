@@ -221,7 +221,7 @@ function discoverDynamic(inventory, records) {
         continue;
       }
     }
-    // A native dynamic owner permits additional attributes. An approved API
+    // A native dynamic owner permits additional attributes. An approved contract
     // may intentionally restrict these. This is not a storage enforcement claim.
     const open = reviewed ? reviewed.additionalProperties === true : true;
     if (Object.hasOwn(entity, "additionalProperties") && entity.additionalProperties !== open)

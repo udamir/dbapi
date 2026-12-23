@@ -1,6 +1,6 @@
 dbapi: 0.1.0
 info:
-  title: PocketBase / lookup
+  title: PocketBase
   version: 1.0.0
   description: Base collection with text and number fields, authenticated read access and a unique SKU index.
 database:
@@ -30,25 +30,3 @@ collections:
       createRule: null
       updateRule: null
       deleteRule: null
-components:
-  schemas:
-    Identifier:
-      type: string
-      minLength: 1
-      maxLength: 96
-      pattern: ^[a-zA-Z0-9_-]+$
-operations:
-  lookup:
-    reads:
-      - "#/collections/products"
-    command:
-      language: http
-      method: GET
-      path: /api/collections/products/records/{id}
-      parameters:
-        id: "#/components/schemas/Identifier"
-      pathParameters:
-        id: "#/runtime/operations/lookup/parameters/id"
-    result:
-      cardinality: zeroOrOne
-      decode: json

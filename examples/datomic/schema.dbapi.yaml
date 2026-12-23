@@ -1,8 +1,8 @@
 dbapi: 0.1.0
 info:
-  title: Datomic / byBuyer
+  title: Datomic
   version: 1.0.0
-  description: Native attribute schema transactions and a Datalog lookup using an identity attribute.
+  description: Native attribute schema transactions with an identity attribute.
 database:
   type: datomic
   language: edn
@@ -16,16 +16,3 @@ extensions:
         :db/index true}"
     :order/tags:
       $definition: "{:db/ident :order/tags :db/valueType :db.type/keyword :db/cardinality :db.cardinality/many}"
-operations:
-  byBuyer:
-    reads:
-      - "#/extensions/attributes/%3Aorder~1buyer"
-      - "#/extensions/attributes/%3Aorder~1id"
-    command:
-      language: datalog
-      statement: "[:find ?id :in $ ?buyer :where [?e :order/buyer ?buyer] [?e :order/id ?id]]"
-      parameters:
-        ?buyer: :db.type/string
-    result:
-      cardinality: many
-      decode: tuples

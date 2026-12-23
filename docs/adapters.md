@@ -12,7 +12,7 @@ console.log(toNative(doc));
 
 `fromNative` parses the selected dialect and validates the resulting DBAPI document. `toNative` validates the source, generates a fresh declaration, parses it again and checks that the normalized input survives the round trip. For this check an omitted default language and an implicit single-column order are equivalent to their explicit forms. A mismatch raises `LOSSY_CONVERSION` with the first differing JSON Pointer. Other failure codes are `UNSUPPORTED_PROVIDER`, `INVALID_NATIVE`, `INVALID_DOCUMENT` and `GENERATION_FAILED`. Diagnostics stay outside DBAPI.
 
-Supply a physical schema for generation. Application operations, review metadata, aliases, externally resolved dependencies and stable IDs may have no representation in the output language. The strict generator rejects changes it cannot preserve. The [playground](./playground) previews conversion in the browser. Use the Node.js library for semantic validation and the round-trip guard. See [migration packages](./migrations) for trusted catalog replay.
+Supply a physical schema for generation. Review metadata, aliases, externally resolved dependencies and stable IDs may have no representation in the output language. The strict generator rejects changes it cannot preserve. The [playground](./playground) previews conversion in the browser. Use the Node.js library for semantic validation and the round-trip guard. See [migration packages](./migrations) for trusted catalog replay.
 
 ## Supported declarations
 

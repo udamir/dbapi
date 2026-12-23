@@ -215,8 +215,8 @@ const extensions = doc(
 const info = doc(
   object(
     {
-      title: doc(str, "Human-readable API name.", "Sales"),
-      version: doc(str, "API revision independent of the DBAPI format and server version.", "2.1.0"),
+      title: doc(str, "Human-readable schema name.", "Sales"),
+      version: doc(str, "Schema revision independent of the DBAPI format and server version.", "2.1.0"),
       description: common.description,
     },
     ["title", "version"],
@@ -269,7 +269,7 @@ const defs = {
   ...require("./schema/constraints.cjs"),
   ...records,
   ...other,
-  ...require("./schema/operations.cjs"),
+  ...require("./schema/components.cjs"),
 };
 const roots = [
   "tables",
@@ -279,12 +279,11 @@ const roots = [
   "views",
   "materializedViews",
   ...Object.keys(other),
-  "operations",
 ];
 const properties = {
   dbapi: doc(
     { const: "0.1.0" },
-    "Required DBAPI format version. This identifier is independent of the API and server release.",
+    "Required DBAPI format version. This identifier is independent of the schema revision and server release.",
     "0.1.0",
   ),
   info: ref("info"),
@@ -294,12 +293,10 @@ for (const k of roots) {
   const v = defs[k];
   properties[k] = doc(
     map(entry(k)),
-    "Declarations keyed by " +
-      (k === "operations" ? "application identifier. " : "physical name by default. ") +
-      v.description,
+    "Declarations keyed by physical name by default. " + v.description,
     ...(v.examples || [])
       .slice(0, 2)
-      .map((example) => ({ [k === "operations" ? "findOrder" : "example"]: example })),
+      .map((example) => ({ example })),
   );
 }
 properties.extensions = ref("extensions");
@@ -309,7 +306,7 @@ const schema = {
   $id: "https://udamir.github.io/dbapi/0.1.0/dbapi.schema.json",
   title: "DBAPI 0.1.0",
   description:
-    "Database API declarations for one provider and revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and runtime privileges require separate checks.",
+    "Declarations of user-defined database objects for one provider and schema revision. Accepts compact and expanded declarations. Compose $ref directives, expand compact fields and resolve pointers for semantic validation. Provider grammars and effective privileges require separate checks.",
   ...object(properties, ["dbapi", "database"]),
   examples: [
     {

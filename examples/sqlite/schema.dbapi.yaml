@@ -1,6 +1,6 @@
 dbapi: 0.1.0
 info:
-  title: SQLite / paidByTenant
+  title: SQLite
   version: 1.0.0
   description: STRICT storage and a partial index for unpaid orders.
 database:
@@ -70,6 +70,30 @@ tables:
           - tenant_id
           - order_id
         $where: status_code <> 'paid'
+    triggers:
+      orders_status_lowercase:
+        timing: after
+        events:
+          - insert
+        level: row
+        $when: NEW.status_code <> lower(NEW.status_code)
+        $body: |-
+          BEGIN
+            UPDATE orders SET status_code = lower(NEW.status_code)
+            WHERE tenant_id = NEW.tenant_id AND order_id = NEW.order_id;
+          END
+      orders_paid_amount_guard:
+        timing: before
+        events:
+          - update
+        level: row
+        fields:
+          - amount
+        $when: OLD.status_code = 'paid' AND NEW.amount <> OLD.amount
+        $body: |-
+          BEGIN
+            SELECT RAISE(ABORT, 'Paid order amounts are immutable');
+          END
     $ext: STRICT
 views:
   paid_orders:
@@ -84,15 +108,3 @@ views:
     dependsOn:
       - "#/tables/orders"
     $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
-operations:
-  paidByTenant:
-    reads:
-      - "#/views/paid_orders"
-    command:
-      language: sql
-      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
-      parameters:
-        "1": INTEGER
-    result:
-      cardinality: many
-      decode: rows

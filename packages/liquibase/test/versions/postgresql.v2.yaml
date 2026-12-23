@@ -15,7 +15,6 @@ tables:
       email:
         nullable: true
         type: text
-    actions: []
     owner:
       principal: postgres
     propertyOrder:
@@ -63,7 +62,6 @@ tables:
           kind: computed
           mode: stored
           $compute: (total * 0.2)
-    actions: []
     owner:
       principal: postgres
     propertyOrder:
@@ -106,7 +104,6 @@ views:
       total:
         nullable: true
         type: numeric(12,2)
-    actions: []
     owner:
       principal: postgres
     propertyOrder:

@@ -3,7 +3,7 @@ layout: home
 hero:
   name: DBAPI
   text: Describe a database in one document.
-  tagline: Define tables, collections and operations. Validate a revision and generate native declarations from it.
+  tagline: Define tables, collections, routines and other database objects. Validate a revision and generate native declarations from it.
   actions:
     - theme: brand
       text: Get started

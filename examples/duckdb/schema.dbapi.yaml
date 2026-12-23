@@ -1,8 +1,8 @@
 dbapi: 0.1.0
 info:
-  title: DuckDB / paidByTenant
+  title: DuckDB
   version: 1.0.0
-  description: Analytical ledger and a reusable scalar macro for net amounts.
+  description: Analytical ledger with an enum, a sequence, scalar and table macros and a paid orders view.
 database:
   type: duckdb
   language: sql
@@ -38,9 +38,13 @@ tables:
             references:
               - tenant_id: "#/tables/customers/properties/tenant_id"
               - customer_id: "#/tables/customers/properties/customer_id"
-      order_id: BIGINT
+      order_id:
+        type: BIGINT
+        defaultSequence: "#/sequences/order_ids"
       customer_id: BIGINT
-      status_code: VARCHAR
+      status_code:
+        type: "#/enums/order_status"
+        default: new
       amount: DECIMAL(14,2)
       memo:
         type: VARCHAR
@@ -77,19 +81,67 @@ views:
     dependsOn:
       - "#/tables/orders"
     $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
-extensions:
-  macros:
-    net_amount:
-      $definition: CREATE MACRO net_amount(gross, rate) AS gross / (1 + rate)
-operations:
-  paidByTenant:
-    reads:
-      - "#/views/paid_orders"
-    command:
-      language: sql
-      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
-      parameters:
-        "1": BIGINT
-    result:
+namespaces:
+  analytics: {}
+sequences:
+  order_ids:
+    start: 1000
+    increment: 1
+enums:
+  order_status:
+    - new
+    - paid
+    - cancelled
+functions:
+  net_amount:
+    parameters:
+      gross:
+        mode: in
+      rate:
+        mode: in
+    parameterOrder:
+      - gross
+      - rate
+    returns:
+      cardinality: one
+    $body: gross / (1 + rate)
+  customer_paid_total:
+    namespace: analytics
+    dependsOn:
+      - "#/tables/orders"
+    parameters:
+      t:
+        mode: in
+      c:
+        mode: in
+      status:
+        mode: in
+        default: paid
+    parameterOrder:
+      - t
+      - c
+      - status
+    returns:
+      cardinality: one
+    $body: |-
+      (
+        SELECT coalesce(sum(amount), 0) FROM main.orders
+        WHERE tenant_id = t AND customer_id = c AND status_code = status
+      )
+  customer_orders:
+    namespace: analytics
+    dependsOn:
+      - "#/tables/orders"
+    parameters:
+      t:
+        mode: in
+      c:
+        mode: in
+    parameterOrder:
+      - t
+      - c
+    returns:
       cardinality: many
-      decode: rows
+    $body: |-
+      SELECT order_id, status_code, amount FROM main.orders
+      WHERE tenant_id = t AND customer_id = c

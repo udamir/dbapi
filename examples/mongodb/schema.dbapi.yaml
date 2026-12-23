@@ -1,8 +1,9 @@
 dbapi: 0.1.0
 info:
-  title: MongoDB / activeSku
+  title: MongoDB
   version: 1.0.0
-  description: Product documents with a BSON validator, unique SKU index, text lookup and an active products view.
+  description: Product documents with a BSON validator, unique SKU index, a text index and an active products view,
+    with reader and editor roles.
 database:
   type: mongodb
   language: mongo
@@ -69,25 +70,28 @@ views:
     properties:
       sku: string
       title: string
-components:
-  schemas:
-    Identifier:
-      type: string
-      minLength: 1
-      maxLength: 96
-      pattern: ^[a-zA-Z0-9_-]+$
-operations:
-  activeSku:
-    reads:
-      - "#/views/active_products"
-    command:
-      language: mongo
-      command:
-        find: active_products
-        filter:
-          sku: "#/runtime/operations/activeSku/parameters/sku"
-      parameters:
-        sku: "#/components/schemas/Identifier"
-    result:
-      cardinality: zeroOrOne
-      decode: cursor.firstBatch
+roles:
+  catalogReader:
+    description: User-defined role in the catalog database.
+  catalogEditor:
+    description: User-defined role in the catalog database that inherits catalogReader.
+    memberships:
+      - "#/roles/catalogReader"
+grants:
+  catalogReader_products:
+    grantee: "#/roles/catalogReader"
+    target: "#/collections/products"
+    privileges:
+      - find
+  catalogReader_active_products:
+    grantee: "#/roles/catalogReader"
+    target: "#/views/active_products"
+    privileges:
+      - find
+  catalogEditor_products:
+    grantee: "#/roles/catalogEditor"
+    target: "#/collections/products"
+    privileges:
+      - insert
+      - update
+      - remove

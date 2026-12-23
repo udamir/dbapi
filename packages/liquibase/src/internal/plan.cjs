@@ -270,7 +270,6 @@ function plan(before, after, approvals = [], verifiedScopes = []) {
         continue;
       }
       if (
-        v.actions?.length ||
         (v.owner && (!pg || v.owner.principal !== "postgres")) ||
         Object.keys(
           omit(v, [
@@ -281,13 +280,12 @@ function plan(before, after, approvals = [], verifiedScopes = []) {
             "dependsOn",
             "properties",
             "propertyOrder",
-            "actions",
             ...(group === "materializedViews" ? ["extension", "materialization"] : []),
           ]),
         ).length ||
         (v.extension && v.extension.language !== "sql")
       ) {
-        block(path, "Unsupported view metadata or enabled actions");
+        block(path, "Unsupported view metadata");
         continue;
       }
       if (group === "views")

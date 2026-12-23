@@ -1,8 +1,8 @@
 dbapi: 0.1.0
 info:
-  title: Microsoft Access / paidByTenant
+  title: Microsoft Access
   version: 1.0.0
-  description: Access orders and a stored SELECT query with a positional lookup.
+  description: Access orders and a stored SELECT query for paid orders.
 database:
   type: access
   language: sql
@@ -74,15 +74,3 @@ views:
     dependsOn:
       - "#/tables/orders"
     $query: SELECT tenant_id, order_id, amount FROM orders WHERE status_code = 'paid'
-operations:
-  paidByTenant:
-    reads:
-      - "#/views/paid_orders"
-    command:
-      language: sql
-      statement: SELECT order_id, amount FROM paid_orders WHERE tenant_id = ? ORDER BY order_id
-      parameters:
-        "1": LONG
-    result:
-      cardinality: many
-      decode: rows

@@ -1,8 +1,9 @@
 dbapi: 0.1.0
 info:
-  title: Valkey / loadCart, refreshCart
+  title: Valkey
   version: 1.0.0
-  description: An approved cart key template with UTF-8 fields and explicit refresh of a 30-minute expiry.
+  description: A cart key template with UTF-8 fields and a 30-minute idle expiry, a cart event stream, a
+    Lua function library that updates both and an ACL user for the cart service.
 database:
   type: valkey
   language: resp
@@ -33,45 +34,62 @@ keyPatterns:
         duration:
           value: 1800
           unit: seconds
+streams:
+  cart:events:
+    description: Append-only cart activity read by consumer groups.
+    message: "#/components/schemas/CartEvent"
+    delivery: atLeastOnce
+roles:
+  cart-service:
+    description: ACL user of the cart service. The password is managed outside the document.
+    kind: user
+    attributes:
+      enabled: true
+    $ext: +@hash +@stream +expire +fcall
+grants:
+  cart-service_carts:
+    grantee: "#/roles/cart-service"
+    target: "#/keyPatterns/Cart"
+    privileges:
+      - read
+      - write
+  cart-service_events:
+    grantee: "#/roles/cart-service"
+    target: "#/streams/cart:events"
+    privileges:
+      - write
+extensions:
+  functionLibraries:
+    cart:
+      dependsOn:
+        - "#/keyPatterns/Cart"
+        - "#/streams/cart:events"
+      $definition:
+        language: lua
+        expression: |-
+          #!lua name=cart
+          redis.register_function('cart_add_item', function(keys, args)
+            local count = redis.call('HINCRBY', keys[1], 'item_count', 1)
+            redis.call('EXPIRE', keys[1], 1800)
+            redis.call('XADD', keys[2], '*', 'buyer', args[1], 'action', 'add', 'sku', args[2])
+            return count
+          end)
 components:
   schemas:
-    Identifier:
-      type: string
-      minLength: 1
-      maxLength: 96
-      pattern: ^[a-zA-Z0-9_-]+$
-operations:
-  loadCart:
-    reads:
-      - "#/keyPatterns/Cart"
-    command:
-      language: resp
-      parameters:
-        buyer: "#/components/schemas/Identifier"
-      argv:
-        - HGETALL
-        - key: "#/keyPatterns/Cart"
-          parameters:
-            buyer: "#/runtime/operations/loadCart/parameters/buyer"
-    result:
-      cardinality: zeroOrOne
-      decode: hash
-  refreshCart:
-    writes:
-      - "#/keyPatterns/Cart"
-    command:
-      language: resp
-      parameters:
-        buyer: "#/components/schemas/Identifier"
-      argv:
-        - EXPIRE
-        - key: "#/keyPatterns/Cart"
-          parameters:
-            buyer: "#/runtime/operations/refreshCart/parameters/buyer"
-        - "1800"
-    effect:
-      mode: update
-      completion: acknowledged
-    result:
-      cardinality: one
-      decode: integer
+    CartEvent:
+      type: object
+      required:
+        - buyer
+        - action
+        - sku
+      properties:
+        buyer:
+          type: string
+        action:
+          type: string
+          enum:
+            - add
+            - remove
+        sku:
+          type: string
+      additionalProperties: false

@@ -79,7 +79,7 @@ function transform(source, short) {
   for (const [kind, map] of Object.entries(doc)) {
     if (["dbapi", "database", "info", "extensions", "components"].includes(kind)) continue;
     each(map, (v, k) => {
-      if (kind !== "operations") named(v, k);
+      named(v, k);
       if (kind === "enums") return scalar(v, "enum", {}, Array.isArray);
       if (kind === "domains") return descriptor(v);
       if (!record(v)) return v;
@@ -88,7 +88,7 @@ function transform(source, short) {
       if (kind === "aggregates") each(v.inputs, (i) => descriptor(i));
       if (["functions", "procedures"].includes(kind))
         each(v.parameters, (p, k) => scalar(contract(named(p, k)), "type", { mode: "in" }));
-      if (["functions", "aggregates"].includes(kind) && "returns" in v)
+      if (["functions", "procedures", "aggregates"].includes(kind) && "returns" in v)
         v.returns = scalar(contract(v.returns), "type", { cardinality: "one" });
       if (kind === "roles") each(v.memberships, (m) => scalar(m, "role"));
       if (kind === "edgeTypes")
@@ -96,17 +96,6 @@ function transform(source, short) {
           if (!short && string(v[k])) v[k] = [v[k]];
           else if (short && Array.isArray(v[k]) && v[k].length === 1) v[k] = v[k][0];
         }
-      if (kind === "operations") {
-        if (!short && v.result === "none")
-          v.result = { cardinality: "none", decode: "discardAfterSuccess" };
-        else if (
-          short &&
-          v.result?.cardinality === "none" &&
-          v.result.decode === "discardAfterSuccess" &&
-          Object.keys(v.result).length === 2
-        )
-          v.result = "none";
-      }
       return v;
     });
   }

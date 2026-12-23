@@ -26,7 +26,6 @@ tables:
       payload:
         type: String
         default: "{}"
-    actions: []
     storage:
       $ext: ENGINE = MergeTree
     partitioning:
@@ -71,7 +70,6 @@ views:
     properties:
       id: UInt64
       total: Decimal(12, 2)
-    actions: []
     propertyOrder:
       - id
       - total
@@ -83,7 +81,6 @@ materializedViews:
     properties:
       customer_id: UInt64
       amount: Decimal(38, 2)
-    actions: []
     propertyOrder:
       - customer_id
       - amount

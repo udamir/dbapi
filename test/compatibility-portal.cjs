@@ -10,9 +10,9 @@ const { assess, aggregate, scopes, grades } = require('../docs/compatibility/mod
 const dir = path.resolve(__dirname, '../docs/.vitepress/dist')
 
 const totals = [
-  [[3738, 0, '100.00'], [3738, 30, '99.30'], [3064, 0, '100.00']],
-  [[577, 0, '100.00'], [466, 431, '7.73'], [31, 0, '100.00']],
-  [[38, 0, '100.00'], [38, 38, '0.00'], [38, 13, '90.65']]
+  [[3824, 0, '100.00'], [3824, 30, '99.32'], [3150, 0, '100.00']],
+  [[316, 0, '100.00'], [205, 170, '15.19'], [31, 0, '100.00']],
+  [[35, 0, '100.00'], [35, 35, '0.00'], [35, 10, '92.97']]
 ]
 assert.equal(new Set(profiles.map(p => p.id)).size, 37)
 for (const [i, scope] of scopes.entries()) {
@@ -49,11 +49,10 @@ async function test() {
     for (const p of profiles) {
       await choose(p.id)
       assert.equal(await article.locator('h2').textContent(), p.name)
-      const [query, snippet, example] = await article.locator('pre').allTextContents()
-      assert.ok(query && !/undefined|#\/runtime/.test(query), p.id)
+      const [example] = await article.locator('pre').allTextContents()
       const schema = parse(example)
       assert.equal(schema.database.type, p.id)
-      assert.deepEqual(Object.values(parse(snippet).operations)[0], Object.values(schema.operations)[0])
+      assert.ok(!schema.operations, p.id)
     }
     await choose('postgresql')
     await article.locator('.matrix summary').click()

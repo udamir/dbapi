@@ -1,9 +1,9 @@
 dbapi: 0.1.0
 info:
-  title: Cloud Firestore / lookup
+  title: Cloud Firestore
   version: 1.0.0
-  description: Orders in an existing Firestore project. The explicit composite index supports customer
-    history. Field types describe the client contract.
+  description: Orders in an existing Firestore project. The explicit composite index supports customer history.
+    Field types describe the expected document shape.
 database:
   type: firestore
   language: json
@@ -25,25 +25,3 @@ collections:
             direction: desc
         $ext:
           queryScope: COLLECTION
-components:
-  schemas:
-    Identifier:
-      type: string
-      minLength: 1
-      maxLength: 96
-      pattern: ^[a-zA-Z0-9_-]+$
-operations:
-  lookup:
-    reads:
-      - "#/collections/orders"
-    command:
-      language: http
-      method: GET
-      path: /v1/projects/example-project/databases/(default)/documents/orders/{id}
-      parameters:
-        id: "#/components/schemas/Identifier"
-      pathParameters:
-        id: "#/runtime/operations/lookup/parameters/id"
-    result:
-      cardinality: zeroOrOne
-      decode: fields

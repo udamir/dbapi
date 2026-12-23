@@ -1,6 +1,8 @@
 dbapi: 0.1.0
 info: {title: Event totals, version: "1.3.0"}
 database: {type: clickhouse, language: sql, version: "26.11", name: sales, defaultNamespace: sales}
+namespaces:
+  sales: {comment: Customer events and totals}
 tables:
   events:
     properties:
@@ -33,6 +35,12 @@ tables:
     lifecycleOrder: [Archive, Expire]
     storage:
       $ext: ENGINE = MergeTree
+    policies:
+      public_tags_only:
+        command: select
+        roles: ["#/roles/sales_reader"]
+        mode: permissive
+        $using: "has(tags, 'public')"
     $ext: SETTINGS index_granularity = 4096, storage_policy = 'hot_cold'
 materializedViews:
   totals:
@@ -48,24 +56,56 @@ materializedViews:
       layout:
         orderBy: [customer_id]
       $ext: ENGINE = SummingMergeTree
-operations:
-  customerTotal:
-    reads: ["#/materializedViews/totals"]
-    command:
-      language: sql
-      statement: |
-        SELECT toString(customer_id) AS customer, toString(sum(total)) AS amount
-        FROM sales.totals WHERE customer_id = {customer_id:UInt64}
-        GROUP BY customer_id
-      parameters:
-        "{customer_id:UInt64}": UInt64
-    result: {cardinality: zeroOrOne, decode: rows, schema: "#/components/schemas/CustomerTotal"}
-components:
-  schemas:
-    CustomerTotal:
-      type: object
-      required: [customer, amount]
-      properties:
-        customer: {type: string, pattern: "^[0-9]+$"}
-        amount: {type: string}
-      additionalProperties: false
+views:
+  daily_amounts:
+    $query: |
+      SELECT customer_id, toDate(created) AS day, sum(amount) AS amount, count() AS events
+      FROM sales.events GROUP BY customer_id, day
+    dependsOn: ["#/tables/events"]
+    security: invoker
+    properties:
+      customer_id: UInt64
+      day: Date
+      amount: "Decimal(38, 2)"
+      events: UInt64
+    propertyOrder: [customer_id, day, amount, events]
+functions:
+  net_amount:
+    parameters:
+      amount:
+        mode: in
+      rate:
+        mode: in
+    parameterOrder:
+      - amount
+      - rate
+    returns:
+      cardinality: one
+    $body: amount * (1 - rate)
+roles:
+  sales_reader: {}
+  sales_writer: {memberships: ["#/roles/sales_reader"]}
+grants:
+  reader_events:
+    target: "#/tables/events"
+    grantee: "#/roles/sales_reader"
+    privileges: [SELECT]
+    columns:
+      - "#/tables/events/properties/customer_id"
+      - "#/tables/events/properties/created"
+      - "#/tables/events/properties/amount"
+      - "#/tables/events/properties/tags"
+  reader_totals: {target: "#/materializedViews/totals", grantee: "#/roles/sales_reader", privileges: [SELECT]}
+  reader_daily_amounts: {target: "#/views/daily_amounts", grantee: "#/roles/sales_reader", privileges: [SELECT]}
+  writer_events: {target: "#/tables/events", grantee: "#/roles/sales_writer", privileges: [INSERT]}
+extensions:
+  projections:
+    by_created:
+      target: "#/tables/events"
+      $definition: PROJECTION by_created (SELECT * ORDER BY created)
+    daily_customer_amounts:
+      target: "#/tables/events"
+      $definition: |-
+        PROJECTION daily_customer_amounts (
+          SELECT customer_id, toDate(created), sum(amount) GROUP BY customer_id, toDate(created)
+        )

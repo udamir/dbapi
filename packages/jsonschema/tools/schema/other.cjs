@@ -151,13 +151,10 @@ const namedType = object(
     ...common,
     ...records,
     kind: doc(
-      str,
+      { enum: ["composite", "table", "array", "multiset", "range", "map", "alias"] },
       "Kind of user-defined type. The provider determines which kinds are available.",
       "composite",
       "range",
-      "array",
-      "map",
-      "alias",
     ),
     type: doc(str, "Base type for an alias.", "bigint"),
     items: doc(descriptor, "Element descriptor for an array type.", "text", {
@@ -183,8 +180,13 @@ const argument = {
         "in",
         "out",
       ),
+      unnamed: doc(
+        bool,
+        "The provider signature has no name at this position. The key is derived from the position.",
+        true,
+      ),
     },
-    ["type", "mode"],
+    ["mode"],
   ),
   dependentSchemas: exclusiveDefaults,
 };
@@ -205,18 +207,20 @@ const result = doc(
       },
       ["cardinality"],
     ),
-    oneOf: [
-      { properties: { type: {} }, required: ["type"] },
-      { properties: { properties: {} }, required: ["properties"] },
-    ],
+    not: { properties: { type: {}, properties: {} }, required: ["type", "properties"] },
   }),
-  "A type string returns one scalar. Use an object for a nullable value, set or named outputs.",
+  "A type string returns one scalar. Use an object for a nullable value, set or named outputs. Omit both type and properties only where the routine language declares no result type.",
   "numeric",
   { type: "text", nullable: true, cardinality: "one" },
   { properties: { id: "bigint" }, propertyOrder: ["id"], cardinality: "many" },
 );
 const routine = {
   ...common,
+  target: doc(
+    ptr,
+    "Container or table that owns a routine registered on it.",
+    "#/collections/orders",
+  ),
   parameters: doc(
     map(choice(type, argument)),
     "Signature arguments by name or assigned position key. A type alone declares an input.",
@@ -229,11 +233,10 @@ const routine = {
   ),
   security: doc({ enum: ["invoker", "definer"] }, "Privilege context of the invocation.", "invoker"),
   volatility: doc(
-    str,
+    { enum: ["immutable", "stable", "volatile", "deterministic", "notDeterministic"] },
     "Declared stability and side-effect classification used by the provider.",
     "immutable",
-    "stable",
-    "volatile",
+    "deterministic",
   ),
   nullInput: doc(str, "Declared behavior when an input is null.", "strict", "calledOnNullInput"),
   $body: doc(
@@ -248,8 +251,8 @@ const routine = {
     "#/extensions/functionRegistrations/normalize",
   ),
 };
-const routineSchema = (extra) => ({
-  ...object({ ...routine, ...extra }, extra.returns ? ["returns"] : []),
+const routineSchema = (extra, required = []) => ({
+  ...object({ ...routine, ...extra }, required),
   dependentSchemas: { $body: { properties: { implementation: false } } },
   if: { properties: { parameters: { type: "object", minProperties: 2 } }, required: ["parameters"] },
   then: { properties: { parameterOrder: {} }, required: ["parameterOrder"] },
@@ -309,6 +312,7 @@ const schedule = {
 };
 const channel = {
   ...common,
+  target: doc(ptr, "Table or collection whose changes this channel carries.", "#/tables/orders"),
   message: doc(
     choice(
       ptr,
@@ -421,8 +425,8 @@ module.exports = {
     { locale: "und", $ext: "PROVIDER = icu" },
   ),
   functions: doc(
-    routineSchema({ returns: result }),
-    "Callable function. A routine signature does not enable an application operation.",
+    routineSchema({ returns: result }, ["returns"]),
+    "Stored function with its signature, body and execution attributes.",
     { parameters: { n: "integer" }, returns: "integer", $body: "SELECT n + 1" },
     {
       parameters: { gross: "numeric", rebate: { type: "numeric", mode: "in", default: 0 } },
@@ -432,11 +436,15 @@ module.exports = {
       volatility: "immutable",
     },
   ),
-  procedures: doc(routineSchema({}), "Stored procedure. Use signature modes for output arguments.", {
-    parameters: { customer: "bigint", balance: { type: "numeric", mode: "out" } },
-    parameterOrder: ["customer", "balance"],
-    $body: "SELECT 0",
-  }),
+  procedures: doc(
+    routineSchema({ returns: result }),
+    "Stored procedure. Use signature modes for output arguments and returns only for a declared procedure return value.",
+    {
+      parameters: { customer: "bigint", balance: { type: "numeric", mode: "out" } },
+      parameterOrder: ["customer", "balance"],
+      $body: "SELECT 0",
+    },
+  ),
   aggregates: doc(
     object(
       {
@@ -480,6 +488,11 @@ module.exports = {
   roles: doc(
     object({
       ...common,
+      kind: doc(
+        { enum: ["role", "user", "group"] },
+        "Principal kind where the provider distinguishes them. Omission means a role.",
+        "user",
+      ),
       memberships: doc(
         array(membership, 0),
         "Role pointers or expanded memberships retaining delegation options.",
@@ -545,12 +558,13 @@ module.exports = {
     object({
       ...common,
       type: doc(str, "External provider or server type.", "postgresql"),
+      wrapper: doc(str, "Foreign-data wrapper or connector that accesses the server.", "postgres_fdw"),
       version,
       secretRef,
     }),
     "External data source. Put connection clauses in $ext and keep credentials outside the document.",
     {},
-    { type: "postgresql", $ext: "OPTIONS (host 'warehouse.internal')" },
+    { wrapper: "postgres_fdw", $ext: "OPTIONS (host 'warehouse.internal')" },
   ),
   mappings: doc(
     object({
@@ -636,12 +650,23 @@ module.exports = {
           "Executable job body in its resolved provider language.",
           "CALL sales.refresh_totals()",
         ),
+        routine: doc(ptr, "Function or procedure the job invokes.", "#/procedures/refresh_totals"),
+        config: doc(
+          {},
+          "Literal configuration the provider passes to the invoked routine.",
+          { threshold: "15 minutes" },
+        ),
       }),
-      dependentSchemas: { schedule: { properties: { $schedule: false } } },
+      dependentSchemas: {
+        schedule: { properties: { $schedule: false } },
+        routine: { properties: { $body: false } },
+        config: { required: ["routine"] },
+      },
     },
     "Scheduled work with a fixed interval or a provider scheduling expression.",
     { schedule: { value: 1, unit: "hours" }, $body: "CALL sales.refresh_totals()", state: "enabled" },
     { $schedule: { language: "cron", expression: "0 2 * * *" }, $body: "CALL sales.refresh_totals()" },
+    { schedule: { value: 5, unit: "minutes" }, routine: "#/procedures/scan", config: { limit: 100 } },
   ),
   publications: doc(
     object({
@@ -659,18 +684,39 @@ module.exports = {
     { members: { orders: { target: "#/tables/orders", $where: "status = 'paid'" } } },
   ),
   subscriptions: doc(
-    object({
-      ...common,
-      state,
-      source: doc(
-        ptr,
-        "Reference to the source connection. Keep credentials outside the declaration.",
-        "#/servers/warehouse",
-      ),
-      publications: doc(unique(ptr), "Referenced publication declarations.", ["#/publications/sales"]),
-      secretRef,
-    }),
+    {
+      ...object({
+        ...common,
+        state,
+        source: doc(
+          ptr,
+          "Reference to the source connection. Keep credentials outside the declaration.",
+          "#/servers/warehouse",
+        ),
+        connection: doc(
+          str,
+          "Native connection string of the source database without credentials.",
+          "host=primary.internal dbname=sales",
+        ),
+        publications: doc(unique(ptr), "Referenced publication declarations.", ["#/publications/sales"]),
+        remotePublications: doc(
+          unique(str),
+          "Publication names in a source database that this document does not declare.",
+          ["sales_changes"],
+        ),
+        secretRef,
+      }),
+      dependentSchemas: {
+        source: { properties: { connection: false } },
+        publications: { properties: { remotePublications: false } },
+      },
+    },
     "Replication subscription with durable source identity and enablement.",
     { source: "#/servers/warehouse", publications: ["#/publications/sales"], state: "enabled" },
+    {
+      connection: "host=primary.internal dbname=sales",
+      secretRef: "sales-replication",
+      remotePublications: ["sales_changes"],
+    },
   ),
 };

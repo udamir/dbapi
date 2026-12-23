@@ -10,7 +10,6 @@ const meta = new Set([
   "comment",
   "owner",
   "dependsOn",
-  "actions",
   "target",
 ]);
 const maps = new Set(
@@ -24,11 +23,11 @@ const literal = new Set([
   "literal",
   "schema",
   "components",
-  "command",
   "examples",
   "settings",
   "serialization",
   "attributes",
+  "config",
 ]);
 function expression(x, path, extension = false) {
   assert(

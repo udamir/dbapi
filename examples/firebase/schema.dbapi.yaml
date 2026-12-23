@@ -1,9 +1,9 @@
 dbapi: 0.1.0
 info:
-  title: Firebase Realtime Database / lookup
+  title: Firebase Realtime Database
   version: 1.0.0
-  description: Realtime Database orders keyed by push ID. Native rules require a matching authenticated
-    owner and index the owner attribute.
+  description: Realtime Database orders keyed by push ID. Native rules require a matching authenticated owner
+    and index the owner attribute.
 database:
   type: firebase
   language: json
@@ -15,7 +15,7 @@ collections:
         type: string
         required: true
       paid: boolean
-    description: Declared client shape. The deployed rules below determine access and validation.
+    description: Declared document shape. The deployed rules below determine access and validation.
 extensions:
   ruleSets:
     Orders:
@@ -30,25 +30,3 @@ extensions:
               .write: auth != null && (!data.exists() || data.child("owner").val() == auth.uid) &&
                 newData.child("owner").val() == auth.uid
               .validate: newData.hasChildren(["owner"])
-components:
-  schemas:
-    Identifier:
-      type: string
-      minLength: 1
-      maxLength: 96
-      pattern: ^[a-zA-Z0-9_-]+$
-operations:
-  lookup:
-    reads:
-      - "#/collections/orders"
-    command:
-      language: http
-      method: GET
-      path: /orders/{id}.json
-      parameters:
-        id: "#/components/schemas/Identifier"
-      pathParameters:
-        id: "#/runtime/operations/lookup/parameters/id"
-    result:
-      cardinality: zeroOrOne
-      decode: json

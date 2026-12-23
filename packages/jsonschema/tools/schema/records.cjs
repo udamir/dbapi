@@ -61,20 +61,20 @@ const propertyCollation = doc(
 );
 const serialization = doc(
   object({
-    encoding: doc(str, "Encoding used to transmit a value.", "utf8"),
+    encoding: doc(str, "Character or byte encoding of the stored value.", "utf8"),
     format: doc(
       str,
-      "Wire format or semantic convention applied by a producer or consumer.",
+      "Representation of the stored value, such as integer-string.",
       "integer-string",
     ),
     precision: doc(
       choice(str, { type: "integer", minimum: 0 }),
-      "Declared precision policy for the wire value.",
+      "Declared precision policy for the stored value.",
       "exact",
     ),
     ...ext,
   }),
-  "API representation, independent of the database type.",
+  "Encoding of a value stored in an opaque or byte type. Declare it only when the database type does not determine the stored representation.",
   { encoding: "utf8", format: "decimal-string" },
 );
 const documentValidation = doc(
@@ -87,9 +87,9 @@ const documentValidation = doc(
           "native",
         ),
         scope: doc(
-          enumOf("operation", "database"),
-          "Operation covers approved writers. Database covers all writes, including direct writes.",
-          "operation",
+          enumOf("application", "database"),
+          "Application covers the application's own writers. Database covers all writes, including direct writes.",
+          "application",
         ),
         via: doc(
           distinct(ptr),
@@ -122,7 +122,7 @@ const documentValidation = doc(
     ],
   },
   "Document validation evidence and required enforcement scope.",
-  { mode: "external", scope: "operation", via: ["#/extensions/validators/total"] },
+  { mode: "external", scope: "application", via: ["#/extensions/validators/total"] },
 );
 const document = doc(
   choice(ptr, {
@@ -556,8 +556,8 @@ const rowSecurity = doc(
   { mode: "forced" },
 );
 const refreshMode = doc(
-  enumOf("manual", "onInsert", "scheduled", "onCommit"),
-  "How the materialized result is refreshed.",
+  enumOf("manual", "onInsert", "scheduled", "onCommit", "automatic"),
+  "How the materialized result is refreshed. Automatic means the database maintains it in the background.",
   "onInsert",
 );
 function refreshFields(field) {
@@ -601,6 +601,7 @@ const materializedStorage = doc(
     object(
       {
         mode: doc({ const: "owned" }, "Storage owned by this materialized view.", "owned"),
+        partitioning: ref("partitioning"),
         layout: ref("layout"),
         indexes,
         ...storageFields,
@@ -681,7 +682,7 @@ const foreignTables = doc(
   { server: "#/servers/warehouse", properties: { id: "bigint" }, $ext: "OPTIONS (table_name 'orders')" },
 );
 const collections = doc(
-  object(recordFields),
+  object({ ...recordFields, triggers }),
   "A collection with a record contract and optional document validation.",
   { additionalProperties: true, properties: { status: { type: "string", required: true } } },
 );
@@ -698,7 +699,7 @@ const keyPatterns = doc(
       ),
       parameters: doc(
         map({ allOf: [ref("property"), has("type")] }),
-        "Key components with provider types and approved serialization.",
+        "Key components with provider types and stored encodings.",
         { id: { type: "bytes", required: true, serialization: { encoding: "utf8" } } },
       ),
       storageType: doc(str, "Physical value container selected by the key.", "hash"),

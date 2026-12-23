@@ -172,11 +172,6 @@ function validate(doc, files) {
       }
       for (const fk of links(node, path, lookup, doc.database.type)) reserve(fk.name);
     }
-    if (node.command)
-      assert(
-        !Object.hasOwn(node.command, "$check"),
-        at("Caller rules are outside the database command"),
-      );
     for (const [key, v] of entries(node)) {
       const next = path + "/" + escape(key);
       if (
@@ -211,7 +206,6 @@ function validate(doc, files) {
       if (
         [
           "default",
-          "command",
           "examples",
           "statement",
           "settings",
@@ -220,16 +214,16 @@ function validate(doc, files) {
           "references",
           "attributes",
           "serialization",
+          "config",
         ].includes(key) ||
         key.startsWith("$")
       )
         continue;
-      if (["dependsOn", "via", "reads", "writes"].includes(key) && Array.isArray(v))
+      if (["dependsOn", "via"].includes(key) && Array.isArray(v))
         v.forEach((p) => lookup(p));
       else if (
         typeof v === "string" &&
         /^[^#\s]*#\//.test(v) &&
-        !v.startsWith("#/runtime/") &&
         !["comment", "description", "name", "id"].includes(key)
       )
         lookup(v);

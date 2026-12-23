@@ -1,6 +1,6 @@
 # Get started
 
-DBAPI 0.1.0 describes one revision of a database API in YAML or JSON. Each package can be installed independently. Use Node.js 24 or newer for the runtime libraries.
+DBAPI 0.1.0 describes one revision of the objects defined in a database, in YAML or JSON. Each package can be installed independently. Use Node.js 24 or newer for the runtime libraries.
 
 | Package | What it provides |
 |---|---|
@@ -58,10 +58,10 @@ console.log(toNative(full))
 
 `validateFile(path, workspace?)` composes local `$ref` directives and resolves references inside the workspace. Its default boundary is the entry file’s directory. `validateDocument(value)` checks an in-memory revision. Both return the validated document or throw. Check the original file with `validateFile` when references point to other files. Network `$ref` targets and YAML aliases are disabled.
 
-The JSON Schema checks structure. The tools also check identity, local fields, key order, references and operation bindings. A server must still verify provider syntax, privileges and runtime behavior.
+The JSON Schema checks structure. The tools also check identity, local fields, key order, references and validator links. A server must still verify provider syntax, privileges and runtime behavior.
 
 `normalize` produces a new expanded object for downstream tools. Compact and expanded forms share stable paths. For example, `recent: [created]` expands to `recent: {keys: [created]}`. Literal objects and embedded JSON Schemas retain their content. Normalization preserves ordered arrays.
 
 ## Explore the profiles
 
-The [compatibility page](./compatibility) separates representability, discovery and generation. The [examples](./examples) include application operations that cannot be reconstructed from DDL alone. For native output start from a physical schema. Try the [playground](./playground), then see the [migration guide](./migrations) for PostgreSQL and ClickHouse.
+The [compatibility page](./compatibility) separates representability, discovery and generation. The [examples](./examples) include contract data such as document schemas and stable IDs that cannot be reconstructed from DDL alone. For native output start from a physical schema. Try the [playground](./playground), then see the [migration guide](./migrations) for PostgreSQL and ClickHouse.

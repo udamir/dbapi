@@ -15,7 +15,6 @@ tables:
       email:
         nullable: true
         type: text
-    actions: []
     owner:
       principal: postgres
     propertyOrder:
@@ -66,7 +65,6 @@ tables:
       currency:
         type: text
         default: EUR
-    actions: []
     owner:
       principal: postgres
     propertyOrder:
@@ -120,7 +118,6 @@ views:
       total:
         nullable: true
         type: numeric(12,2)
-    actions: []
     owner:
       principal: postgres
     propertyOrder:

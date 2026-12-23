@@ -121,35 +121,11 @@ test("language inheritance is local to expressions and preserves literal and nat
     extensions: {
       validators: { check: { $definition: { language: "json", expression: payload } } },
     },
-    operations: {
-      send: {
-        command: {
-          language: "mongo",
-          body: payload,
-          parameters: {
-            n: "int",
-            doc: "./shared.yaml#/components/schemas/Doc",
-            flag: { type: "bool", default: false, optional: false },
-          },
-        },
-        result: "none",
-      },
-    },
   });
   const n = normalize(doc);
   assert.deepEqual(n.collections.events.$ext, { language: "mongo", expression: payload });
   assert.deepEqual(n.collections.events.properties.note.default, payload);
   assert.deepEqual(n.components.schemas.Doc, payload);
-  assert.deepEqual(n.operations.send.command.body, payload);
-  assert.deepEqual(n.operations.send.command.parameters, {
-    n: { type: "int" },
-    doc: { schema: "./shared.yaml#/components/schemas/Doc" },
-    flag: { type: "bool", default: false },
-  });
-  assert.deepEqual(n.operations.send.result, {
-    cardinality: "none",
-    decode: "discardAfterSuccess",
-  });
   doc.database.language = "json";
   const changed = normalize(doc);
   assert.notDeepEqual(n.collections.events.$ext, changed.collections.events.$ext);
@@ -170,4 +146,24 @@ test("declaration keys cannot change prototypes or rewrite opaque values", () =>
     assert.deepEqual(fields[key], { type: value });
   }
   assert.equal(Object.prototype.type, undefined);
+});
+
+test("procedure returns and parameter flags expand like function signatures", () => {
+  const source = revision({
+    procedures: {
+      apply: {
+        parameters: { arg1: { type: "numeric", mode: "in", unnamed: false }, rate: "numeric" },
+        parameterOrder: ["arg1", "rate"],
+        returns: "bigint",
+        $body: "SELECT 1",
+      },
+    },
+  });
+  const expanded = { type: "bigint", cardinality: "one" };
+  assert.deepEqual(expand(source).procedures.apply.returns, expanded);
+  assert.deepEqual(compact(expand(source)).procedures.apply.returns, "bigint");
+  const result = normalize(source).procedures.apply;
+  assert.deepEqual(result.returns, expanded);
+  assert.deepEqual(result.parameters.arg1, { type: "numeric", mode: "in" });
+  assert.deepEqual(result.parameters.rate, { type: "numeric", mode: "in" });
 });

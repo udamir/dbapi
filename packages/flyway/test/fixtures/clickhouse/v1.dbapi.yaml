@@ -23,7 +23,6 @@ tables:
           kind: computed
           mode: stored
           $compute: total * 0.2
-    actions: []
     storage:
       $ext: ENGINE = MergeTree
     partitioning:
